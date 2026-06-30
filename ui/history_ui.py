@@ -8,7 +8,7 @@ def show_history():
     print("\nHistorique des séances\n")
 
     for i, w in enumerate(workouts, 1):
-        print(f"{i}) {w['date']} (id={w['id']})")
+        print(f"{i}) {w['date']} — {w['program']} (id={w['id']})")
 
     choice = int(input("\nSéance à afficher : "))
 
@@ -18,6 +18,7 @@ def show_history():
 
     print("\n====================")
     print(f"Séance du {selected['date']}")
+    print(f"Programme : {selected['program']}")
     print("====================\n")
 
     sets = get_sets_by_workout(workout_id)

@@ -15,7 +15,7 @@ def start_workout():
     choice = int(input("\nChoix : "))
     selected_program = program_names[choice - 1]
 
-    workout_id = create_workout()
+    workout_id = create_workout(selected_program)
 
     exercise_ids = programs[selected_program]
 

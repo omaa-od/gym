@@ -26,7 +26,8 @@ def init_db():
     CREATE TABLE IF NOT EXISTS workout (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         date TEXT NOT NULL,
-        duration INTEGER
+        duration INTEGER,
+        program TEXT
     )
     """)
 

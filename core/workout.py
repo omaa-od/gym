@@ -1,15 +1,15 @@
 from datetime import datetime
 from core.database import get_connection
 
-def create_workout():
+def create_workout(program_name):
     conn = get_connection()
     cur = conn.cursor()
 
     date = datetime.now().isoformat()
 
     cur.execute(
-        "INSERT INTO workout (date, duration) VALUES (?, ?)",
-        (date, None)
+        "INSERT INTO workout (date, duration, program) VALUES (?, ?, ?)",
+        (date, None, program_name)
     )
 
     workout_id = cur.lastrowid
