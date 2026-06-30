@@ -34,3 +34,46 @@ def add_set(workout_id, exercise_id, weight, reps, rir):
 
     conn.commit()
     conn.close()
+
+def get_all_workouts():
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT * FROM workout
+        ORDER BY date DESC
+    """)
+
+    rows = cur.fetchall()
+    conn.close()
+
+    return rows
+
+def get_sets_by_workout(workout_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT * FROM set_log
+        WHERE workout_id = ?
+        ORDER BY id ASC
+    """, (workout_id,))
+
+    rows = cur.fetchall()
+    conn.close()
+
+    return rows
+
+def get_workout(workout_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT * FROM workout
+        WHERE id = ?
+    """, (workout_id,))
+
+    row = cur.fetchone()
+    conn.close()
+
+    return row

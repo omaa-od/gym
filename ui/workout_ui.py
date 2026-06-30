@@ -1,15 +1,30 @@
 from core.workout import create_workout, add_set
-from core.exercises import get_exercises
+from core.exercises import load_programs, get_exercise_by_id
 
 def start_workout():
+    programs = load_programs()
+
+    print("\nSéances disponibles :\n")
+
+    program_names = list(programs.keys())
+
+    for i, name in enumerate(program_names, 1):
+        print(f"{i}) {name}")
+
+    choice = int(input("\nChoix : "))
+    selected_program = program_names[choice - 1]
+
     workout_id = create_workout()
 
-    exercises = get_exercises()
+    exercise_ids = programs[selected_program]
 
-    print("\nSéance démarrée\n")
+    print(f"\nDébut séance : {selected_program}\n")
 
-    for ex in exercises:
-        print(f"\nExercice : {ex['name']} ({ex['muscle']})")
+    for ex_id in exercise_ids:
+
+        exercise = get_exercise_by_id(ex_id)
+
+        print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
 
         while True:
             try:
@@ -17,7 +32,7 @@ def start_workout():
                 reps = int(input("Reps : "))
                 rir = int(input("RIR : "))
 
-                add_set(workout_id, ex["id"], weight, reps, rir)
+                add_set(workout_id, ex_id, weight, reps, rir)
 
                 more = input("Autre série ? (y/n) : ")
                 if more.lower() != "y":

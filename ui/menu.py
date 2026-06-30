@@ -1,4 +1,5 @@
 from ui.workout_ui import start_workout
+from ui.history_ui import show_history
 
 
 def main_menu():
@@ -18,7 +19,7 @@ def main_menu():
         if choice == "1":
             start_workout()
         elif choice == "2":
-            print("Historique (non implémenté)")
+            show_history()
         elif choice == "3":
             print("Exercices (non implémenté)")
         elif choice == "4":
