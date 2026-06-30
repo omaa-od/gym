@@ -24,5 +24,13 @@ def get_exercise_by_id(exercise_id):
 
     return None
 
+## Evolution de la charge
 
+def get_rep_range(exercise_id):
+    exercises = load_exercises()
 
+    for e in exercises:
+        if e["id"] == exercise_id:
+            return e["rep_range"]
+
+    return None

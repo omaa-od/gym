@@ -1,6 +1,6 @@
 from ui.workout_ui import start_workout
 from ui.history_ui import show_history
-
+from ui.statistics_ui import show_statistics
 
 def main_menu():
     while True:
@@ -23,7 +23,7 @@ def main_menu():
         elif choice == "3":
             print("Exercices (non implémenté)")
         elif choice == "4":
-            print("Statistiques (non implémenté)")
+            show_statistics()
         elif choice == "5":
             break
         else:

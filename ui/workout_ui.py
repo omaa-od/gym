@@ -1,5 +1,6 @@
 from core.workout import create_workout, add_set
 from core.exercises import load_programs, get_exercise_by_id
+from core.statistics import should_increase_load
 
 def start_workout():
     programs = load_programs()
@@ -40,3 +41,5 @@ def start_workout():
 
             except ValueError:
                 print("Entrée invalide")
+        if should_increase_load(ex_id):
+            print("\n>>> PROGRESSION : augmenter la charge à la prochaine séance")
