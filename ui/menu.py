@@ -1,3 +1,6 @@
+from ui.workout_ui import start_workout
+
+
 def main_menu():
     while True:
         print("\n" + "=" * 32)
@@ -13,7 +16,7 @@ def main_menu():
         choice = input("Choix : ")
 
         if choice == "1":
-            print("Nouvelle séance (non implémenté)")
+            start_workout()
         elif choice == "2":
             print("Historique (non implémenté)")
         elif choice == "3":
