@@ -10,3 +10,7 @@ je voudrais implémenter la durée de la séance
 
 est ce qu'il faudrait utiliser le db pour stocker les données exo ? 
 si oui est ce que ce serait utile de compter la charge par défaut ?
+
+le volume par exercice est un pourcentage du volume total (idem pour les groupes musuclaires)
+
+stat hebdo bien plus utile, et à comparer avec les autres semaines pour voir la progression plus ou moins rapide de certains groupes
