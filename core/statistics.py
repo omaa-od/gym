@@ -1,5 +1,4 @@
 from core.database import get_connection
-from core.exercises import get_rep_range
 
 def get_total_volume():
     conn = get_connection()
@@ -70,39 +69,3 @@ def get_pr_by_exercise():
 
     return rows
 
-## Evolution de la charge
-def get_last_sets_by_exercise(exercise_id):
-    conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT reps
-        FROM set_log
-        WHERE exercise_id = ?
-        ORDER BY id DESC
-        LIMIT 3
-    """, (exercise_id,))
-
-    rows = cur.fetchall()
-    conn.close()
-
-    return [r["reps"] for r in rows]
-
-def should_increase_load(exercise_id):
-
-    rep_range = get_rep_range(exercise_id)
-    if not rep_range:
-        return False
-
-    _, top = rep_range
-
-    last_sets = get_last_sets_by_exercise(exercise_id)
-
-    if len(last_sets) < 3:
-        return False
-
-    for reps in last_sets:
-        if reps < top:
-            return False
-
-    return True

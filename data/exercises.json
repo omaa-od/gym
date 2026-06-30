@@ -4,39 +4,34 @@
         "name": "Tractions assistées",
         "muscle": "Back",
         "rep_range": [6, 10],
-        "rest": 120,
-        "progression": "double"
+        "rest": 120
     },
     {
         "id": 2,
         "name": "Lat Pulldown",
         "muscle": "Back",
         "rep_range": [10, 12],
-        "rest": 120,
-        "progression": "double"
+        "rest": 120
     },
     {
         "id": 3,
         "name": "Chest Supported Row",
         "muscle": "Back",
         "rep_range": [8, 12],
-        "rest": 120,
-        "progression": "double"
+        "rest": 120
     },
     {
         "id": 4,
         "name": "Développé incliné haltères",
         "muscle": "Chest",
         "rep_range": [8, 10],
-        "rest": 150,
-        "progression": "double"
+        "rest": 150
     },
     {
         "id": 5,
         "name": "Élévations latérales câble",
         "muscle": "Shoulders",
         "rep_range": [15, 20],
-        "rest": 90,
-        "progression": "double"
+        "rest": 90
     }
 ]
