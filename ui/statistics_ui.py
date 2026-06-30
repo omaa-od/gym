@@ -23,11 +23,11 @@ def show_statistics():
 
     for ex_id, vol in volumes.items():
         ex = get_exercise_by_id(ex_id)
-        print(f"{ex['name']} : {vol:.0f}")
+        print(f" - {ex['name']} : {vol:.0f}")
     print("\nRecords (PR)\n")
 
     prs = get_pr_by_exercise()
 
     for p in prs:
         ex = get_exercise_by_id(p["exercise_id"])
-        print(f"{ex['name']} : {p['max_weight']} kg")
+        print(f" - {ex['name']} : {p['max_weight']} kg")

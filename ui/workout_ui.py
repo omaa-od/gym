@@ -18,22 +18,23 @@ def start_workout():
     workout_id = create_workout(selected_program)
 
     exercise_ids = programs[selected_program]
-
-    print(f"\nDébut séance : {selected_program}")
+    
+    print("\n")
+    print("=" * 32) 
+    print(f"Début séance : {selected_program}")
 
     for ex_id in exercise_ids:
 
         exercise = get_exercise_by_id(ex_id)
         recommended = get_recommended_weight(ex_id)
 
-        print(f"\n")
         print("=" * 32) 
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
         print(f"Charge recommandée : {recommended} kg")
 
         while True:
             try:
-                weight = float(input("Poids : "))
+                weight = float(input("\nCharge : "))
                 reps = int(input("Reps : "))
                 rir = int(input("RIR : "))
 
@@ -41,6 +42,7 @@ def start_workout():
 
                 more = input("Autre série ? (y/n) : ")
                 if more.lower() != "y":
+                    print (f"\n")
                     break
 
             except ValueError:
