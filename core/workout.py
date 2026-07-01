@@ -1,11 +1,12 @@
 from datetime import datetime
 from core.database import get_connection
 
+
 def create_workout(program_name):
     conn = get_connection()
     cur = conn.cursor()
 
-    date = datetime.now().isoformat()
+    date = datetime.now().isoformat(sep=" ")
 
     cur.execute(
         "INSERT INTO workout (date, duration, program) VALUES (?, ?, ?)",
@@ -34,6 +35,9 @@ def add_set(workout_id, exercise_id, weight, reps, rir):
 
     conn.commit()
     conn.close()
+
+
+# stats
 
 def get_all_workouts():
     conn = get_connection()
@@ -77,3 +81,4 @@ def get_workout(workout_id):
     conn.close()
 
     return row
+

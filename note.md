@@ -14,3 +14,7 @@ si oui est ce que ce serait utile de compter la charge par défaut ?
 le volume par exercice est un pourcentage du volume total (idem pour les groupes musuclaires)
 
 stat hebdo bien plus utile, et à comparer avec les autres semaines pour voir la progression plus ou moins rapide de certains groupes
+
+exo libres
+
+duration of workout

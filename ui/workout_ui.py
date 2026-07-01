@@ -1,6 +1,8 @@
 from core.workout import create_workout, add_set
 from core.exercises import load_programs, get_exercise_by_id
 from core.progression import should_increase_load, get_recommended_weight
+from ui.exercises_ui import show_exercises
+from datetime import datetime
 
 def input_with_default(prompt, default):
     value = input(f"{prompt} [{default}] : ")
@@ -25,22 +27,40 @@ def start_workout():
     for i, name in enumerate(program_names, 1):
         print(f"{i}) {name}")
 
-    choice = int(input("\nChoix : "))
+    choice = int(input("\nChoix (0 to quit): "))
+    if choice == 0 :
+        return
     selected_program = program_names[choice - 1]
 
     workout_id = create_workout(selected_program)
 
-    exercise_ids = programs[selected_program]
-    
     print("\n")
     print("=" * 32) 
-    print(f"Début séance : {selected_program}")
+    print(f"Début séance : {selected_program}\n{datetime.now().isoformat(sep=" ")}")
+    print("=" * 32) 
+    print("\n")
 
-    for ex_id in exercise_ids:
 
-        exercise = get_exercise_by_id(ex_id)
-        recommended = get_recommended_weight(ex_id)
+    while True :
 
+        # liste les exo et le programme
+        show_exercises ()
+        recommended_ids = programs[selected_program]
+        print (f"{"-"*32}\nProgramme :")
+        for id in recommended_ids :
+            recommended_ex = get_exercise_by_id(id)
+            print(f"[{recommended_ex['id']}] {recommended_ex['name']}")
+        print (f"\n{"-"*32}")
+
+        chosen_ex = int(input("Choix (0 to end) :"))
+
+        if chosen_ex == 0 :
+            break
+        
+               
+        # démarre l'exo choisi
+        exercise = get_exercise_by_id(chosen_ex)
+        recommended = get_recommended_weight(chosen_ex)
         print("=" * 32) 
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
         print(f"Charge recommandée : {recommended} kg")
@@ -50,8 +70,17 @@ def start_workout():
                 weight = float(input_with_default("\nCharge", recommended))
                 reps = int(input("Reps : "))
                 rir = int(input_with_default("RIR", 0))
+                
+                while True : 
+                    confirmation = input ("\nValider ? (y/n) :")
+                    if confirmation.lower() == "n":
+                        break
+                    elif confirmation.lower() == "y" :
+                        add_set(workout_id, chosen_ex, weight, reps, rir)
+                        break
+                    else :
+                        print("Entrée invalide")
 
-                add_set(workout_id, ex_id, weight, reps, rir)
 
                 more = input("Autre série ? (y/n) : ")
                 if more.lower() == "n":
@@ -60,5 +89,5 @@ def start_workout():
 
             except ValueError:
                 print("Entrée invalide")
-        if should_increase_load(ex_id):
+        if should_increase_load(chosen_ex):
             print(">>> PROGRESSION : augmenter la charge à la prochaine séance\n")
