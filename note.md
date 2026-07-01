@@ -15,6 +15,9 @@ le volume par exercice est un pourcentage du volume total (idem pour les groupes
 
 stat hebdo bien plus utile, et à comparer avec les autres semaines pour voir la progression plus ou moins rapide de certains groupes
 
+
+afficher la range avec l'exo
+
 exo libres
 
 duration of workout
