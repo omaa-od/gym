@@ -16,17 +16,32 @@ from datetime import datetime
 def choice_loop (prompt, size) :
     while True :
         try :
-            choice = int(input(prompt))
-            if choice == 0 :
+            choice = input(prompt)
+            print (choice)
+            if choice.strip() == "" or int(choice) == 0  :
                 return None
-            elif choice in range(size) :
+            elif int(choice) in range(size+1) :
                 break
             else : 
                 print("Hors liste")
         except ValueError:
                 print("Entrée invalide")
-    return choice
+    return int(choice)
 
+def input_type_with_default(prompt, converter, default=None):
+    while True:
+        try:
+            if default is None:
+                value = input(f"{prompt} : ")
+            else:
+                value = input(f"{prompt} [{default}] : ")
+                if value.strip() == "":
+                    return default
+
+            return converter(value)
+
+        except ValueError:
+            print("Entrée invalide")
 
 
 def start_workout():
@@ -53,7 +68,7 @@ def start_workout():
     #             print("Entrée invalide")
 
 
-    chosen_prog = choice_loop ("Choix (0 to end) : ", len(program_names)+1)
+    chosen_prog = choice_loop ("Choix (0 to quit) [0] : ", len(program_names))
     if chosen_prog == None :
         return
 
@@ -96,7 +111,7 @@ def start_workout():
         #             print("Entrée invalide")
 
         # chosen ex by id
-        chosen_ex = choice_loop ("Choix (0 to end) : ", len(load_exercises())+1)
+        chosen_ex = choice_loop ("Choix (0 to quit) [0] : ", len(load_exercises()))
         if chosen_ex == None :
             return
 
@@ -148,7 +163,8 @@ def start_workout():
 
 def exercise_loop (chosen_ex, wheight, workout_id) :    
     while True:
-            weight = input_type_with_default ("\nCharge", float, wheight)
+            print ("\n")
+            weight = input_type_with_default ("Charge", float, wheight)
             reps = input_type_with_default ("Reps (0 to cancel)", int)
             if reps == 0 :
                 return
@@ -173,17 +189,3 @@ def exercise_loop (chosen_ex, wheight, workout_id) :
 
 
 
-def input_type_with_default(prompt, converter, default=None):
-    while True:
-        try:
-            if default is None:
-                value = input(f"{prompt} : ")
-            else:
-                value = input(f"{prompt} [{default}] : ")
-                if value.strip() == "":
-                    return default
-
-            return converter(value)
-
-        except ValueError:
-            print("Entrée invalide")
