@@ -22,7 +22,7 @@ def get_last_sets_by_exercise(exercise_id):
 
     if workout is None:
         conn.close()
-        return 0
+        return []
 
     workout_id = workout["workout_id"]
 
