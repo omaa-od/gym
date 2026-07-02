@@ -64,7 +64,7 @@ def start_workout():
 
         print("=" * 32) 
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
-        print(f"Charge recommandée : {wheight} kg")
+        print(f"Charge recommandée : {wheight} kg {exercise['rep_range']}")
         if should_increase_load(chosen_ex) : 
             print (">>> SURCHARGE PROGRESSIVE : augmenter la charge")
 
