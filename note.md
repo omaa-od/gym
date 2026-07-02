@@ -28,3 +28,5 @@ gérer les séances vides
 
 revoir les json avec les exos 
 trier par nom plutot que par id
+
+try pour l'historique si on ne choisi rien break
