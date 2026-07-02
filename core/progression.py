@@ -2,95 +2,122 @@ from core.exercises import get_rep_range
 from core.database import get_connection
 
 
+
+
+
 def get_last_sets_by_exercise(exercise_id):
     conn = get_connection()
     cur = conn.cursor()
 
+    # Recherche de la dernière séance contenant cet exercice
     cur.execute("""
-        SELECT reps
+        SELECT workout_id
         FROM set_log
         WHERE exercise_id = ?
-        ORDER BY id DESC
-        LIMIT 3
+        ORDER BY workout_id DESC
+        LIMIT 1
     """, (exercise_id,))
+
+    workout = cur.fetchone()
+
+    if workout is None:
+        conn.close()
+        return 0
+
+    workout_id = workout["workout_id"]
+
+    # Récupération de toutes les séries de cette séance
+    cur.execute("""
+        SELECT weight, reps
+        FROM set_log
+        WHERE workout_id = ?
+        AND exercise_id = ?
+        ORDER BY id
+    """, (workout_id, exercise_id))
 
     rows = cur.fetchall()
     conn.close()
 
-    return [r["reps"] for r in rows]
+    return rows
+
+
+
+
+
+
+def get_last_working_weight(exercise_id):
+   
+    sets = get_last_sets_by_exercise (exercise_id)
+
+    if len(sets) < 3:
+        return 0
+
+    rep_range = get_rep_range(exercise_id)
+    if not rep_range:
+        return sets[-1]["weight"]
+
+    min_rep, top = rep_range
+    # 3. regrouper par poids
+    groups = {}
+
+    for s in sets:
+        w = s["weight"]
+
+        if w not in groups:
+            groups[w] = []
+
+        groups[w].append(s["reps"])
+
+    # 4. chercher une charge valide (>= 3 séries, toutes >= min reps)
+    valid_weights = []
+
+    for weight, reps_list in groups.items():
+
+        if len(reps_list) < 3:
+            continue
+        if all(r >= min_rep for r in reps_list):
+            valid_weights.append(weight)
+
+    if not valid_weights:
+        return 0
+
+    # 5. retourner la plus lourde charge valide
+    return max(valid_weights)
+
+
+
+
+
 
 def should_increase_load(exercise_id):
 
     rep_range = get_rep_range(exercise_id)
+
     if not rep_range:
         return False
 
-    _, top = rep_range
+    min_rep, top = rep_range
 
-    last_sets = get_last_sets_by_exercise(exercise_id)
+    sets = get_last_sets_by_exercise(exercise_id)
 
-    if len(last_sets) < 3:
+    if len(sets) == 0:
         return False
 
-    for reps in last_sets:
-        if reps < top:
-            return False
+    groups = {}
 
-    return True
+    for s in sets:
+        w = s["weight"]
 
-def get_last_weight(exercise_id):
-    conn = get_connection()
-    cur = conn.cursor()
+        if w not in groups:
+            groups[w] = []
 
-    cur.execute("""
-        SELECT weight
-        FROM set_log
-        WHERE exercise_id = ?
-        ORDER BY id DESC
-        LIMIT 1
-    """, (exercise_id,))
-
-    row = cur.fetchone()
-    conn.close()
-
-    if not row:
-        return 0
-
-    return row["weight"]
-
-def get_last_reps(exercise_id):
-    conn = get_connection()
-    cur = conn.cursor()
-
-    cur.execute("""
-        SELECT reps
-        FROM set_log
-        WHERE exercise_id = ?
-        ORDER BY id DESC
-        LIMIT 3
-    """, (exercise_id,))
-
-    rows = cur.fetchall()
-    conn.close()
-
-    return [r["reps"] for r in rows]
+        groups[w].append(s["reps"])
 
 
-def get_recommended_weight(exercise_id):
-    last_weight = get_last_weight(exercise_id)
-    rep_range = get_rep_range(exercise_id)
-    last_reps = get_last_reps(exercise_id)
+    for weight, reps_list in groups.items():
 
-    if not rep_range:
-        return last_weight
-
-    _, top = rep_range
-
-    if len(last_reps) < 3:
-        return last_weight
-
-    # condition de progression
-    if all(r >= top for r in last_reps):
-        return last_weight + 2.5
-
-    return last_weight
+        if len(reps_list) < 3:
+            continue
+        if all(r >= top for r in reps_list):
+            return True
+    return False

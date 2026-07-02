@@ -21,3 +21,9 @@ afficher la range avec l'exo
 exo libres
 
 duration of workout
+
+
+gérer les séances vides 
+sélectionner les séances dans l'historique avec la plus récente en bas 
+
+ajouter la dernière fois que l'exo a été fait (il y autant de jours)

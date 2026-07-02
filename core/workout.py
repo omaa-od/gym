@@ -45,7 +45,7 @@ def get_all_workouts():
 
     cur.execute("""
         SELECT * FROM workout
-        ORDER BY date DESC
+        ORDER BY date ASC
     """)
 
     rows = cur.fetchall()

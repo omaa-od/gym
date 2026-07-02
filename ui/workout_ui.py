@@ -1,6 +1,6 @@
 from core.workout import create_workout, add_set
 from core.exercises import load_programs, get_exercise_by_id
-from core.progression import should_increase_load, get_recommended_weight
+from core.progression import should_increase_load, get_last_working_weight, should_increase_load
 from ui.exercises_ui import show_exercises
 from datetime import datetime
 
@@ -60,19 +60,22 @@ def start_workout():
                
         # démarre l'exo choisi
         exercise = get_exercise_by_id(chosen_ex)
-        recommended = get_recommended_weight(chosen_ex)
+        wheight = get_last_working_weight(chosen_ex)
+
         print("=" * 32) 
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
-        print(f"Charge recommandée : {recommended} kg")
+        print(f"Charge recommandée : {wheight} kg")
+        if should_increase_load(chosen_ex) : 
+            print (">>> SURCHARGE PROGRESSIVE : augmenter la charge")
 
         while True:
             try:
-                weight = float(input_with_default("\nCharge", recommended))
+                weight = float(input_with_default("\nCharge", wheight))
                 reps = int(input("Reps : "))
                 rir = int(input_with_default("RIR", 0))
                 
                 while True : 
-                    confirmation = input ("\nValider ? (y/n) :")
+                    confirmation = input ("\nValider ? (y/n) : ")
                     if confirmation.lower() == "n":
                         break
                     elif confirmation.lower() == "y" :
@@ -82,7 +85,7 @@ def start_workout():
                         print("Entrée invalide")
 
 
-                more = input("Autre série ? (y/n) : ")
+                more = input("Autre série ? (Y/n) : ")
                 if more.lower() == "n":
                     print (f"\n")
                     break
