@@ -30,3 +30,22 @@ revoir les json avec les exos
 trier par nom plutot que par id
 
 try pour l'historique si on ne choisi rien break
+
+
+workout id si on ne follow pas le programme ? rendre ca non lié au programme
+
+
+vérifier que l'indication de surcharge progressive soit correctement affiché à coté de l'exo si on a raté ou réussi la séance précédente, si on a rien fait il doit rester, si on a raté il doit partir et diminuer la charge, si on a réussi au dessus du seuil min il doit juste partir 
+
+
+
+utiliser workout id et pas id tout court pour que les différents sets soient dans le meme workout
+
+recommencer un exo ne change rien car les séries sont comptabilisées indépendamment les unes des autres
+
+vérifier que get last working wheigt et should increase ne prenne pas celui de la séance pour dire de changer la surcharge (ou pas?)
+
+
+programme libre 
+
+exo inconnu par groupe msuculaire (01, 02 etc)
