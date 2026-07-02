@@ -1,5 +1,6 @@
 from core.workout import get_all_workouts, get_sets_by_workout
 from core.exercises import get_exercise_by_id
+from core.progression import should_increase_load
 
 
 def show_history():
@@ -33,5 +34,8 @@ def show_history():
             current_exercise = exercise["name"]
             print(f"\n{exercise['name']}\n")
 
-        print(f"- {s['weight']} kg x {s['reps']} (RIR {s['rir']})")
+        if should_increase_load (s["exercise_id"]) :
+            print(f"- {s['weight']} kg x {s['reps']} (RIR {s['rir']}) >>> augmenter")
+        else :
+            print(f"- {s['weight']} kg x {s['reps']} (RIR {s['rir']})")
         
