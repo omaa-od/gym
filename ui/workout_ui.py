@@ -115,7 +115,8 @@ def exercise_loop (chosen_ex, wheight, workout_id) :
             
             add_set(workout_id, chosen_ex, weight, reps, rir)
             if should_increase_load(chosen_ex):
-                print(">>> PROGRESSION : augmenter la charge à la prochaine séance\n")
+                print(">>> PROGRESSION : augmenter la charge à la prochaine séance")
+            print("\n")
 
             
             

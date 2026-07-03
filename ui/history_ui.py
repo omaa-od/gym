@@ -34,11 +34,11 @@ def show_history():
 
     workout_id = selected["id"]
 
-    print("\n====================")
+    print(f"\n{"="*32}")
     print(f"Séance du {datetime.fromtimestamp(selected['date']).strftime("%d/%m/%Y %H:%M")}")
     print(f"Programme : {selected['program']}")
     print(f"Durée : {timedelta (seconds=selected['duration'])}")
-    print("====================\n")
+    print(f"{"="*32}\n")
 
     sets = get_sets_by_workout(workout_id)
 
