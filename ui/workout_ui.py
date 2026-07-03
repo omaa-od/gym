@@ -9,16 +9,16 @@ from datetime import datetime
 def choice_loop (prompt, size) :
     while True :
         try :
-            choice = input(prompt)
-            if choice.strip() == "" or int(choice) == 0  :
+            choice = int(input(prompt))
+            if choice == 0  :
                 return None
-            elif int(choice) in range(size+1) :
+            elif choice in range(size+1) :
                 break
             else : 
                 print("Hors liste")
         except ValueError:
                 print("Entrée invalide")
-    return int(choice)
+    return choice
 
 
 
@@ -80,7 +80,7 @@ def start_workout():
 
 
         # chosen ex by id
-        chosen_ex = choice_loop ("Choix (0 to quit) [0] : ", len(load_exercises()))
+        chosen_ex = choice_loop ("Choix (0 to quit) : ", len(load_exercises()))
         if chosen_ex == None :
             end_workout_data (start, workout_id)
             end_workout_purge (workout_id)

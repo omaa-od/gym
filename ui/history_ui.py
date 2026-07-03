@@ -19,7 +19,7 @@ def show_history():
 
 
 
-    choice = choice_loop ("Séance à afficher (0 to quit) [0] : ", len (workouts))
+    choice = choice_loop ("Séance à afficher (0 to quit) : ", len (workouts))
     if choice == None :
         return
 

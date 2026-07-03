@@ -5,7 +5,7 @@
 # afficher le message d'augementer la charge au prochain workout dans l'historique
 # avoir un moyen de consulter directement les deux json
 
-je voudrais implémenter la durée de la séance 
+# je voudrais implémenter la durée de la séance 
 ajouter la dernière fois que l'exo a été fait (il y autant de jours)
 
 
@@ -22,8 +22,8 @@ timer intégré pour les exo
 
 # exo libres
 
-ajouter un moyen de manipuler la database pour pallier les erreurs
-gérer les séances vides 
+(ajouter un moyen de manipuler la database pour pallier les erreurs)
+# gérer les séances vides 
 # sélectionner les séances dans l'historique avec la plus récente en bas 
 
 
