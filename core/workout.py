@@ -1,9 +1,9 @@
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from core.database import get_connection
 
 
-
+# Start of workout
 
 def create_workout(program_name):
     conn = get_connection()
@@ -44,6 +44,12 @@ def add_set(workout_id, exercise_id, weight, reps, rir):
 
 
 
+
+
+    
+
+# End of workout
+
 def end_workout_data(start, workout_id):
 
     end = int(datetime.now().timestamp())
@@ -62,7 +68,37 @@ def end_workout_data(start, workout_id):
     conn.commit()
     conn.close()
 
-# deletes if empty
+
+def end_workout_purge(workout_id):
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT COUNT(*)
+        FROM set_log
+        WHERE workout_id = ?
+    """, (workout_id,))
+
+    count = cur.fetchone()[0]
+
+    if count == 0:
+
+        cur.execute("""
+            DELETE FROM workout
+            WHERE id = ?
+        """, (workout_id,))
+
+        conn.commit()
+
+    conn.close()
+
+
+
+
+
+
+
 
 
 

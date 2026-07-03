@@ -1,4 +1,4 @@
-from core.workout import create_workout, add_set, end_workout_data
+from core.workout import create_workout, add_set, end_workout_data, end_workout_purge
 from core.exercises import load_programs, get_exercise_by_id, load_exercises
 from core.progression import should_increase_load, get_last_working_weight, should_increase_load
 from ui.exercises_ui import show_exercises
@@ -83,6 +83,7 @@ def start_workout():
         chosen_ex = choice_loop ("Choix (0 to quit) [0] : ", len(load_exercises()))
         if chosen_ex == None :
             end_workout_data (start, workout_id)
+            end_workout_purge (workout_id)
             return
 
 
