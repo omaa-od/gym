@@ -50,7 +50,7 @@ def start_workout():
     print ("\n")
     
 
-    chosen_prog = choice_loop ("Choix (0 to quit) [0] : ", len(program_names))
+    chosen_prog = choice_loop ("Choix (0 to quit) : ", len(program_names))
     if chosen_prog == None :
         return
 
