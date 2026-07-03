@@ -1,23 +1,15 @@
-from core.workout import create_workout, add_set
+from core.workout import create_workout, add_set, end_workout_data
 from core.exercises import load_programs, get_exercise_by_id, load_exercises
 from core.progression import should_increase_load, get_last_working_weight, should_increase_load
 from ui.exercises_ui import show_exercises
 from datetime import datetime
 
-# def input_with_default(prompt, default):
-#     value = input(f"{prompt} [{default}] : ")
-
-#     if value.strip() == "":
-#         return default
-
-#     return value
 
 
 def choice_loop (prompt, size) :
     while True :
         try :
             choice = input(prompt)
-            print (choice)
             if choice.strip() == "" or int(choice) == 0  :
                 return None
             elif int(choice) in range(size+1) :
@@ -27,6 +19,8 @@ def choice_loop (prompt, size) :
         except ValueError:
                 print("Entrée invalide")
     return int(choice)
+
+
 
 def input_type_with_default(prompt, converter, default=None):
     while True:
@@ -55,25 +49,13 @@ def start_workout():
         print(f"{i}) {name}")
     print ("\n")
     
-    # while True :
-    #     try :
-    #         choice = int(input("Choix (0 to quit): "))
-    #         if choice == 0 :
-    #             return
-    #         elif choice in range(len(program_names)+1) :
-    #             break
-    #         else : 
-    #             print("Entrée invalide")
-    #     except ValueError:
-    #             print("Entrée invalide")
-
 
     chosen_prog = choice_loop ("Choix (0 to quit) [0] : ", len(program_names))
     if chosen_prog == None :
         return
 
     selected_program = program_names[chosen_prog - 1]
-    workout_id = create_workout(selected_program)
+    (workout_id, start) = create_workout(selected_program)
 
     print("\n")
     print("=" * 32) 
@@ -84,7 +66,7 @@ def start_workout():
 
 
 
-    # Déma rre la séance
+    # Démarre la séance
     while True :
 
         # liste les exo et le programme
@@ -96,23 +78,11 @@ def start_workout():
             print(f"[{recommended_ex['id']}] {recommended_ex['name']}")
         print (f"\n{"-"*32}")
 
-        # Récupère le choix
-
-        # while True :
-        #     try :
-        #         chosen_ex = int(input("Choix (0 to end) : "))
-        #         if chosen_ex == 0 :
-        #             return
-        #         elif chosen_ex in range(len(load_exercises())+1) :
-        #             break
-        #         else : 
-        #             print("Entrée invalide")
-        #     except ValueError:
-        #             print("Entrée invalide")
 
         # chosen ex by id
         chosen_ex = choice_loop ("Choix (0 to quit) [0] : ", len(load_exercises()))
         if chosen_ex == None :
+            end_workout_data (start, workout_id)
             return
 
 
@@ -130,35 +100,7 @@ def start_workout():
         exercise_loop(chosen_ex=chosen_ex, wheight=wheight, workout_id=workout_id)   
         
         
-# def exercise_loop (chosen_ex, wheight, workout_id) :    
-#     while True:
-#         try:
-#             weight = float(input_with_default("\nCharge", wheight))
-#             reps = int(input("Reps (0 to cancel) : "))
-#             rir = float(input_with_default("RIR", 0))
-            
-#             if reps != 0 :
-#                 add_set(workout_id, chosen_ex, weight, reps, rir)
-#                 if should_increase_load(chosen_ex):
-#                     print(">>> PROGRESSION : augmenter la charge à la prochaine séance\n")
 
-            
-            
-#             while True : 
-                    
-#                 more = input_with_default("Autre série ?", "y")
-#                 if more.lower() == "y" :
-#                     break
-                    
-#                 elif more.lower() == "n":
-#                     return
-#                 else : 
-#                     print ("Entrée invalide")
-
-
-
-#         except ValueError:
-#             print("Entrée invalide")
             
 
 def exercise_loop (chosen_ex, wheight, workout_id) :    
@@ -186,6 +128,4 @@ def exercise_loop (chosen_ex, wheight, workout_id) :
                     return
                 else : 
                     print ("Entrée invalide")
-
-
 

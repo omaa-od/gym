@@ -1,16 +1,22 @@
-from datetime import datetime
+from datetime import datetime, timedelta
+
 from core.database import get_connection
+
+
 
 
 def create_workout(program_name):
     conn = get_connection()
     cur = conn.cursor()
 
-    date = datetime.now().isoformat(sep=" ")
+    start = int(datetime.now().timestamp())
 
     cur.execute(
-        "INSERT INTO workout (date, duration, program) VALUES (?, ?, ?)",
-        (date, None, program_name)
+        """
+        INSERT INTO workout (date, duration, program)
+        VALUES (?, ?, ?)
+        """,
+        (start, None, program_name)
     )
 
     workout_id = cur.lastrowid
@@ -18,7 +24,7 @@ def create_workout(program_name):
     conn.commit()
     conn.close()
 
-    return workout_id
+    return workout_id, start
 
 
 def add_set(workout_id, exercise_id, weight, reps, rir):
@@ -35,6 +41,29 @@ def add_set(workout_id, exercise_id, weight, reps, rir):
 
     conn.commit()
     conn.close()
+
+
+
+def end_workout_data(start, workout_id):
+
+    end = int(datetime.now().timestamp())
+
+    duration = end - start
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        UPDATE workout
+        SET duration = ?
+        WHERE id = ?
+    """, (duration, workout_id))
+
+    conn.commit()
+    conn.close()
+
+# deletes if empty
+
 
 
 # stats

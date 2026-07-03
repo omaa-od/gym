@@ -14,18 +14,18 @@ def init_db():
     conn = get_connection()
     cur = conn.cursor()
 
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS exercise (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        muscle TEXT NOT NULL
-    )
-    """)
+    # cur.execute("""
+    # CREATE TABLE IF NOT EXISTS exercise (
+    #     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    #     name TEXT NOT NULL,
+    #     muscle TEXT NOT NULL
+    # )
+    # """)
 
     cur.execute("""
     CREATE TABLE IF NOT EXISTS workout (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT NOT NULL,
+        date INTEGER,
         duration INTEGER,
         program TEXT
     )

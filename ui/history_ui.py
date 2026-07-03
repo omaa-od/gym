@@ -1,7 +1,9 @@
 from core.workout import get_all_workouts, get_sets_by_workout
 from core.exercises import get_exercise_by_id
 from core.progression import should_increase_load
-from ui.workout_ui import choice_loop, input_type_with_default
+from ui.workout_ui import choice_loop
+from datetime import datetime, timedelta
+
 
 def show_history():
     workouts = get_all_workouts()
@@ -9,7 +11,9 @@ def show_history():
     print("\nHistorique des séances\n")
 
     for i, w in enumerate(workouts, 1):
-        print(f"{i}) {w['date']} — {w['program']} (id={w['id']})")
+        duration = timedelta (seconds=w['duration'])
+        date = datetime.fromtimestamp(w['date']).strftime("%d/%m/%Y %H:%M")
+        print(f"{i}) {date} — {duration} {w['program']} (id={w['id']})")
     
     print ("\n")
 
@@ -26,15 +30,14 @@ def show_history():
 
 
 
-
-
     selected = workouts[choice - 1]
 
     workout_id = selected["id"]
 
     print("\n====================")
-    print(f"Séance du {selected['date']}")
+    print(f"Séance du {datetime.fromtimestamp(selected['date']).strftime("%d/%m/%Y %H:%M")}")
     print(f"Programme : {selected['program']}")
+    print(f"Durée : {timedelta (seconds=selected['duration'])}")
     print("====================\n")
 
     sets = get_sets_by_workout(workout_id)

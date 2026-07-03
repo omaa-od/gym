@@ -15,7 +15,8 @@ le volume par exercice est un pourcentage du volume total (idem pour les groupes
 refaire les stats car inutiles
 voir le nombre de set et rep par muscle par semaine
 stat hebdo bien plus utile, et à comparer avec les autres semaines pour voir la progression plus ou moins rapide de certains groupes
-
+durée par séance moyenne
+timer intégré pour les exo
 
 # afficher la range avec l'exo
 
@@ -29,7 +30,7 @@ gérer les séances vides
 revoir les json avec les exos 
 trier par nom plutot que par id
 
-try pour l'historique si on ne choisi rien break
+# try pour l'historique si on ne choisi rien break
 
 
 workout id si on ne follow pas le programme ? rendre ca non lié au programme
@@ -49,3 +50,6 @@ vérifier que get last working wheigt et should increase ne prenne pas celui de 
 programme libre 
 
 exo inconnu par groupe msuculaire (01, 02 etc)
+
+
+peaufinner l'ui pour passser de fonctionnel à stylé
