@@ -1,5 +1,5 @@
 from core.workout import create_workout, add_set, end_workout_data, end_workout_purge
-from core.exercises import load_programs, get_exercise_by_id, load_exercises
+from core.exercises import load_programs, get_exercise_by_id, load_exercises, ui_to_real_id, real_id_to_ui
 from core.progression import should_increase_load, get_last_working_weight, should_increase_load
 from ui.exercises_ui import show_exercises
 from datetime import datetime
@@ -71,22 +71,48 @@ def start_workout():
 
         # liste les exo et le programme
         show_exercises ()
+
+
+
+        # recommended_ids = programs[selected_program]
+        # print (f"{"-"*32}\nProgramme :")
+
+        
+        # for id in recommended_ids :
+        #     recommended_ex = get_exercise_by_id(id)
+        #     print(f"[{recommended_ex['id']}] {recommended_ex['name']}")
+        # print (f"\n{"-"*32}")
+
+
+
         recommended_ids = programs[selected_program]
+
         print (f"{"-"*32}\nProgramme :")
-        for id in recommended_ids :
-            recommended_ex = get_exercise_by_id(id)
-            print(f"[{recommended_ex['id']}] {recommended_ex['name']}")
-        print (f"\n{"-"*32}")
+
+        for real_id in recommended_ids:
+
+            ui_index = real_id_to_ui(real_id)
+            recommended_ex = get_exercise_by_id(real_id)
+            print(f"[{ui_index}] {recommended_ex['name']}")
+
+        print("-" * 32)
 
 
-        # chosen ex by id
+
+
+
+
+
+
+        # chosen ex by ui id
         chosen_ex = choice_loop ("Choix (0 to quit) : ", len(load_exercises()))
         if chosen_ex == None :
             end_workout_data (start, workout_id)
             end_workout_purge (workout_id)
             return
 
-
+        # converti l'id de l'exo
+        chosen_ex = ui_to_real_id (chosen_ex)
         # démarre l'exo choisi
         exercise = get_exercise_by_id(chosen_ex)
         wheight = get_last_working_weight(chosen_ex)

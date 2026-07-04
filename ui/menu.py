@@ -1,7 +1,7 @@
 from ui.workout_ui import start_workout
 from ui.history_ui import show_history
 from ui.statistics_ui import show_statistics
-from ui.exercises_ui import show_exercises
+from ui.exercises_ui import show_exercises, add_exercise
 
 def main_menu():
     while True:
@@ -13,7 +13,7 @@ def main_menu():
         print("2) Historique")
         print("3) Exercices")
         print("4) Statistiques")
-        print("5) placeholder")
+        print("5) Ajout exercice")
         print("0) Quitter\n")
 
         choice = input("Choix : ")
@@ -27,7 +27,7 @@ def main_menu():
         elif choice == "4":
             show_statistics()
         elif choice == "5" :
-            continue
+            add_exercise()
         elif choice == "0":
             break
         else:
