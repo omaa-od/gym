@@ -61,4 +61,6 @@ exo inconnu par groupe msuculaire (01, 02 etc)
 
 **Export**
 
+**revoir le menu et l'ordre**
+
 **peaufinner l'ui pour passser de fonctionnel à stylé**
