@@ -1,4 +1,5 @@
 from core.exercises import load_exercises, save_exercises
+from ui.utils_ui import choice_loop, input_type_with_default
 
 
 def show_exercises(done_exercise_ids=None):
@@ -31,22 +32,39 @@ def add_exercise():
 
     new_id = last_id + 1
 
-    print("=== AJOUT EXERCICE ===")
+    print("=== AJOUT EXERCICE ===\n")
 
     name = input("Nom exercice : ")
 
-    print("1) Back\n2) Chest\n3) Shoulders")
-    muscle = input("Muscle cible : ")
-    #ajouter unilatéral
-    min_rep = int(input("Rep min : "))
-    max_rep = int(input("Rep max : "))
+    muscles = sorted({e["muscle"] for e in exercises})
+
+    for i, group in enumerate(muscles, start=1):
+        print(f"{i}) {group}")
+
+    choice = choice_loop("Muscle cible : ", len(muscles))
+    muscle = muscles[choice - 1]
+    
+    while True :
+        
+        sides = input_type_with_default("Bilatéral ? ", str, "y")
+        if sides == "y" :
+            s = 1
+            break
+        elif sides == "n" :
+            s = 2
+            break
+        else :
+            print ("Entrée invalide")
+
+    min_rep = input_type_with_default("Rep min : ", int)
+    max_rep = input_type_with_default("Rep max : ", int)
 
     new_exercise = {
         "id": new_id,
         "name": name,
         "muscle": muscle,
         "rep_range": [min_rep, max_rep],
-        "sides": 1
+        "sides": s
     }
 
     exercises.append(new_exercise)

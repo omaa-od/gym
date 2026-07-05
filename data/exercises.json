@@ -3,105 +3,150 @@
         "id": 1,
         "name": "Tractions",
         "muscle": "Back",
-        "rep_range": [6, 10],
+        "rep_range": [
+            6,
+            10
+        ],
         "rest": 120
     },
     {
         "id": 2,
         "name": "Lat Pulldown",
         "muscle": "Back",
-        "rep_range": [10, 12],
+        "rep_range": [
+            10,
+            12
+        ],
         "rest": 120
     },
     {
         "id": 3,
         "name": "Chest Supported Row",
         "muscle": "Back",
-        "rep_range": [8, 12],
+        "rep_range": [
+            8,
+            12
+        ],
         "rest": 120
     },
     {
         "id": 4,
         "name": "Développé incliné haltères",
         "muscle": "Chest",
-        "rep_range": [8, 10],
+        "rep_range": [
+            8,
+            10
+        ],
         "rest": 150
     },
     {
         "id": 5,
         "name": "Élévations latérales",
         "muscle": "Shoulders",
-        "rep_range": [15, 20],
+        "rep_range": [
+            15,
+            20
+        ],
         "rest": 90
     },
     {
         "id": 6,
         "name": "Face Pull",
         "muscle": "Rear Delts",
-        "rep_range": [15, 15],
+        "rep_range": [
+            15,
+            15
+        ],
         "rest": 90
     },
     {
         "id": 7,
         "name": "Preacher Curl",
         "muscle": "Biceps",
-        "rep_range": [10, 10],
+        "rep_range": [
+            10,
+            10
+        ],
         "rest": 90
     },
     {
         "id": 8,
         "name": "Hack Squat",
         "muscle": "Quadriceps",
-        "rep_range": [8, 8],
+        "rep_range": [
+            8,
+            8
+        ],
         "rest": 150
     },
     {
         "id": 9,
         "name": "Leg Press",
         "muscle": "Quadriceps",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 120
     },
     {
         "id": 10,
         "name": "Romanian Deadlift haltères",
         "muscle": "Hamstrings",
-        "rep_range": [10, 10],
+        "rep_range": [
+            10,
+            10
+        ],
         "rest": 150
     },
     {
         "id": 11,
         "name": "Leg Curl assis",
         "muscle": "Hamstrings",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 90
     },
     {
         "id": 12,
         "name": "Mollets debout",
         "muscle": "Calves",
-        "rep_range": [15, 15],
+        "rep_range": [
+            15,
+            15
+        ],
         "rest": 60
     },
     {
         "id": 13,
         "name": "Gainage",
         "muscle": "Core",
-        "rep_range": [30, 90],
+        "rep_range": [
+            30,
+            90
+        ],
         "rest": 60
     },
     {
         "id": 14,
         "name": "Machine convergente poitrine",
         "muscle": "Chest",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 120
     },
     {
         "id": 15,
         "name": "Lat Pulldown unilatéral",
         "muscle": "Back",
-        "rep_range": [10, 10],
+        "rep_range": [
+            10,
+            10
+        ],
         "rest": 90,
         "sides": 2
     },
@@ -109,35 +154,50 @@
         "id": 16,
         "name": "Row poulie basse",
         "muscle": "Back",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 120
     },
     {
         "id": 17,
         "name": "Reverse Pec Deck",
         "muscle": "Rear Delts",
-        "rep_range": [15, 15],
+        "rep_range": [
+            15,
+            15
+        ],
         "rest": 90
     },
     {
         "id": 18,
         "name": "Pushdown corde",
         "muscle": "Triceps",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 90
     },
     {
         "id": 19,
         "name": "Curl incliné",
         "muscle": "Biceps",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 90
     },
     {
         "id": 20,
         "name": "Bulgarian Split Squat",
         "muscle": "Quadriceps",
-        "rep_range": [10, 10],
+        "rep_range": [
+            10,
+            10
+        ],
         "rest": 120,
         "sides": 2
     },
@@ -145,36 +205,60 @@
         "id": 21,
         "name": "Leg Curl",
         "muscle": "Hamstrings",
-        "rep_range": [12, 12],
+        "rep_range": [
+            12,
+            12
+        ],
         "rest": 90
     },
     {
         "id": 22,
         "name": "Ab Wheel",
         "muscle": "Core",
-        "rep_range": [8, 15],
+        "rep_range": [
+            8,
+            15
+        ],
         "rest": 60
     },
     {
         "id": 23,
         "name": "Pullover câble",
         "muscle": "Back",
-        "rep_range": [15, 15],
+        "rep_range": [
+            15,
+            15
+        ],
         "rest": 90
     },
     {
         "id": 24,
         "name": "Row poitrine appuyée",
         "muscle": "Back",
-        "rep_range": [10, 10],
+        "rep_range": [
+            10,
+            10
+        ],
         "rest": 120
     },
     {
         "id": 25,
         "name": "Développé haltères",
         "muscle": "Chest",
-        "rep_range": [8, 8],
+        "rep_range": [
+            8,
+            8
+        ],
         "rest": 150
+    },
+    {
+        "id": 26,
+        "name": "tyzrz",
+        "muscle": "Core",
+        "rep_range": [
+            5,
+            7
+        ],
+        "sides": 1
     }
-
 ]

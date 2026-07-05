@@ -10,37 +10,7 @@ from core.exercises import (
 from core.progression import get_last_working_weight, should_increase_load
 from core.workout import add_set, create_workout, end_workout_data, end_workout_purge
 from ui.exercises_ui import show_exercises
-
-
-def choice_loop(prompt, size):
-    while True:
-        try:
-            choice = int(input(prompt))
-            if choice == 0:
-                return None
-            elif choice in range(size + 1):
-                break
-            else:
-                print("Hors liste")
-        except ValueError:
-            print("Entrée invalide")
-    return choice
-
-
-def input_type_with_default(prompt, converter, default=None):
-    while True:
-        try:
-            if default is None:
-                value = input(f"{prompt} : ")
-            else:
-                value = input(f"{prompt} [{default}] : ")
-                if value.strip() == "":
-                    return default
-
-            return converter(value)
-
-        except ValueError:
-            print("Entrée invalide")
+from ui.utils_ui import choice_loop, input_type_with_default
 
 
 def start_workout():
