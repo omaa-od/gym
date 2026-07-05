@@ -15,7 +15,7 @@ refaire les stats car inutiles
 voir le nombre de set et rep par muscle par semaine
 stat hebdo bien plus utile, et à comparer avec les autres semaines pour voir la progression plus ou moins rapide de certains groupes
 durée par séance moyenne
-
+stat de temps de repos
 utilité des stats par exo pour voir la progression, afficher les reps, la charge, les rir, (le temps de repos ?), la dernière fois que l'exo a été fait, le tout dans workout ui
 
 
