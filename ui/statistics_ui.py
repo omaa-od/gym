@@ -16,7 +16,7 @@ def show_statistics():
     total_sets = get_total_sets()
 
     print(f"Volume total : {total_volume:.0f}")
-    print(f"Nombre de séries : {total_sets}\n")
+    print(f"Nombre de séries de travail : {total_sets}\n")
     print("Volume par exercice\n")
 
     volumes = get_volume_by_exercise()

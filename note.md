@@ -59,8 +59,17 @@ programme libre
 exo inconnu par groupe msuculaire (01, 02 etc)
 -> pas utile : prendre un exo similaire à la place, le programme est juste le type de séance de la semaine
 
-**Export**
+**Export de la database dans un fichier excel**
 
 **revoir le menu et l'ordre**
 
 **peaufinner l'ui pour passser de fonctionnel à stylé**
+
+
+
+
+
+
+à revoir : 
+    - get_total_sets ()
+    -

@@ -102,7 +102,8 @@
         "name": "Lat Pulldown unilatéral",
         "muscle": "Back",
         "rep_range": [10, 10],
-        "rest": 90
+        "rest": 90,
+        "sides": 2
     },
     {
         "id": 16,
@@ -137,7 +138,8 @@
         "name": "Bulgarian Split Squat",
         "muscle": "Quadriceps",
         "rep_range": [10, 10],
-        "rest": 120
+        "rest": 120,
+        "sides": 2
     },
     {
         "id": 21,

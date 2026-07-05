@@ -1,25 +1,30 @@
-from core.workout import create_workout, add_set, end_workout_data, end_workout_purge
-from core.exercises import load_programs, get_exercise_by_id, load_exercises, ui_to_real_id, real_id_to_ui
-from core.progression import should_increase_load, get_last_working_weight, should_increase_load
-from ui.exercises_ui import show_exercises
 from datetime import datetime
 
+from core.exercises import (
+    get_exercise_by_id,
+    load_exercises,
+    load_programs,
+    real_id_to_ui,
+    ui_to_real_id,
+)
+from core.progression import get_last_working_weight, should_increase_load
+from core.workout import add_set, create_workout, end_workout_data, end_workout_purge
+from ui.exercises_ui import show_exercises
 
 
-def choice_loop (prompt, size) :
-    while True :
-        try :
+def choice_loop(prompt, size):
+    while True:
+        try:
             choice = int(input(prompt))
-            if choice == 0  :
+            if choice == 0:
                 return None
-            elif choice in range(size+1) :
+            elif choice in range(size + 1):
                 break
-            else : 
+            else:
                 print("Hors liste")
         except ValueError:
-                print("Entrée invalide")
+            print("Entrée invalide")
     return choice
-
 
 
 def input_type_with_default(prompt, converter, default=None):
@@ -47,113 +52,87 @@ def start_workout():
 
     for i, name in enumerate(program_names, 1):
         print(f"{i}) {name}")
-    print ("\n")
-    
+    print("\n")
 
-    chosen_prog = choice_loop ("Choix (0 to quit) : ", len(program_names))
-    if chosen_prog == None :
+    chosen_prog = choice_loop("Choix (0 to quit) : ", len(program_names))
+    if chosen_prog is None:
         return
 
     selected_program = program_names[chosen_prog - 1]
     (workout_id, start) = create_workout(selected_program)
+    done_exercise_ids = set()
 
+    start_label = datetime.now().isoformat(sep=" ")
     print("\n")
-    print("=" * 32) 
-    print(f"Début séance : {selected_program}\n{datetime.now().isoformat(sep=" ")}")
-    print("=" * 32) 
+    print("=" * 32)
+    print(f"Début séance : {selected_program}\n{start_label}")
+    print("=" * 32)
     print("\n")
 
-
-
-
-    # Démarre la séance
-    while True :
-
-        # liste les exo et le programme
-        show_exercises ()
-
-
-
-        # recommended_ids = programs[selected_program]
-        # print (f"{"-"*32}\nProgramme :")
-
-        
-        # for id in recommended_ids :
-        #     recommended_ex = get_exercise_by_id(id)
-        #     print(f"[{recommended_ex['id']}] {recommended_ex['name']}")
-        # print (f"\n{"-"*32}")
-
-
+    while True:
+        show_exercises(done_exercise_ids)
 
         recommended_ids = programs[selected_program]
 
-        print (f"{"-"*32}\nProgramme :")
+        print("-" * 32)
+        print("Programme :")
 
         for real_id in recommended_ids:
-
             ui_index = real_id_to_ui(real_id)
             recommended_ex = get_exercise_by_id(real_id)
-            print(f"[{ui_index}] {recommended_ex['name']}")
+            marker = ">" if real_id in done_exercise_ids else " "
+            print(f"{marker} [{ui_index}] {recommended_ex['name']}")
 
         print("-" * 32)
 
-
-
-
-
-
-
-
-        # chosen ex by ui id
-        chosen_ex = choice_loop ("Choix (0 to quit) : ", len(load_exercises()))
-        if chosen_ex == None :
-            end_workout_data (start, workout_id)
-            end_workout_purge (workout_id)
+        chosen_ex = choice_loop("Choix (0 to quit) : ", len(load_exercises()))
+        if chosen_ex is None:
+            end_workout_data(start, workout_id)
+            end_workout_purge(workout_id)
             return
 
-        # converti l'id de l'exo
-        chosen_ex = ui_to_real_id (chosen_ex)
-        # démarre l'exo choisi
+        chosen_ex = ui_to_real_id(chosen_ex)
+
         exercise = get_exercise_by_id(chosen_ex)
-        wheight = get_last_working_weight(chosen_ex)
+        weight = get_last_working_weight(chosen_ex)
 
-        print("=" * 32) 
+        print("=" * 32)
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
-        print(f"Charge recommandée : {wheight} kg {exercise['rep_range']}")
-        if should_increase_load(chosen_ex) : 
-            print (">>> SURCHARGE PROGRESSIVE : augmenter la charge")
+        if exercise.get("sides", 1) == 2:
+            print("Type : unilatéral (saisie par côté, progression par paires gauche/droite)")
+            print("Saisie conseillée : alterner gauche/droite, une série par côté")
+        print(f"Charge recommandée : {weight} kg {exercise['rep_range']}")
+        if should_increase_load(chosen_ex):
+            print(">>> SURCHARGE PROGRESSIVE : augmenter la charge")
 
-        
-        exercise_loop(chosen_ex=chosen_ex, wheight=wheight, workout_id=workout_id)   
-        
-        
+        has_logged_set = exercise_loop(chosen_ex=chosen_ex, weight=weight, workout_id=workout_id)
+        if has_logged_set:
+            done_exercise_ids.add(chosen_ex)
 
-            
 
-def exercise_loop (chosen_ex, wheight, workout_id) :    
+def exercise_loop(chosen_ex, weight, workout_id):
+    has_logged_set = False
+
     while True:
-            print ("\n")
-            weight = input_type_with_default ("Charge", float, wheight)
-            reps = input_type_with_default ("Reps (0 to cancel)", int)
-            if reps == 0 :
-                return
-            rir = input_type_with_default ("RIR", float, 0)
-            
-            add_set(workout_id, chosen_ex, weight, reps, rir)
-            if should_increase_load(chosen_ex):
-                print(">>> PROGRESSION : augmenter la charge à la prochaine séance")
-            print("\n")
+        print("\n")
+        set_weight = input_type_with_default("Charge", float, weight)
+        reps = input_type_with_default("Reps (0 to cancel)", int)
+        if reps == 0:
+            return has_logged_set
+        rir = input_type_with_default("RIR", float, 0)
 
-            
-            
-            while True : 
-                    
-                more = input_type_with_default("Autre série ?", str, "y")
-                if more.lower() == "y" :
-                    break
-                    
-                elif more.lower() == "n" or more == "0" :
-                    return
-                else : 
-                    print ("Entrée invalide")
+        add_set(workout_id, chosen_ex, set_weight, reps, rir)
+        has_logged_set = True
+        if should_increase_load(chosen_ex):
+            print(">>> PROGRESSION : augmenter la charge à la prochaine séance")
+        print("\n")
 
+        while True:
+            more = input_type_with_default("Autre série ?", str, "y")
+            if more.lower() == "y":
+                break
+
+            elif more.lower() == "n" or more == "0":
+                return has_logged_set
+            else:
+                print("Entrée invalide")

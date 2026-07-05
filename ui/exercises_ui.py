@@ -1,10 +1,9 @@
 from core.exercises import load_exercises, save_exercises
 
 
-def show_exercises () : 
-    # exercises = load_exercises()
-    # for exercise in exercises:
-    #     print(f"[{exercise['id']}] {exercise['name']}")
+def show_exercises(done_exercise_ids=None):
+    if done_exercise_ids is None:
+        done_exercise_ids = set()
 
     exercises = load_exercises()
     exercises = sorted(exercises, key=lambda e: (e["muscle"], e["name"]))
@@ -16,15 +15,15 @@ def show_exercises () :
         if muscle != current_muscle:
             current_muscle = muscle
             print(f"\n{muscle.upper()}")
-        print(f"    [{i}] {exercise['name']}")
 
-
+        marker = ">" if exercise["id"] in done_exercise_ids else " "
+        sides_label = "unilatéral" if exercise.get("sides", 1) == 2 else "bilatéral"
+        print(f" {marker}  [{i}] {exercise['name']} ({sides_label})")
 
 
 def add_exercise():
     exercises = load_exercises()
 
-    # récupération du dernier id
     if exercises:
         last_id = max(e["id"] for e in exercises)
     else:
@@ -36,9 +35,9 @@ def add_exercise():
 
     name = input("Nom exercice : ")
 
-    print ("1) Back\n2) Chest\n3) Shoulders")
+    print("1) Back\n2) Chest\n3) Shoulders")
     muscle = input("Muscle cible : ")
-
+    #ajouter unilatéral
     min_rep = int(input("Rep min : "))
     max_rep = int(input("Rep max : "))
 
@@ -46,7 +45,8 @@ def add_exercise():
         "id": new_id,
         "name": name,
         "muscle": muscle,
-        "rep_range": [min_rep, max_rep]
+        "rep_range": [min_rep, max_rep],
+        "sides": 1
     }
 
     exercises.append(new_exercise)

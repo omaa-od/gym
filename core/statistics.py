@@ -1,11 +1,17 @@
 from core.database import get_connection
+from core.exercises import get_sides
+
+
+def get_set_volume(set_row):
+    return set_row["weight"] * set_row["reps"]
+
 
 def get_total_volume():
     conn = get_connection()
     cur = conn.cursor()
 
     cur.execute("""
-        SELECT weight, reps FROM set_log
+        SELECT exercise_id, weight, reps FROM set_log
     """)
 
     rows = cur.fetchall()
@@ -14,7 +20,7 @@ def get_total_volume():
     total = 0
 
     for r in rows:
-        total += r["weight"] * r["reps"]
+        total += get_set_volume(r)
 
     return total
 
@@ -22,12 +28,27 @@ def get_total_sets():
     conn = get_connection()
     cur = conn.cursor()
 
-    cur.execute("SELECT COUNT(*) as count FROM set_log")
+    cur.execute("SELECT workout_id, exercise_id FROM set_log")
 
-    result = cur.fetchone()
+    rows = cur.fetchall()
     conn.close()
 
-    return result["count"]
+    sets_by_exercise = {}
+
+    for r in rows:
+        key = (r["workout_id"], r["exercise_id"])
+
+        if key not in sets_by_exercise:
+            sets_by_exercise[key] = 0
+
+        sets_by_exercise[key] += 1
+
+    total = 0
+
+    for (_, exercise_id), set_count in sets_by_exercise.items():
+        total += set_count // get_sides(exercise_id)
+
+    return total
 
 def get_volume_by_exercise():
     conn = get_connection()
@@ -45,7 +66,7 @@ def get_volume_by_exercise():
 
     for r in rows:
         ex_id = r["exercise_id"]
-        volume = r["weight"] * r["reps"]
+        volume = get_set_volume(r)
 
         if ex_id not in result:
             result[ex_id] = 0
