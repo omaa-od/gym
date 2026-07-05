@@ -67,7 +67,7 @@ exo inconnu par groupe msuculaire (01, 02 etc)
 
 
 
-
+**choix a chaque exo pour unilatéral ou non**
 
 
 à revoir : 

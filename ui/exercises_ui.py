@@ -50,7 +50,7 @@ def add_exercise():
         if sides == "y" :
             s = 1
             break
-        elif sides == "n" :
+        elif sides == "n" or sides == "0" :
             s = 2
             break
         else :
