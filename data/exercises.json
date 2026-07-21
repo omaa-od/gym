@@ -364,5 +364,37 @@
         "muscle": "Shoulders",
         "rep_range": [6,12],
         "sides": 2
+    },
+    {
+        "id": 41,
+        "name": "Scap pulldown",
+        "muscle": "Back",
+        "rep_range": [10,15],
+        "sides": 1,
+        "rest" : 90
+    },
+    {
+        "id": 42,
+        "name": "Straight arm pushdowns",
+        "muscle": "Back",
+        "rep_range": [8,10],
+        "sides": 1,
+        "rest" : [60, 180]
+    },
+    {
+        "id": 43,
+        "name": "Seated cable rows",
+        "muscle": "Back",
+        "rep_range": [6,8],
+        "sides": 1,
+        "rest" : [60, 180]
+    },
+    {
+        "id": 44,
+        "name": "1.5 rep db pullover ladder",
+        "muscle": "Back",
+        "rep_range": [6,12],
+        "sides": 1,
+        "rest" : [60, 180]
     }
 ]

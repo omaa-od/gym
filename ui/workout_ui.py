@@ -13,7 +13,13 @@ from ui.exercises_ui import show_exercises
 from ui.utils_ui import choice_loop, input_type_with_default
 
 
+def get_program_exercise_data(selected_programs, programs, exercise_id):
+    for program in selected_programs:
+        for ex_data in programs[program]:
+            if ex_data["id"] == exercise_id:
+                return ex_data
 
+    return None
 
 def start_workout():
     programs = load_programs()
@@ -76,15 +82,20 @@ def start_workout():
         print("-" * 32)
         print("Programme :")
 
-        for program_name, ids in recommended_groups:
+        for program_name, exercises in recommended_groups:
             print(f"\n=== {program_name} ===")
 
-            for real_id in ids:
+            for ex_data in exercises:
+                real_id = ex_data["id"]
                 ui_index = real_id_to_ui(real_id)
                 recommended_ex = get_exercise_by_id(real_id)
+
                 marker = ">" if real_id in done_exercise_ids else " "
 
-                print(f"{marker} [{ui_index}] {recommended_ex['name']}")
+                print(
+                    f"{marker} [{ui_index}] {recommended_ex['name']} "
+                    f"({ex_data['sets']} set(s), {ex_data['rest']}s rest)"
+            )
 
         print("\n" + "-" * 32)
 
@@ -97,10 +108,26 @@ def start_workout():
         chosen_ex = ui_to_real_id(chosen_ex)
 
         exercise = get_exercise_by_id(chosen_ex)
+        program_data = get_program_exercise_data(
+            selected_programs,
+            programs,
+            chosen_ex
+        )
         weight = get_last_working_weight(chosen_ex)
 
         print("=" * 32)
         print(f"\nExercice : {exercise['name']} ({exercise['muscle']})")
+
+        if program_data:
+            print(f"Séries prévues : {program_data['sets']}")
+            print(f"Repos conseillé : {program_data['rest']} secondes")
+
+            if program_data.get("comment"):
+                print(f"Commentaire : {program_data['comment']}")
+        
+        
+        
+        
         if exercise.get("sides", 1) == 2:
             print("Type : unilatéral (saisie par côté, progression par paires gauche/droite)")
             print("Saisie conseillée : alterner gauche/droite, une série par côté")
