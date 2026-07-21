@@ -13,47 +13,80 @@ from ui.exercises_ui import show_exercises
 from ui.utils_ui import choice_loop, input_type_with_default
 
 
+
+
 def start_workout():
     programs = load_programs()
 
-    print("\nSéances disponibles :\n")
-
     program_names = list(programs.keys())
 
-    for i, name in enumerate(program_names, 1):
-        print(f"{i}) {name}")
-    print("\n")
+    selected_indices = []
 
-    chosen_prog = choice_loop("Choix (0 to quit) : ", len(program_names))
-    if chosen_prog is None:
+    while True:
+        print("\nSéances disponibles :\n")
+
+        for i, name in enumerate(program_names, 1):
+            marker = "✓ " if i in selected_indices else "  "
+            print(f"{marker}{i}) {name}")
+
+        print("\n[0] Terminer la sélection")
+
+        choice = choice_loop("Ajouter un programme : ", len(program_names))
+
+        if choice is None:
+            break
+
+        if choice not in selected_indices:
+            selected_indices.append(choice)
+        else:
+            print("Programme déjà sélectionné")
+
+    if not selected_indices:
         return
 
-    selected_program = program_names[chosen_prog - 1]
-    (workout_id, start) = create_workout(selected_program)
+    # Conserver l’ordre initial des programmes
+    selected_programs = [
+        name
+        for i, name in enumerate(program_names, 1)
+        if i in selected_indices
+    ]
+
+
+
+    session_name = " + ".join(selected_programs)
+    (workout_id, start) = create_workout(session_name)
+
     done_exercise_ids = set()
 
     start_label = datetime.now().isoformat(sep=" ")
     print("\n")
     print("=" * 32)
-    print(f"Début séance : {selected_program}\n{start_label}")
+    print(f"Début séance : {session_name}\n{start_label}")
     print("=" * 32)
     print("\n")
 
     while True:
         show_exercises(done_exercise_ids)
 
-        recommended_ids = programs[selected_program]
+        recommended_groups = []
+
+        for program in selected_programs:
+            recommended_groups.append((program, programs[program]))
 
         print("-" * 32)
         print("Programme :")
 
-        for real_id in recommended_ids:
-            ui_index = real_id_to_ui(real_id)
-            recommended_ex = get_exercise_by_id(real_id)
-            marker = ">" if real_id in done_exercise_ids else " "
-            print(f"{marker} [{ui_index}] {recommended_ex['name']}")
+        for program_name, ids in recommended_groups:
+            print(f"\n=== {program_name} ===")
 
-        print("-" * 32)
+            for real_id in ids:
+                ui_index = real_id_to_ui(real_id)
+                recommended_ex = get_exercise_by_id(real_id)
+                marker = ">" if real_id in done_exercise_ids else " "
+
+                print(f"{marker} [{ui_index}] {recommended_ex['name']}")
+
+        print("\n" + "-" * 32)
 
         chosen_ex = choice_loop("Choix (0 to quit) : ", len(load_exercises()))
         if chosen_ex is None:

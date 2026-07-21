@@ -2,6 +2,24 @@ from core.database import get_connection
 from core.exercises import get_rep_range, get_sides
 
 
+def get_workout_sets(workout_id, exercise_id):
+    conn = get_connection()
+    cur = conn.cursor()
+
+    cur.execute("""
+        SELECT weight, reps
+        FROM set_log
+        WHERE workout_id = ?
+        AND exercise_id = ?
+        ORDER BY id
+    """, (workout_id, exercise_id))
+
+    rows = cur.fetchall()
+    conn.close()
+
+    return rows
+
+
 def get_last_sets_by_exercise(exercise_id):
     conn = get_connection()
     cur = conn.cursor()
@@ -15,34 +33,23 @@ def get_last_sets_by_exercise(exercise_id):
     """, (exercise_id,))
 
     workout = cur.fetchone()
-
-    if workout is None:
-        conn.close()
-        return []
-
-    cur.execute("""
-        SELECT weight, reps
-        FROM set_log
-        WHERE workout_id = ?
-        AND exercise_id = ?
-        ORDER BY id
-    """, (workout["workout_id"], exercise_id))
-
-    rows = cur.fetchall()
     conn.close()
 
-    return rows
+    if workout is None:
+        return []
+
+    return get_workout_sets(workout["workout_id"], exercise_id)
 
 
 def count_valid_work_units(sets, candidate_weight, target_reps, sides):
     valid_units = 0
 
     if sides == 1:
-        for s in sets:
-            if s["weight"] >= candidate_weight and s["reps"] >= target_reps:
-                valid_units += 1
-
-        return valid_units
+        return sum(
+            1
+            for s in sets
+            if s["weight"] >= candidate_weight and s["reps"] >= target_reps
+        )
 
     complete_units = len(sets) // sides
 
@@ -59,17 +66,15 @@ def count_valid_work_units(sets, candidate_weight, target_reps, sides):
 
 
 def get_best_valid_weight(sets, target_reps, sides):
-    valid_weights = []
     weights = sorted({s["weight"] for s in sets})
 
-    for candidate_weight in weights:
-        if count_valid_work_units(sets, candidate_weight, target_reps, sides) >= 3:
-            valid_weights.append(candidate_weight)
+    valid_weights = [
+        weight
+        for weight in weights
+        if count_valid_work_units(sets, weight, target_reps, sides) >= 3
+    ]
 
-    if not valid_weights:
-        return None
-
-    return max(valid_weights)
+    return max(valid_weights) if valid_weights else None
 
 
 def get_last_working_weight(exercise_id):
@@ -92,23 +97,15 @@ def get_last_working_weight(exercise_id):
     """, (exercise_id,))
 
     workouts = cur.fetchall()
+    conn.close()
 
     if not workouts:
-        conn.close()
         return 0
 
     failed_weight = None
 
-    for w in workouts:
-        cur.execute("""
-            SELECT weight, reps
-            FROM set_log
-            WHERE workout_id = ?
-            AND exercise_id = ?
-            ORDER BY id
-        """, (w["workout_id"], exercise_id))
-
-        sets = cur.fetchall()
+    for workout in workouts:
+        sets = get_workout_sets(workout["workout_id"], exercise_id)
 
         if not sets:
             continue
@@ -120,15 +117,9 @@ def get_last_working_weight(exercise_id):
                 failed_weight = max(s["weight"] for s in sets)
             continue
 
-        if failed_weight is None:
-            conn.close()
+        if failed_weight is None or best < failed_weight:
             return best
 
-        if best < failed_weight:
-            conn.close()
-            return best
-
-    conn.close()
     return 0
 
 
@@ -143,9 +134,6 @@ def get_increase_trigger_weight(exercise_id, sets=None):
 
     if sets is None:
         sets = get_last_sets_by_exercise(exercise_id)
-
-    if len(sets) < 3 * sides:
-        return None
 
     return get_best_valid_weight(sets, top, sides)
 
