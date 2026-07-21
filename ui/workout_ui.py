@@ -7,7 +7,7 @@ from core.exercises import (
     real_id_to_ui,
     ui_to_real_id,
 )
-from core.progression import get_last_working_weight, should_increase_load
+from core.progression import get_last_working_weight, should_increase_load, get_increase_trigger_weight
 from core.workout import add_set, create_workout, end_workout_data, end_workout_purge
 from ui.exercises_ui import show_exercises
 from ui.utils_ui import choice_loop, input_type_with_default
@@ -73,7 +73,7 @@ def start_workout():
             print("Saisie conseillée : alterner gauche/droite, une série par côté")
         print(f"Charge recommandée : {weight} kg {exercise['rep_range']}")
         if should_increase_load(chosen_ex):
-            print(">>> SURCHARGE PROGRESSIVE : augmenter la charge")
+            print(f">>> SURCHARGE PROGRESSIVE : Validé à {get_increase_trigger_weight(chosen_ex)} kg")
 
         has_logged_set = exercise_loop(chosen_ex=chosen_ex, weight=weight, workout_id=workout_id)
         if has_logged_set:
@@ -82,10 +82,16 @@ def start_workout():
 
 def exercise_loop(chosen_ex, weight, workout_id):
     has_logged_set = False
-
+    set_weight = None
     while True:
         print("\n")
-        set_weight = input_type_with_default("Charge", float, weight)
+        
+        if set_weight :
+            set_weight = input_type_with_default("Charge", float, set_weight)
+        else : 
+            set_weight = input_type_with_default("Charge", float, weight)
+    
+    
         reps = input_type_with_default("Reps (0 to cancel)", int)
         if reps == 0:
             return has_logged_set

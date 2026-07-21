@@ -22,53 +22,53 @@ def show_exercises(done_exercise_ids=None):
         print(f" {marker}  [{i}] {exercise['name']} ({sides_label})")
 
 
-def add_exercise():
-    exercises = load_exercises()
+# def add_exercise():
+#     exercises = load_exercises()
 
-    if exercises:
-        last_id = max(e["id"] for e in exercises)
-    else:
-        last_id = 0
+#     if exercises:
+#         last_id = max(e["id"] for e in exercises)
+#     else:
+#         last_id = 0
 
-    new_id = last_id + 1
+#     new_id = last_id + 1
 
-    print("=== AJOUT EXERCICE ===\n")
+#     print("=== AJOUT EXERCICE ===\n")
 
-    name = input("Nom exercice : ")
+#     name = input("Nom exercice : ")
 
-    muscles = sorted({e["muscle"] for e in exercises})
+#     muscles = sorted({e["muscle"] for e in exercises})
 
-    for i, group in enumerate(muscles, start=1):
-        print(f"{i}) {group}")
+#     for i, group in enumerate(muscles, start=1):
+#         print(f"{i}) {group}")
 
-    choice = choice_loop("Muscle cible : ", len(muscles))
-    muscle = muscles[choice - 1]
+#     choice = choice_loop("Muscle cible : ", len(muscles))
+#     muscle = muscles[choice - 1]
     
-    while True :
+#     while True :
         
-        sides = input_type_with_default("Bilatéral ? ", str, "y")
-        if sides == "y" :
-            s = 1
-            break
-        elif sides == "n" or sides == "0" :
-            s = 2
-            break
-        else :
-            print ("Entrée invalide")
+#         sides = input_type_with_default("Bilatéral ? ", str, "y")
+#         if sides == "y" :
+#             s = 1
+#             break
+#         elif sides == "n" or sides == "0" :
+#             s = 2
+#             break
+#         else :
+#             print ("Entrée invalide")
 
-    min_rep = input_type_with_default("Rep min : ", int)
-    max_rep = input_type_with_default("Rep max : ", int)
+#     min_rep = input_type_with_default("Rep min : ", int)
+#     max_rep = input_type_with_default("Rep max : ", int)
 
-    new_exercise = {
-        "id": new_id,
-        "name": name,
-        "muscle": muscle,
-        "rep_range": [min_rep, max_rep],
-        "sides": s
-    }
+#     new_exercise = {
+#         "id": new_id,
+#         "name": name,
+#         "muscle": muscle,
+#         "rep_range": [min_rep, max_rep],
+#         "sides": s
+#     }
 
-    exercises.append(new_exercise)
+#     exercises.append(new_exercise)
 
-    save_exercises(exercises)
+#     save_exercises(exercises)
 
-    print("Exercice ajouté.")
+#     print("Exercice ajouté.")
