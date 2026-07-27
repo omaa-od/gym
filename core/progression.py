@@ -1,5 +1,6 @@
 from core.database import get_connection
-from core.exercises import get_rep_range, get_sides
+from core.exercises import get_rep_range
+import math
 
 
 def get_workout_sets(workout_id, exercise_id, grip="Normal", side="both"):
@@ -59,7 +60,7 @@ def get_last_working_weight(exercise_id, grip= "Normal", side="both", target_set
     if not rep_range:
         return 0
 
-    min_rep, _ = rep_range
+    min_rep, top_rep = rep_range
    
     conn = get_connection()
     cur = conn.cursor()
@@ -87,7 +88,13 @@ def get_last_working_weight(exercise_id, grip= "Normal", side="both", target_set
         if not sets:
             continue
 
-        best = get_best_valid_weight(sets=sets, target_reps=min_rep, target_sets=target_sets)
+        best = get_best_valid_weight(
+            sets=sets,
+            target_reps=min_rep,
+            target_sets=target_sets,
+            top_reps=top_rep,
+            compensate_failed_progression=True
+        )
         if best is None:
             if failed_weight is None:
                 failed_weight = max(s["weight"] for s in sets)
@@ -100,32 +107,104 @@ def get_last_working_weight(exercise_id, grip= "Normal", side="both", target_set
 
 
 
-def get_best_valid_weight(sets, target_reps, target_sets):
+def get_best_valid_weight(
+    sets,
+    target_reps,
+    target_sets,
+    top_reps=None,
+    compensate_failed_progression=False
+):
 
-    weights = set()
-
-    for s in sets:
-        weights.add(s["weight"])
-
-    weights = sorted(weights)
+    weights = sorted({s["weight"] for s in sets})
 
     valid_weights = []
 
+    threshold = None
+
+    if compensate_failed_progression:
+        threshold = math.ceil(target_reps * 0.8)
+
+
     for weight in weights:
-        
-        count = sum(
-            1
-            for s in sets
-            if s["weight"] >= weight and s["reps"] >= target_reps
-        )
-        
+
+        count = 0
+
+        for s in sets:
+
+            # Série effectuée à la charge testée
+            if s["weight"] == weight:
+
+                if s["reps"] >= target_reps:
+                    count += 1
+
+
+            # Charge supérieure testée
+            elif s["weight"] > weight:
+
+                # La charge supérieure valide aussi la charge inférieure
+                if s["reps"] >= target_reps:
+                    count += 1
+
+                # Compensation d'un échec proche
+                elif (
+                    compensate_failed_progression
+                    and s["reps"] >= threshold
+                ):
+                    count += 1
+
+
+            # Charge inférieure testée
+            elif s["weight"] < weight:
+
+                # Une série au maximum de la fourchette valide
+                # la charge supérieure
+                if (
+                    top_reps is not None
+                    and s["reps"] >= top_reps
+                ):
+                    count += 1
+
+
         if count >= target_sets:
             valid_weights.append(weight)
+
 
     if valid_weights:
         return max(valid_weights)
 
     return None
+
+
+
+# def get_best_valid_weight(sets, target_reps, target_sets):
+
+#     weights = set()
+
+#     for s in sets:
+#         weights.add(s["weight"])
+
+#     weights = sorted(weights)
+
+#     valid_weights = []
+
+#     for weight in weights:
+        
+#         count = sum(
+#             1
+#             for s in sets
+#             if s["weight"] >= weight and s["reps"] >= target_reps
+#         )
+        
+#         if count >= target_sets:
+#             valid_weights.append(weight)
+
+#     print("Test charge :", weight)
+#     print("Séries valides :", count)
+
+#     if valid_weights:
+#         return max(valid_weights)
+
+#     return None
 
 
 
@@ -138,12 +217,18 @@ def get_increase_trigger_weight(exercise_id, target_sets=3, grip="Normal", side 
     if not rep_range:
         return None
 
-    _, top = rep_range
+    min_rep, top = rep_range
 
 
     sets = get_last_sets_by_exercise(exercise_id, grip=grip, side=side)
 
-    return get_best_valid_weight(sets, top, target_sets=target_sets)
+    return get_best_valid_weight(
+        sets=sets,
+        target_reps=min_rep,
+        target_sets=target_sets,
+        top_reps=top,
+        compensate_failed_progression=False
+    )
 
 
 def should_increase_load(

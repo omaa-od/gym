@@ -1,0 +1,428 @@
+from core.progression import get_best_valid_weight
+
+
+def test_case(name, sets, target_reps, target_sets, expected, compensate=False):
+
+    result = get_best_valid_weight(
+        sets=sets,
+        target_reps=target_reps,
+        target_sets=target_sets,
+        compensate_failed_progression=compensate
+    )
+
+    status = "OK" if result == expected else "FAIL"
+
+    print(
+        f"{status} | {name} | "
+        f"Résultat : {result} | Attendu : {expected}"
+    )
+
+def debug_progression_case(
+    name,
+    sets,
+    target_reps=6,
+    top_reps=12,
+    target_sets=3,
+    compensate_failed_progression=True,
+    expected=None
+):
+    print("\n" + "=" * 60)
+    print(name)
+
+    print("\nSéries :")
+    for s in sets:
+        print(f"{s['weight']} kg x {s['reps']} reps")
+
+    result = get_best_valid_weight(
+        sets=sets,
+        target_reps=target_reps,
+        target_sets=target_sets,
+        top_reps=top_reps,
+        compensate_failed_progression=compensate_failed_progression
+    )
+
+    print("\nRésultat :", result)
+    print("Attendu  :", expected)
+
+    if result == expected:
+        print("PASS")
+    else:
+        print("FAIL")
+
+
+# test_case(
+#     "3x12 à 20kg",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#     ],
+#     12,
+#     3,
+#     20
+# )
+
+
+
+# test_case(
+#     "Seulement 2 séries",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#     ],
+#     12,
+#     3,
+#     None
+# )
+
+
+
+# test_case(
+#     "Echec reps",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":11},
+#         {"weight":20, "reps":12},
+#     ],
+#     12,
+#     3,
+#     None
+# )
+
+
+# test_case(
+#     "Tentative augmentation ratée",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":25, "reps":10},
+#     ],
+#     12,
+#     3,
+#     20
+# )
+
+
+# test_case(
+#     "20 validé avec une série à 25",
+#     [
+#         {"weight":20, "reps":13},
+#         {"weight":20, "reps":13},
+#         {"weight":25, "reps":12},
+#     ],
+#     12,
+#     3,
+#     20
+# )
+
+
+# test_case(
+#     "Nouvelle charge validée",
+#     [
+#         {"weight":25, "reps":12},
+#         {"weight":25, "reps":12},
+#         {"weight":25, "reps":12},
+#     ],
+#     12,
+#     3,
+#     25
+# )
+
+
+# test_case(
+#     "Validation parfaite",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#     ],
+#     12,
+#     3,
+#     20
+# )
+
+# test_case(
+#     "Une rep manquante sans surcharge",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":11},
+#     ],
+#     12,
+#     3,
+#     None
+# )
+
+
+# test_case(
+#     "Surcharge ratée proche du minimum",
+#     [
+#         {"weight":20, "reps":10},
+#         {"weight":20, "reps":9},
+#         {"weight":25, "reps":5},
+#     ],
+#     6,
+#     3,
+#     20,
+#     compensate=True
+# )
+
+
+
+# test_case(
+#     "Surcharge trop éloignée",
+#     [
+#         {"weight":20, "reps":10},
+#         {"weight":20, "reps":9},
+#         {"weight":25, "reps":3},
+#     ],
+#     6,
+#     3,
+#     None,
+#     compensate=True
+# )
+
+
+
+# test_case(
+#     "Pas de progression avec échec",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":25, "reps":5},
+#     ],
+#     12,
+#     3,
+#     None,
+#     False
+# )
+
+
+
+# test_case(
+#     "Nouvelle charge validée",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":25, "reps":12},
+#     ],
+#     12,
+#     3,
+#     25
+# )
+
+
+# test_case(
+#     "Montée progressive dans la séance",
+#     [
+#         {"weight":15, "reps":15},
+#         {"weight":20, "reps":12},
+#         {"weight":25, "reps":10},
+#     ],
+#     10,
+#     3,
+#     25
+# )
+
+
+
+# test_case(
+#     "Programme 4 séries",
+#     [
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":20, "reps":12},
+#         {"weight":25, "reps":5},
+#     ],
+#     12,
+#     3,
+#     20,
+#     True
+# )
+
+
+# test_case(
+#     "Faible volume faible rep range",
+#     [
+#         {"weight":100, "reps":5},
+#         {"weight":100, "reps":4},
+#         {"weight":110, "reps":3},
+#     ],
+#     3,
+#     3,
+#     110,
+#     True
+# )
+
+
+
+tests = [
+
+    (
+        "1 - Validation simple d'une charge",
+        [
+            {"weight":20, "reps":6},
+            {"weight":20, "reps":7},
+            {"weight":20, "reps":8},
+        ],
+        6,12,3,True,
+        20
+    ),
+
+
+    (
+        "2 - Charge maîtrisée au maximum de la fourchette",
+        [
+            {"weight":20, "reps":12},
+            {"weight":20, "reps":12},
+            {"weight":20, "reps":12},
+        ],
+        6,12,3,False,
+        20
+    ),
+
+
+    (
+        "3 - Nouvelle charge validée grâce au haut de fourchette",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":12},
+            {"weight":22, "reps":6},
+        ],
+        6,12,3,False,
+        22
+    ),
+
+
+    (
+        "4 - Charge supérieure réussie directement",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":7},
+            {"weight":22, "reps":6},
+        ],
+        6,12,3,False,
+        22
+    ),
+
+
+    (
+        "5 - Echec léger à la charge supérieure compensé",
+        [
+            {"weight":20, "reps":10},
+            {"weight":20, "reps":9},
+            {"weight":22, "reps":5},
+        ],
+        6,12,3,True,
+        20
+    ),
+
+
+    (
+        "6 - Echec trop important à la charge supérieure",
+        [
+            {"weight":20, "reps":10},
+            {"weight":20, "reps":9},
+            {"weight":22, "reps":3},
+        ],
+        6,12,3,True,
+        None
+    ),
+
+
+    (
+        "7 - Une seule série max ne doit pas suffire",
+        [
+            {"weight":20, "reps":12},
+            {"weight":20, "reps":5},
+            {"weight":22, "reps":6},
+        ],
+        6,12,3,False,
+        None
+    ),
+
+
+    (
+        "8 - La charge supérieure existe mais aucune série basse ne transfère",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":11},
+            {"weight":22, "reps":6},
+        ],
+        6,12,3,False,
+        22
+    ),
+
+
+    (
+        "9 - Plusieurs charges supérieures, prendre la plus haute validée",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":12},
+            {"weight":22, "reps":6},
+            {"weight":25, "reps":6},
+        ],
+        6,12,3,False,
+        25
+    ),
+
+
+    (
+        "10 - Gros saut de charge refusé",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":12},
+            {"weight":30, "reps":5},
+        ],
+        6,12,3,True,
+        20
+    ),
+
+
+    (
+        "11 - Volume supérieur requis",
+        [
+            {"weight":20, "reps":12},
+            {"weight":22, "reps":6},
+            {"weight":25, "reps":6},
+        ],
+        6,12,4,False,
+        None
+    ),
+
+
+    (
+        "12 - Mélange optimal",
+        [
+            {"weight":15, "reps":12},
+            {"weight":20, "reps":12},
+            {"weight":22, "reps":7},
+        ],
+        6,12,3,False,
+        22
+    ),
+
+    (
+        "13 - chute",
+        [
+            {"weight":20, "reps":6},
+            {"weight":20, "reps":6},
+            {"weight":20, "reps":5},
+        ],
+        6,12,3,True,
+        20
+    ),
+
+]
+
+
+for test in tests:
+    debug_progression_case(
+        name=test[0],
+        sets=test[1],
+        target_reps=test[2],
+        top_reps=test[3],
+        target_sets=test[4],
+        compensate_failed_progression=test[5],
+        expected=test[6]
+    )
