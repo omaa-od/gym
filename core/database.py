@@ -39,6 +39,8 @@ def init_db():
         weight REAL,
         reps INTEGER,
         rir INTEGER,
+        side TEXT,
+        grip INTEGER,
         FOREIGN KEY(workout_id) REFERENCES workout(id)
     )
     """)

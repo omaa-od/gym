@@ -7,7 +7,8 @@
             8,
             10
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 2,
@@ -17,7 +18,8 @@
             10,
             12
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 3,
@@ -27,7 +29,8 @@
             8,
             12
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 4,
@@ -37,7 +40,8 @@
             8,
             10
         ],
-        "rest": 150
+        "rest": 150,
+        "select_grip": false
     },
     {
         "id": 5,
@@ -48,7 +52,8 @@
             12
         ],
         "rest": 90,
-        "sides" : 2
+        "sides" : 2,
+        "select_grip": false
     },
     {
         "id": 6,
@@ -58,7 +63,8 @@
             15,
             15
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 7,
@@ -69,7 +75,8 @@
             12
         ],
         "rest": 90,
-        "sides" : 2
+        "sides" : 2,
+        "select_grip": false
     },
     {
         "id": 8,
@@ -79,7 +86,8 @@
             8,
             8
         ],
-        "rest": 150
+        "rest": 150,
+        "select_grip": false
     },
     {
         "id": 9,
@@ -89,7 +97,8 @@
             12,
             12
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 10,
@@ -99,7 +108,8 @@
             6,
             8
         ],
-        "rest": 150
+        "rest": 150,
+        "select_grip": false
     },
     {
         "id": 11,
@@ -109,7 +119,8 @@
             12,
             12
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 12,
@@ -119,7 +130,8 @@
             10,
             12
         ],
-        "rest": 60
+        "rest": 60,
+        "select_grip": false
     },
     {
         "id": 13,
@@ -129,7 +141,8 @@
             30,
             90
         ],
-        "rest": 60
+        "rest": 60,
+        "select_grip": false
     },
     {
         "id": 14,
@@ -139,7 +152,8 @@
             12,
             12
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 15,
@@ -150,7 +164,7 @@
             10
         ],
         "rest": 90,
-        "sides": 2
+        "select_grip": false
     },
     {
         "id": 16,
@@ -160,7 +174,8 @@
             8,
             10
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 17,
@@ -170,7 +185,8 @@
             8,
             10
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 18,
@@ -180,7 +196,8 @@
             12,
             12
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 19,
@@ -190,7 +207,8 @@
             12,
             12
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 20,
@@ -201,7 +219,8 @@
             10
         ],
         "rest": 120,
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 21,
@@ -211,7 +230,8 @@
             12,
             12
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 22,
@@ -221,7 +241,8 @@
             8,
             15
         ],
-        "rest": 60
+        "rest": 60,
+        "select_grip": false
     },
     {
         "id": 23,
@@ -231,7 +252,8 @@
             15,
             15
         ],
-        "rest": 90
+        "rest": 90,
+        "select_grip": false
     },
     {
         "id": 24,
@@ -241,7 +263,8 @@
             10,
             10
         ],
-        "rest": 120
+        "rest": 120,
+        "select_grip": false
     },
     {
         "id": 25,
@@ -251,119 +274,136 @@
             8,
             8
         ],
-        "rest": 150
+        "rest": 150,
+        "select_grip": false
     },
     {
         "id": 26,
         "name": "DB Shrug",
         "muscle": "Traps",
         "rep_range": [15,20],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 27,
         "name": "DB Wrist Curls",
         "muscle": "Forearms",
         "rep_range": [10,15],
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 28,
         "name": "DB Wrist Extensions",
         "muscle": "Forearms",
         "rep_range": [10,15],
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 29,
         "name": "Neck Curls",
         "muscle": "Neck",
         "rep_range": [10,15],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 30,
         "name": "Cable Crunch",
         "muscle": "Abs",
         "rep_range": [20,25],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 31,
         "name": "Dips",
         "muscle": "Chest",
         "rep_range": [5,10],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 32,
         "name": "Machine Pec Deck",
         "muscle": "Chest",
         "rep_range": [8,10],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 33,
         "name": "Hip Thrust",
         "muscle": "Glutes",
         "rep_range": [6,10],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 34,
         "name": "Bayesian Cable Curl",
         "muscle": "Biceps",
         "rep_range": [6,10],
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 35,
         "name": "Lunges",
         "muscle": "Glutes",
         "rep_range": [20,30],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 36,
         "name": "Seated Leg Curls",
         "muscle": "Hamstrings",
         "rep_range": [6,12],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 36,
         "name": "Seated Leg Extension",
         "muscle": "Quadriceps",
         "rep_range": [6,12],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 37,
         "name": "Press down (bar)",
         "muscle": "Triceps",
         "rep_range": [10,15],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 38,
         "name": "Cable Kickbacks",
         "muscle": "Triceps",
         "rep_range": [10,15],
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 39,
         "name": "Overhead Cable Triceps Extension",
         "muscle": "Triceps",
         "rep_range": [10,15],
-        "sides": 1
+        "sides": 1,
+        "select_grip": false
     },
     {
         "id": 40,
         "name": "Cable Y Raise",
         "muscle": "Shoulders",
         "rep_range": [6,12],
-        "sides": 2
+        "sides": 2,
+        "select_grip": false
     },
     {
         "id": 41,
@@ -371,7 +411,8 @@
         "muscle": "Back",
         "rep_range": [10,15],
         "sides": 1,
-        "rest" : 90
+        "rest" : 90,
+        "select_grip": false
     },
     {
         "id": 42,
@@ -379,7 +420,8 @@
         "muscle": "Back",
         "rep_range": [8,10],
         "sides": 1,
-        "rest" : [60, 180]
+        "rest" : [60, 180],
+        "select_grip": false
     },
     {
         "id": 43,
@@ -387,14 +429,43 @@
         "muscle": "Back",
         "rep_range": [6,8],
         "sides": 1,
-        "rest" : [60, 180]
+        "rest" : [60, 180],
+        "select_grip": false
     },
     {
         "id": 44,
         "name": "1.5 rep db pullover ladder",
         "muscle": "Back",
+        "rep_range": [1,1],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 45,
+        "name": "Deficit 1.5 rep db pushup ladder",
+        "muscle": "Chest",
+        "rep_range": [1,1],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 46,
+        "name": "External rotation",
+        "muscle": "Back",
+        "rep_range": [10,15],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 47,
+        "name": "1.5 rep db pullover ladder",
+        "muscle": "Back",
         "rep_range": [6,12],
         "sides": 1,
-        "rest" : [60, 180]
+        "rest" : [60, 180],
+        "select_grip": false
     }
 ]

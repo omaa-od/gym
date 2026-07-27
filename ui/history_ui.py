@@ -12,7 +12,10 @@ def show_history():
     print("\nHistorique des séances\n")
 
     for i, w in enumerate(workouts, 1):
-        duration = timedelta(seconds=w["duration"])
+        if w["duration"] != None :
+            duration = timedelta(seconds=w["duration"])
+        else : 
+            duration = 0
         date = datetime.fromtimestamp(w["date"]).strftime("%d/%m/%Y %H:%M")
         print(f"{i}) {date} - {duration} {w['program']} (id={w['id']})")
 
@@ -26,7 +29,10 @@ def show_history():
     workout_id = selected["id"]
 
     date = datetime.fromtimestamp(selected["date"]).strftime("%d/%m/%Y %H:%M")
-    duration = timedelta(seconds=selected["duration"])
+    if selected["duration"] != None :
+        duration = timedelta(seconds=selected["duration"])
+    else :
+        duration = 0
 
     print(f"\n{'=' * 32}")
     print(f"Séance du {date}")

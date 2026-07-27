@@ -18,8 +18,8 @@ def show_exercises(done_exercise_ids=None):
             print(f"\n{muscle.upper()}")
 
         marker = ">" if exercise["id"] in done_exercise_ids else " "
-        sides_label = "unilatéral" if exercise.get("sides", 1) == 2 else "bilatéral"
-        print(f" {marker}  [{i}] {exercise['name']} ({sides_label})")
+        # sides_label = "unilatéral" if exercise.get("sides", 1) == 2 else "bilatéral"
+        print(f" {marker}  [{i}] {exercise['name']}")
 
 
 # def add_exercise():

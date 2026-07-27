@@ -27,16 +27,16 @@ def create_workout(program_name):
     return workout_id, start
 
 
-def add_set(workout_id, exercise_id, weight, reps, rir):
+def add_set(workout_id, exercise_id, weight, reps, rir, side, grip):
     conn = get_connection()
     cur = conn.cursor()
 
     cur.execute(
         """
-        INSERT INTO set_log (workout_id, exercise_id, weight, reps, rir)
-        VALUES (?, ?, ?, ?, ?)
+        INSERT INTO set_log (workout_id, exercise_id, weight, reps, rir, side, grip)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
         """,
-        (workout_id, exercise_id, weight, reps, rir)
+        (workout_id, exercise_id, weight, reps, rir, side, grip)
     )
 
     conn.commit()

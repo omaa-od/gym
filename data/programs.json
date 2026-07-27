@@ -2,25 +2,25 @@
   "Back 1": [
     {
       "id": 41,
-      "sets": [1,2],
+      "sets": 2,
       "rest": 90,
       "comment": "Primer"
     },
     {
       "id": 43,
-      "sets": [2,3],
+      "sets": 3,
       "rest": [60, 180],
       "comment": "Form Failure"
     },
     {
       "id": 2,
-      "sets": [2,3],
+      "sets": 3,
       "rest": [60, 180],
       "comment": "+ partials"
     },
     {
       "id": 42,
-      "sets": [2,3],
+      "sets": 3,
       "rest": [60, 180],
       "comment": "+ eccentric only"
     },
@@ -40,25 +40,25 @@
   "Chest 1": [
     {
       "id": 41,
-      "sets": [1,2],
+      "sets": 2,
       "rest": 90,
       "comment": "Primer"
     },
     {
       "id": 4,
-      "sets": [3],
+      "sets": 3,
       "rest": [60, 180],
       "comment": "Form Failure [5-8]"
     },
     {
-      "id": "3",
-      "sets": [2,3],
+      "id": 3,
+      "sets": 3,
       "rest": [60, 180],
       "comment": "+ partials"
     },
     {
       "id": 42,
-      "sets": [2,3],
+      "sets": 3,
       "rest": [60, 180],
       "comment": "+ eccentric only"
     },

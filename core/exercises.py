@@ -56,7 +56,6 @@ def get_rep_range(exercise_id):
 
 def get_sides(exercise_id):
     exercise = get_exercise_by_id(exercise_id)
-
     if exercise is None:
         return 1
 
