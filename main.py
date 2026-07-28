@@ -1,24 +1,26 @@
 import flet as ft
 
-from gui.navigation.navigator import Navigator
-
+from gui.router import Router
+from gui.session import Session
 
 
 
 def main(page: ft.Page):
 
-    page.title = "Training System"
-
-    page.padding = 0
-    page.spacing = 0
+    # Création de l'état global
+    session = Session()
 
 
-    navigator = Navigator(page)
+    # Création du navigateur
+    router = Router(
+        page,
+        session
+    )
 
-    navigator.go_home()
+
+    # Première page affichée
+    router.navigate("home")
 
 
 
-ft.app(
-    target=main
-)
+ft.run(main)

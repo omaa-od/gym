@@ -1,104 +1,47 @@
-from datetime import datetime
-
-
-class WorkoutSession:
+class Session:
     """
-    Représente une séance actuellement en cours.
+    Objet contenant l'état courant de l'application.
 
-    Cette classe ne parle pas à Flet.
-    Elle ne parle pas directement à SQLite.
+    Il ne contient PAS de logique métier.
+    Il sert uniquement à stocker ce qui doit survivre
+    entre plusieurs pages/widgets.
 
-    Elle stocke simplement l'état temporaire.
+    Exemple :
+    - La page actuelle
+    - Le programme choisi
+    - L'entraînement en cours
     """
-
     def __init__(self):
+        """
+        Initialisation de la session au lancement de l'application.
+        """
 
-        # Identifiant SQLite de la séance
+        # Page affichée actuellement
+        self.current_page = "home"
+
+
+        # Données liées à un entraînement en cours
+        # Elles seront remplies lorsque le bouton "Commencer séance"
+        # sera utilisé.
         self.workout_id = None
+        self.selected_program = None
+        self.active_exercise = None
 
 
-        # Heure de début
-        self.start_time = None
-
-
-        # Nom du programme
-        self.program_name = None
-
-
-        # Liste des programmes sélectionnés
-        self.programs = []
-
-
-        # Exercices déjà effectués
-        #
-        # Exemple :
-        # {
-        #     12,
-        #     25,
-        #     31
-        # }
-        #
-        self.completed_exercises = set()
-
-
-        # Exercice actuellement sélectionné
-        self.current_exercise = None
-
-
-        # Paramètres temporaires
-        self.grip = None
-        self.side = "both"
+        # Données utilisateur générales
+        # Exemple futur :
+        # poids, objectifs, préférences graphiques...
+        self.user_data = {}
 
 
 
-    def start(self, workout_id, programs):
+    def reset_workout(self):
         """
-        Initialise une nouvelle séance.
+        Réinitialise uniquement les données d'une séance.
+
+        Utile après avoir terminé un entraînement.
         """
 
-        self.workout_id = workout_id
-
-        self.programs = programs
-
-        self.program_name = " + ".join(programs)
-
-        self.start_time = datetime.now()
-
-
-
-    def finish(self):
-        """
-        Nettoyage de la session.
-
-        La suppression de la séance vide
-        reste gérée par core.workout.
-        """
-
-        self.current_exercise = None
-
-
-
-    def mark_exercise_done(self, exercise_id):
-        """
-        Marque un exercice comme terminé.
-        """
-
-        self.completed_exercises.add(exercise_id)
-
-
-
-    def is_exercise_done(self, exercise_id):
-        """
-        Vérifie si un exercice est terminé.
-        """
-
-        return exercise_id in self.completed_exercises
-
-
-
-    def reset(self):
-        """
-        Réinitialise complètement l'état.
-        """
-
-        self.__init__()
+        self.workout_id = None
+        self.selected_program = None
+        self.active_exercise = None
