@@ -1,6 +1,6 @@
 import flet as ft
 
-from gui.theme.theme import app_theme
+from ui.theme.theme import app_theme
 
 
 

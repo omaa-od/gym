@@ -1,7 +1,7 @@
-from gui.theme.colors import Colors
-from gui.theme.typography import Typography
-from gui.theme.dimensions import Dimensions
-from gui.theme.animations import Animations
+from ui.theme.colors import Colors
+from ui.theme.typography import Typography
+from ui.theme.dimensions import Dimensions
+from ui.theme.animations import Animations
 
 
 

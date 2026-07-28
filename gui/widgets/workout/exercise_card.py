@@ -1,7 +1,7 @@
 import flet as ft
 
 from gui.widgets.base.system_window import SystemWindow
-from gui.theme.theme import app_theme
+from ui.theme.theme import app_theme
 
 
 
