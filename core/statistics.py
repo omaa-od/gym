@@ -1,5 +1,4 @@
 from core.database import get_connection
-from core.exercises import get_sides
 
 
 def get_set_volume(set_row):
@@ -45,8 +44,8 @@ def get_total_sets():
 
     total = 0
 
-    for (_, exercise_id), set_count in sets_by_exercise.items():
-        total += set_count // get_sides(exercise_id)
+    # for (_, exercise_id), set_count in sets_by_exercise.items():
+    #     total += set_count // get_sides(exercise_id)
 
     return total
 

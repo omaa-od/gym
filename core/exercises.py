@@ -54,12 +54,12 @@ def get_rep_range(exercise_id):
     return None
 
 
-def get_sides(exercise_id):
-    exercise = get_exercise_by_id(exercise_id)
-    if exercise is None:
-        return 1
+# def get_sides(exercise_id):
+#     exercise = get_exercise_by_id(exercise_id)
+#     if exercise is None:
+#         return 1
 
-    return exercise.get("sides", 1)
+#     return exercise.get("sides", 1)
 
 
 # ajout d'exo
