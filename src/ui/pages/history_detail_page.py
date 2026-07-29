@@ -1,6 +1,6 @@
 import flet as ft
 
-from ui.pages.shared import placeholder_view
+from ui.pages.shared import PlaceholderView
 
 
 @ft.component
@@ -12,7 +12,7 @@ def HistoryDetailPage():
         "?",
     )
 
-    return placeholder_view(
+    return PlaceholderView(
         title=f"Séance #{workout_id}",
         route=ft.use_view_path(),
         description="Future vue détaillée d'une séance passée.",

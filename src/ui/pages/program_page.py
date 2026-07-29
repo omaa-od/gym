@@ -1,36 +1,16 @@
 import flet as ft
-
-from widgets.base.system_window import SystemWindow
-from widgets.base.system_button import SystemButton
+from src.ui.pages.shared import PlaceholderView
 
 
-class ProgramsPage:
+class ProgramsPage(ft.View):
 
+    route = "/programs"
 
-    def __init__(self, session):
-        self.session = session
+    def __init__(self):
 
-
-    def build(self):
-
-        programs = []
-
-        buttons = [
-
-            SystemButton(
-                text=p,
-                on_click=lambda e:
-                    self.session.router.go("/workout")
-            )
-
-            for p in programs
-        ]
-
-
-        return SystemWindow(
-
-            title="PROGRAMS",
-
-            content=ft.Column(buttons)
-
+        super().__init__(
+            route=self.route,
+            controls=[
+                PlaceholderView("Programmes")
+            ]
         )

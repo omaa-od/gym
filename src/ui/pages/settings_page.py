@@ -1,32 +1,16 @@
 import flet as ft
-
-from widgets.base.system_window import SystemWindow
-
-
-class SettingsPage:
+from src.ui.pages.shared import PlaceholderView
 
 
-    def __init__(self, session):
-        self.session=session
+class SettingsPage(ft.View):
 
+    route = "/settings"
 
-    def build(self):
+    def __init__(self):
 
-        return SystemWindow(
-
-            title="SETTINGS",
-
-            content=ft.Column(
-                [
-
-                    ft.Switch(
-                        label="Dark mode"
-                    ),
-
-                    ft.Switch(
-                        label="Animations"
-                    )
-
-                ]
-            )
+        super().__init__(
+            route=self.route,
+            controls=[
+                PlaceholderView("Paramètres")
+            ]
         )

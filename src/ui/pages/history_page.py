@@ -1,29 +1,16 @@
 import flet as ft
-
-from widgets.base.system_window import SystemWindow
-from widgets.workout.set_card import SetCard
+from src.ui.pages.shared import PlaceholderView
 
 
-class HistoryPage:
+class HistoryPage(ft.View):
 
+    route = "/history"
 
-    def __init__(self, session):
-        self.session = session
+    def __init__(self):
 
-
-    def build(self):
-
-        history = []
-        # core.workout.get_history()
-
-
-        return SystemWindow(
-            title="HISTORY",
-            content=ft.Column(
-                [
-                    ft.Text(
-                        "Historique des séances"
-                    )
-                ]
-            )
+        super().__init__(
+            route=self.route,
+            controls=[
+                PlaceholderView("Historique")
+            ]
         )

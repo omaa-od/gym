@@ -8,7 +8,7 @@ authors = [
     { name = "Omjay Dufour", email = "omjay.dufour@gmail.com" }
 ]
 dependencies = [
-    "flet>=0.86.3"
+    "flet[all]>=0.86.3",
 ]
 
 [dependency-groups]
