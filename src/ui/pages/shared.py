@@ -18,14 +18,7 @@ def page_content_shell(
     show_navigation: bool = True,
     can_pop: bool = True,
 ) -> ft.View:
-    """Construit la View commune de l'application.
-
-    La View assure quatre responsabilités purement visuelles :
-    - SafeArea pour les zones système Android/iOS ;
-    - background global ;
-    - largeur responsive du contenu ;
-    - navigation principale persistante sur les pages concernées.
-    """
+    """Construit la View commune de l'application."""
 
     responsive_content = ft.ResponsiveRow(
         columns=12,
@@ -78,7 +71,7 @@ def placeholder_view(
     can_pop: bool = True,
     show_navigation: bool = True,
 ) -> ft.View:
-    """Construis une page temporaire avec le design system actuel."""
+    """Construit une page temporaire avec le design system actuel."""
 
     action_controls = list(actions)
 

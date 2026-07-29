@@ -2,20 +2,20 @@
 
 import flet as ft
 
-from backup.ui.pages.developer_page import DeveloperPage
-from backup.ui.pages.exercise_detail_page import ExerciseDetailPage
-from backup.ui.pages.exercise_editor_page import ExerciseEditorPage
-from backup.ui.pages.history_detail_page import HistoryDetailPage
-from backup.ui.pages.history_page import HistoryPage
-from backup.ui.pages.home_page import HomePage
-from backup.ui.pages.library_page import LibraryPage
-from backup.ui.pages.not_found_page import NotFoundPage
-from backup.ui.pages.program_editor_page import ProgramEditorPage
-from backup.ui.pages.settings_page import SettingsPage
-from backup.ui.pages.statistics_page import StatisticsPage
-from backup.ui.pages.workout_active_page import WorkoutActivePage
-from backup.ui.pages.workout_exercise_page import WorkoutExercisePage
-from backup.ui.pages.workout_select_page import WorkoutSelectPage
+from ui.pages.developer_page import DeveloperPage
+from ui.pages.exercise_detail_page import ExerciseDetailPage
+from ui.pages.exercise_editor_page import ExerciseEditorPage
+from ui.pages.history_detail_page import HistoryDetailPage
+from ui.pages.history_page import HistoryPage
+from ui.pages.home_page import HomePage
+from ui.pages.library_page import LibraryPage
+from ui.pages.not_found_page import NotFoundPage
+from ui.pages.program_editor_page import ProgramEditorPage
+from ui.pages.settings_page import SettingsPage
+from ui.pages.statistics_page import StatisticsPage
+from ui.pages.workout_active_page import WorkoutActivePage
+from ui.pages.workout_exercise_page import WorkoutExercisePage
+from ui.pages.workout_select_page import WorkoutSelectPage
 
 
 @ft.component
