@@ -2,7 +2,8 @@
 
 import flet as ft
 
-from backup.app.app import App
+from app.app import App
+from ui.theme.app_theme import app_theme
 
 
 def main(page: ft.Page) -> None:
@@ -10,10 +11,12 @@ def main(page: ft.Page) -> None:
 
     page.title = "Gym Tracker"
     page.theme_mode = ft.ThemeMode.DARK
+    page.theme = app_theme.page_theme()
+    page.dark_theme = app_theme.dark_page_theme()
     page.padding = 0
+    page.spacing = 0
 
-    # AppRouter utilise manage_views=True.
-    # Il faut donc render_views(), et non render() ou page.add().
+    # Le Router officiel gère la pile des Views et la navigation mobile.
     page.render_views(App)
 
 

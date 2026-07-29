@@ -1,148 +1,196 @@
-"""Vue de séance active."""
+"""Page de séance active.
+
+Elle présente les programmes sélectionnés et les exercices à ouvrir.
+"""
 
 import flet as ft
 
-from app.contexts import AppStateContext, ServicesContext
-from app.state import LastWorkoutSummary
+from app.contexts import AppStateContext
+from app.workout_flow import cancel_workout, finish_or_purge_workout
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
-from ui.components.workout.exercise_card import ExerciseCard
 from ui.pages.shared import page_content_shell
+from ui.theme.app_theme import app_theme
 
 
 @ft.component
 def WorkoutActivePage():
     page = ft.context.page
     state = ft.use_context(AppStateContext)
-    services = ft.use_context(ServicesContext)
 
-    if state is None or services is None or services.workout is None:
-        raise RuntimeError("Le contexte de séance n'est pas disponible.")
+    if state is None:
+        raise RuntimeError("Le contexte AppState n'est pas disponible.")
 
-    workout_id = state.active_workout_id
-    if workout_id is None:
-        return page_content_shell(
-            route=ft.use_view_path(),
-            content=SystemWindow(
-                title="SÉANCE ACTIVE",
-                content=ft.Column(
-                    controls=[
-                        ft.Text("Aucune séance active."),
-                        SystemButton(
-                            content="Choisir une séance",
-                            on_click=lambda e: page.navigate("/workout/select"),
-                        ),
-                    ]
-                ),
-            ),
-            show_navigation=False,
-        )
+    workout = state.current_workout
 
-    plan = services.workout.get_workout_plan(workout_id)
-
-    def open_exercise(exercise_id: int):
-        state.selected_exercise_id = exercise_id
-        page.navigate(
-            f"/workout/active/exercise/{exercise_id}"
-        )
-
-    def finish_session(e):
-        summary = services.workout.finish_workout(workout_id)
-
-        if summary is None:
-            state.last_finished_summary = "Séance annulée : aucune série n'a été enregistrée."
-            state.reset_workout()
-            page.show_dialog(
-                ft.SnackBar(
-                    content=ft.Text(state.last_finished_summary),
-                )
-            )
-            page.navigate("/")
-            return
-
-        duration_minutes = summary["duration_seconds"] // 60
-        state.last_workout = LastWorkoutSummary(
-            program=summary["program"],
-            date="À l'instant",
-            duration=f"{duration_minutes} min",
-            volume=f"{summary['volume']:.0f} kg",
-            sets=summary["sets"],
-        )
-        state.last_finished_summary = (
-            f"Séance terminée : {summary['sets']} séries, "
-            f"{summary['volume']:.0f} kg de volume."
-        )
-        state.reset_workout()
-        page.show_dialog(
-            ft.SnackBar(
-                content=ft.Text(state.last_finished_summary),
-            )
-        )
+    def go_home_and_finish(e):
+        finish_or_purge_workout(state)
         page.navigate("/")
 
-    grouped_controls: list[ft.Control] = []
-    current_program_id = None
+    def go_home_and_cancel(e):
+        cancel_workout(state)
+        page.navigate("/")
 
-    for program, exercise_data, exercise in plan:
-        if program.id != current_program_id:
-            current_program_id = program.id
-            grouped_controls.append(
+    if workout is None:
+        empty = SystemWindow(
+            title="Séance active",
+            content=ft.Column(
+                controls=[
+                    ft.Text(
+                        value="Aucune séance n'est ouverte.",
+                        color=app_theme.colors.warning,
+                    ),
+                    SystemButton(
+                        content="Aller à la sélection des programmes",
+                        on_click=lambda e: page.navigate("/workout/select"),
+                    ),
+                ],
+                spacing=app_theme.dimensions.spacing_sm,
+            ),
+        )
+
+        return page_content_shell(
+            route=ft.use_view_path(),
+            content=empty,
+            show_navigation=False,
+            can_pop=True,
+        )
+
+    total_runs = len(workout.exercise_runs)
+    done_runs = len(workout.completed_run_ids)
+
+    summary_window = SystemWindow(
+        title="Résumé de séance",
+        content=ft.Column(
+            controls=[
                 ft.Text(
-                    value=program.name,
-                    size=20,
-                    weight=ft.FontWeight.BOLD,
+                    value=" + ".join(workout.selected_program_names),
+                    color=app_theme.colors.text_primary,
+                ),
+                ft.Row(
+                    controls=[
+                        ft.Text(value=f"{done_runs}/{total_runs} exercices terminés"),
+                        ft.Text(value=f"{workout.total_sets()} séries"),
+                        ft.Text(value=f"{workout.total_volume():.0f} kg"),
+                    ],
+                    wrap=True,
+                    spacing=app_theme.dimensions.spacing_md,
+                ),
+                ft.Text(
+                    value=(
+                        "La navigation principale est masquée pendant la séance."
+                    ),
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_muted,
+                ),
+            ],
+            spacing=app_theme.dimensions.spacing_sm,
+        ),
+    )
+
+    sections = []
+    for program_id, program_name in zip(
+        workout.selected_program_ids,
+        workout.selected_program_names,
+    ):
+        program_runs = workout.runs_for_program(program_id)
+        run_cards = []
+
+        for run in program_runs:
+            last = workout.last_set_for_run(run.session_run_id)
+            current_weight = f"{last.weight:g} kg" if last else f"{run.base_weight:g} kg"
+            status = "Terminé" if workout.is_completed(run.session_run_id) else "En cours"
+            status_kind = "success" if workout.is_completed(run.session_run_id) else "warning"
+
+            run_cards.append(
+                SystemWindow(
+                    title=run.exercise_name,
+                    content=ft.Column(
+                        controls=[
+                            ft.Text(
+                                value=run.muscle,
+                                color=app_theme.colors.text_secondary,
+                            ),
+                            ft.Row(
+                                controls=[
+                                    ft.Text(value=f"{run.target_sets} séries"),
+                                    ft.Text(value=f"{run.rest_seconds} s repos"),
+                                    ft.Text(value=f"{run.rep_min}-{run.rep_max} reps"),
+                                ],
+                                wrap=True,
+                                spacing=app_theme.dimensions.spacing_sm,
+                            ),
+                            ft.Text(
+                                value=f"Charge repère : {current_weight}",
+                                color=app_theme.colors.primary,
+                            ),
+                            ft.Text(
+                                value=f"Etat : {status}",
+                                color=(
+                                    app_theme.colors.success
+                                    if status_kind == "success"
+                                    else app_theme.colors.warning
+                                ),
+                            ),
+                            SystemButton(
+                                content="Ouvrir l'exercice",
+                                on_click=lambda e, run_id=run.session_run_id: page.navigate(
+                                    f"/workout/active/exercise/{run_id}"
+                                ),
+                            ),
+                        ],
+                        spacing=app_theme.dimensions.spacing_sm,
+                    ),
                 )
             )
 
-        rest = exercise_data.rest
-        rest_label = (
-            f"{rest[0]}–{rest[1]} s"
-            if isinstance(rest, tuple)
-            else f"{rest} s"
-        )
-
-        grouped_controls.append(
-            ft.GestureDetector(
-                content=ExerciseCard(
-                    title="EXERCICE",
-                    exercise_name=exercise.name,
-                    muscle=exercise.muscle,
-                    prescription=(
-                        f"{exercise_data.sets} séries · "
-                        f"{exercise.rep_range[0]}–{exercise.rep_range[1]} reps · "
-                        f"{rest_label} repos"
-                    ),
-                    comment=exercise_data.comment or "",
-                    done=exercise.id in state.completed_exercise_ids,
+        sections.append(
+            SystemWindow(
+                title=program_name,
+                content=ft.Column(
+                    controls=run_cards,
+                    spacing=app_theme.dimensions.spacing_md,
                 ),
-                on_tap=lambda e, ex_id=exercise.id: open_exercise(ex_id),
             )
         )
 
-    content = ft.Column(
+    main_content = ft.Column(
         controls=[
             ft.Text(
-                value=" + ".join(
-                    services.workout.get_program(pid).name
-                    for pid in state.selected_program_ids
-                ),
-                color=ft.Colors.CYAN_200,
+                value="Séance active",
+                size=app_theme.typography.title_size,
+                weight=app_theme.typography.title_weight,
+                color=app_theme.colors.text_primary,
+                text_align=ft.TextAlign.CENTER,
             ),
-            *grouped_controls,
-            SystemWindow(
-                title="FIN DE SÉANCE",
-                content=SystemButton(
-                    content="Terminer la séance",
-                    variant="secondary",
-                    on_click=finish_session,
-                ),
+            summary_window,
+            *sections,
+            ft.Row(
+                controls=[
+                    SystemButton(
+                        content="Terminer la séance",
+                        on_click=go_home_and_finish,
+                    ),
+                    SystemButton(
+                        content="Annuler sans garder",
+                        variant="secondary",
+                        on_click=go_home_and_cancel,
+                    ),
+                ],
+                wrap=True,
+                spacing=app_theme.dimensions.spacing_md,
+                alignment=ft.MainAxisAlignment.CENTER,
             ),
         ],
-        spacing=12,
+        spacing=app_theme.dimensions.spacing_md,
     )
 
     return page_content_shell(
         route=ft.use_view_path(),
-        content=content,
+        content=SystemWindow(
+            title="Workout Flow",
+            content=main_content,
+        ),
         show_navigation=False,
+        can_pop=True,
     )

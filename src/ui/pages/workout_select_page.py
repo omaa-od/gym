@@ -1,113 +1,206 @@
-"""Choix multiple des programmes avant une séance."""
+"""Page de sélection multiple des programmes."""
 
 import flet as ft
 
-from app.contexts import AppStateContext, ServicesContext
+from app.catalog import list_programs
+from app.contexts import AppStateContext
+from app.workout_flow import start_workout_from_selection
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.pages.shared import page_content_shell
+from ui.theme.app_theme import app_theme
 
 
 @ft.component
 def WorkoutSelectPage():
     page = ft.context.page
     state = ft.use_context(AppStateContext)
-    services = ft.use_context(ServicesContext)
 
-    if state is None or services is None or services.workout is None:
-        raise RuntimeError("Le contexte de séance n'est pas disponible.")
+    if state is None:
+        raise RuntimeError("Le contexte AppState n'est pas disponible.")
 
-    programs = services.workout.list_programs()
-    selected_ids, set_selected_ids = ft.use_state(tuple(state.selected_program_ids))
+    programs = list_programs()
+    selected_ids = tuple(state.selected_program_ids)
 
-    def toggle_program(program_id: int, checked: bool):
-        current = set(selected_ids)
-        if checked:
-            current.add(program_id)
-        else:
-            current.discard(program_id)
+    def toggle_program(program_id: int):
+        def handler(e):
+            checked = bool(e.control.value)
+            current = set(state.selected_program_ids)
+            if checked:
+                current.add(program_id)
+            else:
+                current.discard(program_id)
 
-        ordered = tuple(
-            program.id
-            for program in programs
-            if program.id in current
-        )
-        set_selected_ids(ordered)
-
-    def start_session(e):
-        if not selected_ids:
-            page.show_dialog(
-                ft.SnackBar(
-                    content=ft.Text("Sélectionnez au moins un programme."),
-                )
+            ordered = tuple(
+                program.id for program in programs if program.id in current
             )
+            state.selected_program_ids = ordered
+        return handler
+
+    def clear_selection(e):
+        state.selected_program_ids = ()
+        state.status_message = "Sélection réinitialisée."
+
+    def launch_workout(e):
+        if not state.selected_program_ids:
+            state.status_message = "Sélectionnez au moins un programme."
             return
 
-        workout_id = services.workout.start_workout(tuple(selected_ids))
-        state.active_workout_id = workout_id
-        state.selected_program_ids = tuple(selected_ids)
-        state.completed_exercise_ids = ()
-        state.last_finished_summary = None
+        start_workout_from_selection(state)
         page.navigate("/workout/active")
 
-    program_controls = []
+    selected_labels = [
+        program.name for program in programs if program.id in selected_ids
+    ]
+
+    program_cards = []
     for program in programs:
-        program_controls.append(
-            ft.Container(
-                content=ft.Checkbox(
-                    label=program.name,
-                    value=program.id in selected_ids,
-                    on_change=lambda e, pid=program.id: toggle_program(
-                        pid,
-                        bool(e.control.value),
-                    ),
+        checked = program.id in selected_ids
+        exercise_count = len(program.exercises)
+        first_exercise = program.exercises[0].exercise_id if program.exercises else None
+
+        program_cards.append(
+            SystemWindow(
+                title=program.name,
+                content=ft.Column(
+                    controls=[
+                        ft.Checkbox(
+                            label="Inclure ce programme",
+                            value=checked,
+                            on_change=toggle_program(program.id),
+                        ),
+                        ft.Text(
+                            value=program.description,
+                            size=app_theme.typography.body_size,
+                            color=app_theme.colors.text_secondary,
+                        ),
+                        ft.Row(
+                            controls=[
+                                ft.Text(
+                                    value=f"{exercise_count} exercices",
+                                    color=app_theme.colors.text_primary,
+                                ),
+                                ft.Text(
+                                    value=(
+                                        f"Premier exo #{first_exercise}"
+                                        if first_exercise is not None
+                                        else "Aucun exercice"
+                                    ),
+                                    color=app_theme.colors.text_muted,
+                                ),
+                            ],
+                            wrap=True,
+                            spacing=app_theme.dimensions.spacing_sm,
+                        ),
+                    ],
+                    spacing=app_theme.dimensions.spacing_sm,
                 ),
-                padding=ft.Padding.all(4),
             )
         )
 
-    content = ft.Column(
-        controls=[
-            ft.Text("Choisissez un ou plusieurs programmes."),
-            ft.Column(
-                controls=program_controls,
-                spacing=4,
-            ),
-            ft.Text(
-                value=(
-                    "Ordre de la séance : "
-                    + " + ".join(
-                        services.workout.get_program(pid).name
-                        for pid in selected_ids
-                    )
-                    if selected_ids
-                    else "Aucun programme sélectionné"
+    summary = SystemWindow(
+        title="Sélection actuelle",
+        content=ft.Column(
+            controls=[
+                ft.Text(
+                    value=(
+                        "Aucun programme sélectionné."
+                        if not selected_labels
+                        else " + ".join(selected_labels)
+                    ),
+                    color=app_theme.colors.text_primary,
                 ),
-            ),
-            ft.Row(
+                ft.Text(
+                    value=(
+                        "L'ordre affiché suivra l'ordre du catalogue, pas la séquence des clics."
+                    ),
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_muted,
+                ),
+                SystemButton(
+                    content="Créer la séance",
+                    on_click=launch_workout,
+                ),
+                SystemButton(
+                    content="Effacer la sélection",
+                    variant="secondary",
+                    on_click=clear_selection,
+                ),
+            ],
+            spacing=app_theme.dimensions.spacing_sm,
+        ),
+    )
+
+    warning = None
+    if state.current_workout is not None:
+        warning = SystemWindow(
+            title="Séance en cours",
+            content=ft.Column(
                 controls=[
-                    SystemButton(
-                        content="Retour",
-                        variant="secondary",
-                        on_click=lambda e: page.navigate("/"),
+                    ft.Text(
+                        value="Une séance est déjà ouverte. Vous pouvez la reprendre.",
+                        color=app_theme.colors.warning,
                     ),
                     SystemButton(
-                        content="Commencer la séance",
-                        disabled=not selected_ids,
-                        on_click=start_session,
+                        content="Reprendre la séance active",
+                        on_click=lambda e: page.navigate("/workout/active"),
                     ),
                 ],
-                wrap=True,
+                spacing=app_theme.dimensions.spacing_sm,
+            ),
+        )
+
+    main_content = ft.Column(
+        controls=[
+            ft.Text(
+                value="Choix de la séance",
+                size=app_theme.typography.title_size,
+                weight=app_theme.typography.title_weight,
+                color=app_theme.colors.text_primary,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            ft.Text(
+                value="Sélectionnez un ou plusieurs programmes avant de lancer la séance.",
+                size=app_theme.typography.body_size,
+                color=app_theme.colors.text_secondary,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            *( [warning] if warning is not None else [] ),
+            ft.ResponsiveRow(
+                columns=12,
+                controls=[
+                    ft.Container(
+                        content=summary,
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: 12,
+                            ft.ResponsiveRowBreakpoint.LG: 4,
+                        },
+                    ),
+                    ft.Container(
+                        content=ft.ListView(
+                            controls=program_cards,
+                            spacing=app_theme.dimensions.spacing_md,
+                            expand=True,
+                            auto_scroll=False,
+                        ),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: 12,
+                            ft.ResponsiveRowBreakpoint.LG: 8,
+                        },
+                    ),
+                ],
+                run_spacing=app_theme.dimensions.spacing_md,
             ),
         ],
-        spacing=12,
+        spacing=app_theme.dimensions.spacing_md,
     )
 
     return page_content_shell(
         route=ft.use_view_path(),
         content=SystemWindow(
-            title="CHOIX DE LA SÉANCE",
-            content=content,
+            title="Séances disponibles",
+            content=main_content,
         ),
         show_navigation=False,
+        can_pop=True,
     )

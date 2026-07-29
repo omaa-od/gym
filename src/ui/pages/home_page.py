@@ -29,6 +29,38 @@ def HomePage():
 
     last = state.last_workout
 
+    status_panel = []
+    if state.status_message:
+        status_panel.append(
+            SystemWindow(
+                title="Message",
+                content=ft.Text(
+                    value=state.status_message,
+                    color=app_theme.colors.warning,
+                ),
+            )
+        )
+
+    if state.current_workout is not None:
+        status_panel.append(
+            SystemWindow(
+                title="Séance active",
+                content=ft.Column(
+                    controls=[
+                        ft.Text(
+                            value="Une séance est en cours.",
+                            color=app_theme.colors.text_primary,
+                        ),
+                        SystemButton(
+                            content="Reprendre la séance",
+                            on_click=lambda e: page.navigate("/workout/active"),
+                        ),
+                    ],
+                    spacing=app_theme.dimensions.spacing_sm,
+                ),
+            )
+        )
+
     last_workout_content = ft.Column(
         controls=[
             ft.Text(
@@ -139,6 +171,7 @@ def HomePage():
                 content="Commencer une nouvelle séance",
                 on_click=lambda e: page.navigate("/workout/select"),
             ),
+            *status_panel,
             ft.ResponsiveRow(
                 columns=12,
                 controls=[

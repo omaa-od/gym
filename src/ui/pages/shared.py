@@ -18,7 +18,14 @@ def page_content_shell(
     show_navigation: bool = True,
     can_pop: bool = True,
 ) -> ft.View:
-    """Construit la View commune de l'application."""
+    """Construit la View commune de l'application.
+
+    La View assure quatre responsabilités purement visuelles :
+    - SafeArea pour les zones système Android/iOS ;
+    - background global ;
+    - largeur responsive du contenu ;
+    - navigation principale persistante sur les pages concernées.
+    """
 
     responsive_content = ft.ResponsiveRow(
         columns=12,
@@ -40,6 +47,7 @@ def page_content_shell(
 
     return ft.View(
         route=route,
+        scroll=ft.ScrollMode.ADAPTIVE,
         can_pop=can_pop,
         bgcolor=app_theme.colors.background,
         navigation_bar=(

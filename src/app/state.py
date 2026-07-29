@@ -1,78 +1,72 @@
-"""Etat global temporaire de l'application."""
+"""Etat réactif partagé par l'application."""
 
 from dataclasses import dataclass, field
 
 import flet as ft
 
-
-@dataclass(frozen=True)
-class LastWorkoutSummary:
-    """Résumé affiché sur le dashboard."""
-
-    program: str
-    date: str
-    duration: str
-    volume: str
-    sets: int
-
-
-@dataclass(frozen=True)
-class ProgressionItem:
-    """Une recommandation de progression affichée sur l'accueil."""
-
-    exercise: str
-    current_weight: str
-    status: str
-    status_kind: str = "success"
+from app.models import LastWorkoutSummary, ProgressionItem, WorkoutSession
 
 
 @ft.observable
 @dataclass
 class AppState:
-    """État réactif partagé par les composants déclaratifs.
+    """Etat réactif partagé par les composants déclaratifs.
 
-    L'état contient uniquement ce qui doit être conservé pendant la session
-    de l'application. La persistance définitive viendra plus tard du core/DB.
+    L'objet stocke uniquement des données temporaires de l'interface :
+    - sélection courante des programmes
+    - séance en cours
+    - résumé affiché sur le dashboard
+    - petite zone de message status
     """
 
     active_workout_id: int | None = None
     selected_exercise_id: int | None = None
     selected_program_ids: tuple[int, ...] = ()
-    completed_exercise_ids: tuple[int, ...] = ()
+    current_workout: WorkoutSession | None = None
 
     animations_enabled: bool = True
     sound_enabled: bool = False
     is_loading: bool = False
     status_message: str | None = None
 
-    # Préférences temporaires de l'exercice actuellement affiché.
-    active_grip: str = "Normal"
-    active_unilateral: bool = False
-
-    # Etat du repos entre deux séries.
-    rest_active: bool = False
-    rest_remaining: int = 0
-    rest_total: int = 0
-
-    last_finished_summary: str | None = None
-
-    # Données du dashboard. Elles resteront ici jusqu'à la connexion au core.
     last_workout: LastWorkoutSummary = field(
         default_factory=lambda: LastWorkoutSummary(
-            program="Aucune séance",
-            date="—",
-            duration="—",
-            volume="—",
-            sets=0,
+            program="Upper A",
+            date="29/07/2026",
+            duration="58 min",
+            volume="8 420 kg",
+            sets=18,
         )
     )
 
-    progression_items: tuple[ProgressionItem, ...] = ()
+    progression_items: tuple[ProgressionItem, ...] = field(
+        default_factory=lambda: (
+            ProgressionItem(
+                exercise="Lat Pulldown",
+                current_weight="50 kg",
+                status="Augmenter à la prochaine séance",
+                status_kind="success",
+            ),
+            ProgressionItem(
+                exercise="Chest Supported Row",
+                current_weight="40 kg",
+                status="Maintenir la charge",
+                status_kind="warning",
+            ),
+            ProgressionItem(
+                exercise="Lateral Raise",
+                current_weight="10 kg",
+                status="Charge de travail stable",
+                status_kind="success",
+            ),
+        )
+    )
 
-    # Champ conservé pour tester le caractère réactif du socle.
     debug_counter: int = 0
 
     def increment_debug_counter(self, e=None) -> None:
+        """Petit test réactif utilisé sur l'accueil."""
+
         self.debug_counter += 1
 
     def reset_workout(self) -> None:
@@ -81,9 +75,4 @@ class AppState:
         self.active_workout_id = None
         self.selected_exercise_id = None
         self.selected_program_ids = ()
-        self.completed_exercise_ids = ()
-        self.active_grip = "Normal"
-        self.active_unilateral = False
-        self.rest_active = False
-        self.rest_remaining = 0
-        self.rest_total = 0
+        self.current_workout = None

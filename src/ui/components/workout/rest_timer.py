@@ -1,4 +1,8 @@
-"""Affichage du minuteur de repos."""
+"""Affichage simple d'un repos chronométré."""
+
+from __future__ import annotations
+
+import asyncio
 
 import flet as ft
 
@@ -6,39 +10,38 @@ from ui.theme.app_theme import app_theme
 
 
 @ft.control
-class RestTimer(ft.Container):
-    """Affichage visuel d'un repos entre deux séries."""
+class RestCountdown(ft.Text):
+    """Compteur visuel de repos qui s'auto-met à jour.
 
-    remaining: int = 0
-    total: int = 0
-    active: bool = False
+    Le contrôle suit le pattern documenté par Flet pour les composants
+    qui se rafraîchissent eux-mêmes en tâche de fond.
+    """
 
-    def init(self):
-        progress = 0.0
-        if self.total > 0:
-            progress = max(0.0, min(1.0, self.remaining / self.total))
+    seconds: int = 0
+    finished_label: str = "Repos terminé"
 
-        mins, secs = divmod(self.remaining, 60)
-        label = f"Repos {mins:02d}:{secs:02d}"
+    def did_mount(self):
+        self._running = True
+        self.page.run_task(self._countdown)
 
-        self.visible = self.active
-        self.padding = ft.Padding.all(12)
-        self.bgcolor = app_theme.colors.surface_elevated
-        self.border = ft.Border.all(1, app_theme.colors.primary)
-        self.border_radius = app_theme.dimensions.button_radius
-        self.content = ft.Column(
-            controls=[
-                ft.Text(
-                    value=label,
-                    color=app_theme.colors.primary,
-                    weight=ft.FontWeight.BOLD,
-                    text_align=ft.TextAlign.CENTER,
-                ),
-                ft.ProgressBar(
-                    value=progress,
-                    color=app_theme.colors.primary,
-                    bgcolor=app_theme.colors.surface,
-                ),
-            ],
-            spacing=8,
-        )
+    def will_unmount(self):
+        self._running = False
+
+    def _format(self, seconds: int) -> str:
+        minutes, secs = divmod(max(0, seconds), 60)
+        return f"{minutes:02d}:{secs:02d}"
+
+    async def _countdown(self):
+        remaining = int(self.seconds)
+        while self._running and remaining >= 0:
+            self.value = (
+                self.finished_label if remaining == 0 else f"Repos {self._format(remaining)}"
+            )
+            self.size = app_theme.typography.section_size
+            self.weight = app_theme.typography.section_weight
+            self.color = app_theme.colors.warning if remaining > 0 else app_theme.colors.success
+            self.update()
+            if remaining == 0:
+                break
+            await asyncio.sleep(1)
+            remaining -= 1

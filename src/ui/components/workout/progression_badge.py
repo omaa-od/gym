@@ -1,4 +1,4 @@
-"""Badge de progression."""
+"""Badge de progression du flux de séance."""
 
 import flet as ft
 
@@ -7,36 +7,30 @@ from ui.theme.app_theme import app_theme
 
 @ft.control
 class ProgressionBadge(ft.Container):
-    """Petit indicateur de l'état de progression courant."""
+    """Badge coloré indiquant l'état de progression d'un exercice."""
 
-    title: str = "EN COURS"
-    message: str = ""
-    kind: str = "warning"
+    label: str = ""
+    kind: str = "info"
 
     def init(self):
-        color_map = {
+        palette = {
             "success": app_theme.colors.success,
-            "info": app_theme.colors.primary,
             "warning": app_theme.colors.warning,
             "danger": app_theme.colors.danger,
+            "info": app_theme.colors.primary,
         }
-        color = color_map.get(self.kind, app_theme.colors.primary)
 
-        self.bgcolor = app_theme.colors.surface_elevated
-        self.border = ft.Border.all(1, color)
-        self.border_radius = app_theme.dimensions.button_radius
-        self.padding = ft.Padding.all(12)
-        self.content = ft.Column(
-            controls=[
-                ft.Text(
-                    value=self.title,
-                    color=color,
-                    weight=ft.FontWeight.BOLD,
-                ),
-                ft.Text(
-                    value=self.message,
-                    color=app_theme.colors.text_secondary,
-                ),
-            ],
-            spacing=4,
+        background = palette.get(self.kind, app_theme.colors.primary)
+
+        self.content = ft.Text(
+            value=self.label,
+            size=app_theme.typography.small_size,
+            weight=app_theme.typography.system_weight,
+            color=app_theme.colors.text_primary,
         )
+        self.padding = ft.Padding.symmetric(
+            horizontal=12,
+            vertical=8,
+        )
+        self.border_radius = app_theme.dimensions.button_radius
+        self.bgcolor = background
