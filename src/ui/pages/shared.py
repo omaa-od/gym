@@ -50,11 +50,11 @@ def page_content_shell(
         scroll=ft.ScrollMode.ADAPTIVE,
         can_pop=can_pop,
         bgcolor=app_theme.colors.background,
-        navigation_bar=(
-            SystemNavigationBar(current_route=route)
-            if show_navigation
-            else None
-        ),
+        # navigation_bar=(
+        #     SystemNavigationBar(current_route=route)
+        #     if show_navigation
+        #     else None
+        # ),
         controls=[
             ft.SafeArea(
                 expand=True,
