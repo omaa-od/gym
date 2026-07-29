@@ -1,6 +1,6 @@
 import flet as ft
 
-from backup.pages.shared import placeholder_view
+from ui.pages.shared import placeholder_view
 
 
 @ft.component
@@ -12,4 +12,5 @@ def WorkoutExercisePage():
         title=f"Exercice #{exercise_id}",
         route=ft.use_view_path(),
         description="Future saisie des séries, répétitions, charge et RIR.",
+        show_navigation=False,
     )

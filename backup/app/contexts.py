@@ -6,7 +6,6 @@ from backup.app.services import AppServices
 from backup.app.state import AppState
 
 
-# None permet de détecter une page montée hors du composant App.
+# None permet de détecter immédiatement une page montée hors de App().
 AppStateContext: ft.ContextProvider[AppState | None] = ft.create_context(None)
-
 ServicesContext: ft.ContextProvider[AppServices | None] = ft.create_context(None)

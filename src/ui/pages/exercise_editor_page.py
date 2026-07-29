@@ -1,6 +1,6 @@
 import flet as ft
 
-from backup.pages.shared import placeholder_view
+from ui.pages.shared import placeholder_view
 
 
 @ft.component

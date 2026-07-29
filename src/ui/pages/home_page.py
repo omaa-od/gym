@@ -1,62 +1,189 @@
+"""Dashboard principal de l'application."""
+
 import flet as ft
 
-from backup.app.contexts import AppStateContext, ServicesContext
-from backup.pages.shared import placeholder_view
+from app.contexts import AppStateContext, ServicesContext
 from ui.components.system.system_button import SystemButton
+from ui.components.system.system_window import SystemWindow
+from ui.pages.shared import page_content_shell
+from ui.theme.app_theme import app_theme
 
 
 @ft.component
 def HomePage():
-    """Vue racine ; elle ne doit jamais pouvoir être retirée de la pile."""
+    """Dashboard fonctionnel de la phase 4.
+
+    Les données affichées viennent actuellement d'AppState.
+    Elles seront remplacées par les résultats du core/service dans
+    la phase d'intégration métier.
+    """
 
     page = ft.context.page
     state = ft.use_context(AppStateContext)
     services = ft.use_context(ServicesContext)
 
     if state is None or services is None:
-        raise RuntimeError("Les contextes de App() ne sont pas disponibles.")
+        raise RuntimeError(
+            "Les contextes de App() ne sont pas disponibles."
+        )
 
-    return placeholder_view(
-        title="Accueil",
-        route="/",
-        description="Socle déclaratif actif. Toutes les routes sont testables.",
-        can_pop=False,
-        actions=[
+    last = state.last_workout
+
+    last_workout_content = ft.Column(
+        controls=[
             ft.Text(
-                f"Compteur global : {state.debug_counter}",
-                color=ft.Colors.CYAN_300,
+                last.program,
+                size=app_theme.typography.section_size,
+                weight=app_theme.typography.section_weight,
+                color=app_theme.colors.text_primary,
+            ),
+            ft.Text(
+                last.date,
+                size=app_theme.typography.small_size,
+                color=app_theme.colors.text_secondary,
+            ),
+            ft.Row(
+                controls=[
+                    ft.Text(
+                        f"{last.duration}",
+                        color=app_theme.colors.primary,
+                    ),
+                    ft.Text(
+                        f"{last.sets} séries",
+                        color=app_theme.colors.text_secondary,
+                    ),
+                    ft.Text(
+                        last.volume,
+                        color=app_theme.colors.text_secondary,
+                    ),
+                ],
+                wrap=True,
+                spacing=app_theme.dimensions.spacing_md,
+            ),
+            SystemButton(
+                content="Voir l'historique",
+                variant="secondary",
+                on_click=lambda e: page.navigate("/history"),
+            ),
+        ],
+        spacing=app_theme.dimensions.spacing_sm,
+    )
+
+    progression_rows = []
+
+    for item in state.progression_items:
+        color = (
+            app_theme.colors.success
+            if item.status_kind == "success"
+            else app_theme.colors.warning
+        )
+
+        progression_rows.append(
+            ft.Row(
+                controls=[
+                    ft.Column(
+                        controls=[
+                            ft.Text(
+                                item.exercise,
+                                weight=ft.FontWeight.BOLD,
+                                color=app_theme.colors.text_primary,
+                            ),
+                            ft.Text(
+                                item.current_weight,
+                                size=app_theme.typography.small_size,
+                                color=app_theme.colors.text_secondary,
+                            ),
+                        ],
+                        spacing=2,
+                        expand=True,
+                    ),
+                    ft.Text(
+                        item.status,
+                        size=app_theme.typography.small_size,
+                        color=color,
+                        text_align=ft.TextAlign.RIGHT,
+                    ),
+                ],
+                vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            )
+        )
+
+    progression_content = ft.Column(
+        controls=[
+            *progression_rows,
+            SystemButton(
+                content="Voir les statistiques",
+                variant="secondary",
+                on_click=lambda e: page.navigate("/statistics"),
+            ),
+        ],
+        spacing=app_theme.dimensions.spacing_md,
+    )
+
+    dashboard = ft.Column(
+        controls=[
+            ft.Text(
+                "SYSTEM STATUS",
+                size=app_theme.typography.title_size,
+                weight=app_theme.typography.title_weight,
+                color=app_theme.colors.text_primary,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            ft.Text(
+                "Votre tableau de bord d'entraînement",
+                size=app_theme.typography.body_size,
+                color=app_theme.colors.text_secondary,
+                text_align=ft.TextAlign.CENTER,
+            ),
+            SystemButton(
+                content="Commencer une nouvelle séance",
+                on_click=lambda e: page.navigate("/workout/select"),
+            ),
+            ft.ResponsiveRow(
+                columns=12,
+                controls=[
+                    ft.Container(
+                        content=SystemWindow(
+                            title="Dernière séance",
+                            content=last_workout_content,
+                        ),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: 12,
+                            ft.ResponsiveRowBreakpoint.MD: 6,
+                        },
+                    ),
+                    ft.Container(
+                        content=SystemWindow(
+                            title="Progression",
+                            content=progression_content,
+                        ),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: 12,
+                            ft.ResponsiveRowBreakpoint.MD: 6,
+                        },
+                    ),
+                ],
+                run_spacing=app_theme.dimensions.spacing_md,
+            ),
+            ft.Text(
+                f"Etat réactif de démonstration : {state.debug_counter}",
+                size=app_theme.typography.small_size,
+                color=app_theme.colors.text_muted,
+                text_align=ft.TextAlign.CENTER,
             ),
             SystemButton(
                 content="Tester AppState",
+                variant="secondary",
                 on_click=state.increment_debug_counter,
             ),
-            SystemButton(
-                content="Choisir une séance",
-                on_click=lambda e: page.navigate("/workout/select"),
-            ),
-            SystemButton(
-                content="Séance active",
-                on_click=lambda e: page.navigate("/workout/active"),
-            ),
-            SystemButton(
-                content="Historique",
-                on_click=lambda e: page.navigate("/history"),
-            ),
-            SystemButton(
-                content="Statistiques",
-                on_click=lambda e: page.navigate("/statistics"),
-            ),
-            SystemButton(
-                content="Bibliothèque",
-                on_click=lambda e: page.navigate("/library"),
-            ),
-            SystemButton(
-                content="Paramètres",
-                on_click=lambda e: page.navigate("/settings"),
-            ),
-            SystemButton(
-                content="Développeur",
-                on_click=lambda e: page.navigate("/developer"),
-            ),
         ],
+        spacing=app_theme.dimensions.spacing_md,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    )
+
+    return page_content_shell(
+        route="/",
+        content=dashboard,
+        can_pop=False,
+        show_navigation=True,
     )

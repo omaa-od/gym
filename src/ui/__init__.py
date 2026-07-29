@@ -1,0 +1,1 @@
+"""Couche d'interface utilisateur."""

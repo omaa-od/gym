@@ -1,6 +1,6 @@
 import flet as ft
 
-from backup.pages.shared import placeholder_view
+from ui.pages.shared import placeholder_view
 from ui.components.system.system_button import SystemButton
 
 
@@ -12,6 +12,7 @@ def WorkoutActivePage():
         title="Séance active",
         route=ft.use_view_path(),
         description="La saisie des exercices sera branchée dans une phase ultérieure.",
+        show_navigation=False,
         actions=[
             SystemButton(
                 content="Ouvrir l'exercice de test #1",

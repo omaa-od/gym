@@ -8,7 +8,8 @@ from typing import Any
 class AppServices:
     """Conteneur injecté dans l'interface via ServicesContext.
 
-    Les champs sont volontairement vides pendant la phase 2.
+    Les champs sont volontairement vides pour la phase 2. Ils recevront
+    ensuite les services réels sans modifier les signatures des pages.
     """
 
     workout: Any | None = None

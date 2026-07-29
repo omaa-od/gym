@@ -1,7 +1,7 @@
 import flet as ft
 
-from backup.app.contexts import AppStateContext
-from backup.pages.shared import placeholder_view
+from app.contexts import AppStateContext
+from ui.pages.shared import placeholder_view
 from ui.components.system.system_button import SystemButton
 
 
