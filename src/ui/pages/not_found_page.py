@@ -1,16 +1,21 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
+from ui.components.system.system_button import SystemButton
 
 
-class NotFoundPage(ft.View):
+@ft.component
+def NotFoundPage():
+    page = ft.context.page
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("pas trouvé")
-            ]
-        )
+    return placeholder_view(
+        title="Route introuvable",
+        route=ft.use_view_path(),
+        description="Aucune page ne correspond à cette adresse.",
+        actions=[
+            SystemButton(
+                content="Retour à l'accueil",
+                on_click=lambda e: page.navigate("/"),
+            )
+        ],
+    )

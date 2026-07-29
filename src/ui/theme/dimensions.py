@@ -1,44 +1,30 @@
+"""Dimensions et espacements du design system."""
+
+
 class Dimensions:
-    """
-    Dimensions globales.
+    """Valeurs communes de mise en page."""
 
-    Permet d'avoir une interface cohérente.
-    """
+    page_padding = 16
+    page_padding_small = 12
+    page_padding_large = 24
 
+    spacing_xs = 4
+    spacing_sm = 8
+    spacing_md = 16
+    spacing_lg = 24
+    spacing_xl = 32
 
-    # Padding
-    padding_small = 8
-    padding_medium = 16
-    padding_large = 24
-
-
-    # Marges
-    spacing_small = 8
-    spacing_medium = 16
-    spacing_large = 32
-
-
-    # Panels
-
-    panel_radius = 12
-
+    panel_padding = 18
+    panel_radius = 14
     panel_border_width = 1
 
-
-    # HUD
-
-    system_panel_height = 120
-
-    header_height = 70
-
-
-    # Boutons
-
-    button_height = 45
+    button_height = 46
     button_radius = 8
 
+    title_size = 30
+    section_title_size = 18
+    body_size = 14
+    small_size = 12
 
-
-    # Animations
-
-    popup_offset = 40
+    content_max_width = 960
+    content_narrow_width = 640

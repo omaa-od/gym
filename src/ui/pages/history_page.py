@@ -1,16 +1,21 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
+from ui.components.system.system_button import SystemButton
 
 
-class HistoryPage(ft.View):
+@ft.component
+def HistoryPage():
+    page = ft.context.page
 
-    route = "/history"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("Historique")
-            ]
-        )
+    return placeholder_view(
+        title="Historique",
+        route=ft.use_view_path(),
+        description="Future liste des séances enregistrées.",
+        actions=[
+            SystemButton(
+                content="Ouvrir la séance de test #1",
+                on_click=lambda e: page.navigate("/history/1"),
+            )
+        ],
+    )

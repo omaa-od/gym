@@ -1,56 +1,35 @@
+"""Hiérarchie typographique du design system."""
+
 import flet as ft
 
 
-
 class Typography:
+    """Paramètres typographiques communs.
+
+    On conserve ici uniquement les propriétés de texte utilisées par
+    les composants. Le nom de police pourra être remplacé plus tard
+    quand les fonts finales seront ajoutées dans assets/fonts.
     """
-    Système typographique.
 
-    L'idée est d'avoir une hiérarchie proche d'un HUD :
-    titre > section > information > détail.
-    """
+    font_family = "Arial"
 
+    title_size = 30
+    title_weight = ft.FontWeight.BOLD
+    title_spacing = 1.5
 
-    title = ft.TextStyle(
-        size=32,
-        weight=ft.FontWeight.BOLD,
-        letter_spacing=2,
-    )
+    window_title_size = 17
+    window_title_weight = ft.FontWeight.BOLD
+    window_title_spacing = 1.0
 
+    section_size = 18
+    section_weight = ft.FontWeight.W_600
 
-    system_title = ft.TextStyle(
-        size=22,
-        weight=ft.FontWeight.BOLD,
-        letter_spacing=1,
-    )
+    body_size = 14
+    body_weight = ft.FontWeight.W_400
 
+    small_size = 12
+    small_weight = ft.FontWeight.W_400
 
-    section = ft.TextStyle(
-        size=18,
-        weight=ft.FontWeight.W_600,
-    )
-
-
-    body = ft.TextStyle(
-        size=14,
-    )
-
-
-    information = ft.TextStyle(
-        size=13,
-    )
-
-
-    small = ft.TextStyle(
-        size=11,
-    )
-
-
-
-    # Texte spécial "interface système"
-
-    system = ft.TextStyle(
-        size=14,
-        weight=ft.FontWeight.BOLD,
-        letter_spacing=1.5,
-    )
+    system_size = 12
+    system_weight = ft.FontWeight.BOLD
+    system_spacing = 1.2

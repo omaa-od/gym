@@ -1,7 +1,7 @@
-from ui.theme.colors import Colors
-from ui.theme.typography import Typography
-from ui.theme.dimensions import Dimensions
-from ui.theme.animations import Animations
+from backup.theme.colors import Colors
+from backup.theme.typography import Typography
+from backup.theme.dimensions import Dimensions
+from backup.theme.animations import Animations
 
 
 

@@ -1,16 +1,12 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
 
 
-class StatisticsPage(ft.View):
-
-    route = "/statistics"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("Statistiques")
-            ]
-        )
+@ft.component
+def StatisticsPage():
+    return placeholder_view(
+        title="Statistiques",
+        route=ft.use_view_path(),
+        description="Future synthèse des volumes, records et progressions.",
+    )

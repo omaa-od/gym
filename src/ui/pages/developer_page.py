@@ -1,16 +1,12 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
 
 
-class DeveloperPage(ft.View):
-
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("Dev")
-            ]
-        )
+@ft.component
+def DeveloperPage():
+    return placeholder_view(
+        title="Développeur",
+        route=ft.use_view_path(),
+        description="Future inspection et correction des données locales.",
+    )

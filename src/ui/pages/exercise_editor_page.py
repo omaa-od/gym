@@ -1,16 +1,15 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
 
 
-class ExerciseEditorPage(ft.View):
+@ft.component
+def ExerciseEditorPage():
+    params = ft.use_route_params()
+    exercise_id = params.get("exercise_id", "?")
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("éditer les exo")
-            ]
-        )
+    return placeholder_view(
+        title=f"Modifier l'exercice #{exercise_id}",
+        route=ft.use_view_path(),
+        description="Future édition du nom, du muscle et des paramètres.",
+    )

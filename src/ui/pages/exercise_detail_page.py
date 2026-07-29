@@ -1,16 +1,25 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
+from ui.components.system.system_button import SystemButton
 
 
-class ExerciseDetailPage(ft.View):
+@ft.component
+def ExerciseDetailPage():
+    page = ft.context.page
+    params = ft.use_route_params()
+    exercise_id = params.get("exercise_id", "?")
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("Détail exo")
-            ]
-        )
+    return placeholder_view(
+        title=f"Exercice #{exercise_id}",
+        route=ft.use_view_path(),
+        description="Future fiche détaillée de l'exercice.",
+        actions=[
+            SystemButton(
+                content="Modifier cet exercice",
+                on_click=lambda e: page.navigate(
+                    f"/library/exercises/{exercise_id}/edit"
+                ),
+            )
+        ],
+    )

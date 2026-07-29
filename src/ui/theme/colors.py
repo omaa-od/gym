@@ -1,64 +1,36 @@
+"""Palette de couleurs du design system Gym Tracker."""
+
+
 class Colors:
+    """Couleurs centralisées.
+
+    Le design final pourra remplacer cette palette par les couleurs
+    exactes de votre direction artistique sans modifier les widgets.
     """
-    Palette complète de l'application.
 
-    Toutes les couleurs sont centralisées ici afin de pouvoir
-    changer totalement l'identité visuelle sans toucher aux widgets.
-    """
-
-
-    # Background général
     background = "#05070D"
-    background_light = "#0B1020"
+    background_deep = "#020308"
 
+    surface = "#0B1220"
+    surface_elevated = "#101B2D"
+    surface_transparent = "#D90B1220"
 
-    # Fenêtres système
-    panel_background = "#101827"
-    panel_background_transparent = "#CC101827"
+    primary = "#45C8FF"
+    primary_soft = "#2B8FBA"
+    primary_dark = "#123E58"
 
+    secondary = "#8E6CFF"
+    secondary_dark = "#352B66"
 
-    # Bordures
-    border = "#263B63"
-    border_active = "#00BFFF"
+    text_primary = "#F2F7FF"
+    text_secondary = "#AAB8CC"
+    text_muted = "#66758A"
 
+    success = "#45E6A3"
+    warning = "#FFCA66"
+    danger = "#FF6B7A"
 
-    # Couleurs principales
-    primary = "#00BFFF"
-    secondary = "#6A5ACD"
+    border = "#26445E"
+    border_active = "#45C8FF"
 
-
-    # Accent puissance
-    energy = "#8A2BE2"
-    warning = "#FFAA00"
-    danger = "#FF3B3B"
-
-
-    # Texte
-    text_primary = "#FFFFFF"
-    text_secondary = "#A8B3CF"
-    text_disabled = "#5C6475"
-
-
-    # Succès
-    success = "#00FF99"
-
-
-
-    @staticmethod
-    def opacity(hex_color, alpha):
-        """
-        Transforme une couleur hexadécimale en couleur avec transparence.
-
-        Exemple :
-        Colors.opacity("#00BFFF", 0.5)
-
-        retourne :
-        "#8000BFFF"
-        """
-
-        alpha = int(alpha * 255)
-
-        return (
-            f"#{alpha:02X}"
-            f"{hex_color.replace('#','')}"
-        )
+    overlay = "#99000000"

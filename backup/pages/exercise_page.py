@@ -1,10 +1,11 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+from backup.pages.shared import PlaceholderView
 
 
-class ExercisesPage(ft.View):
+@ft.component
+def ExercisesPage():
 
-    route = "/exercisest"
+    route = "/exercises"
 
     def __init__(self):
 

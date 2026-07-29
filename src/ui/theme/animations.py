@@ -1,42 +1,20 @@
+"""Paramètres d'animation communs."""
+
 import flet as ft
 
 
-
 class Animations:
+    """Durées et courbes centralisées.
+
+    Les animations ne sont pas encore exploitées partout en phase 3,
+    mais leurs valeurs sont déjà stabilisées pour éviter les nombres
+    dispersés dans les widgets.
     """
-    Paramètres d'animation.
 
-    Centraliser ici permet d'avoir une identité
-    cohérente dans toute l'application.
-    """
+    fast_ms = 120
+    normal_ms = 220
+    slow_ms = 420
 
-
-    # Durées
-
-    fast = 150
-
-    normal = 300
-
-    slow = 600
-
-
-
-    # Courbes
-
-    appear = ft.AnimationCurve.EASE_OUT
-
-    disappear = ft.AnimationCurve.EASE_IN
-
-
-    popup = ft.AnimationCurve.DECELERATED
-
-
-    smooth = ft.AnimationCurve.EASE_IN_OUT
-
-
-
-    # Animations de widgets
-
-    fade_duration = normal
-
-    slide_duration = normal
+    ease_out = ft.AnimationCurve.EASE_OUT_CUBIC
+    ease_in_out = ft.AnimationCurve.EASE_IN_OUT
+    decelerated = ft.AnimationCurve.DECELERATE

@@ -23,17 +23,16 @@ class AppState:
     is_loading: bool = False
     status_message: str | None = None
 
-    # Champ temporaire permettant de vérifier que l'état réactif fonctionne.
+    # Champ temporaire utilisé pour vérifier que le Context et @observable
+    # fonctionnent avant de brancher le véritable métier.
     debug_counter: int = 0
 
-    def increment_debug_counter(self) -> None:
-        """Modifie l'état partagé."""
-
+    def increment_debug_counter(self, e=None) -> None:
+        """Modifie l'état ; les composants qui le lisent sont recalculés."""
         self.debug_counter += 1
 
     def reset_workout(self) -> None:
         """Réinitialise uniquement l'état temporaire d'une séance."""
-
         self.active_workout_id = None
         self.selected_exercise_id = None
         self.selected_program_ids = ()

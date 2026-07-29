@@ -20,10 +20,12 @@ from ui.pages.workout_select_page import WorkoutSelectPage
 
 @ft.component
 def AppRouter():
-    """Routeur officiel avec gestion native de la pile de Views."""
+    """Retourne le Router officiel avec gestion native de la pile de Views."""
 
     return ft.Router(
         routes=[
+            # HomePage est le niveau racine de toute la pile. Les autres routes
+            # sont ses descendantes : le retour système remonte donc vers elle.
             ft.Route(
                 component=HomePage,
                 children=[

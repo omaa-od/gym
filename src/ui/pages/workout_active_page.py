@@ -1,16 +1,21 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
+from ui.components.system.system_button import SystemButton
 
 
-class WorkoutActivePage(ft.View):
+@ft.component
+def WorkoutActivePage():
+    page = ft.context.page
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("workout active (jsp)")
-            ]
-        )
+    return placeholder_view(
+        title="Séance active",
+        route=ft.use_view_path(),
+        description="La saisie des exercices sera branchée dans une phase ultérieure.",
+        actions=[
+            SystemButton(
+                content="Ouvrir l'exercice de test #1",
+                on_click=lambda e: page.navigate("/workout/active/exercise/1"),
+            )
+        ],
+    )

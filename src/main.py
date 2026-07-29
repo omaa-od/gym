@@ -2,7 +2,7 @@
 
 import flet as ft
 
-from app.app import App
+from backup.app.app import App
 
 
 def main(page: ft.Page) -> None:

@@ -1,16 +1,15 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
 
 
-class ProgramEditorPage(ft.View):
+@ft.component
+def ProgramEditorPage():
+    params = ft.use_route_params()
+    program_id = params.get("program_id", "?")
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("éditer les programmes")
-            ]
-        )
+    return placeholder_view(
+        title=f"Modifier le programme #{program_id}",
+        route=ft.use_view_path(),
+        description="Future édition ordonnée des exercices du programme.",
+    )

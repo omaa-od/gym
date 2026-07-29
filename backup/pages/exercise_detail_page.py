@@ -1,16 +1,16 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+from backup.pages.shared import PlaceholderView
 
 
-class ProgramsPage(ft.View):
+class ExerciseDetailPage(ft.View):
 
-    route = "/programs"
+    route = "/"
 
     def __init__(self):
 
         super().__init__(
             route=self.route,
             controls=[
-                PlaceholderView("Programmes")
+                PlaceholderView("Détail exo")
             ]
         )

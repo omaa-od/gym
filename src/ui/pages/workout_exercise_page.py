@@ -1,16 +1,15 @@
 import flet as ft
-from src.ui.pages.shared import PlaceholderView
+
+from backup.pages.shared import placeholder_view
 
 
-class WorkoutExercisePage(ft.View):
+@ft.component
+def WorkoutExercisePage():
+    params = ft.use_route_params()
+    exercise_id = params.get("exercise_id", "?")
 
-    route = "/"
-
-    def __init__(self):
-
-        super().__init__(
-            route=self.route,
-            controls=[
-                PlaceholderView("workout_exercise_page")
-            ]
-        )
+    return placeholder_view(
+        title=f"Exercice #{exercise_id}",
+        route=ft.use_view_path(),
+        description="Future saisie des séries, répétitions, charge et RIR.",
+    )
