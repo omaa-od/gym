@@ -8,7 +8,7 @@ class Colors:
     exactes de votre direction artistique sans modifier les widgets.
     """
 
-    background =  "#05070D"
+    background =  "#07000B"
     background_deep = "#020308"
 
     surface = "#0B1220"

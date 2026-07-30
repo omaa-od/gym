@@ -47,7 +47,7 @@ def WorkoutSelectPage():
             return
 
         start_workout_from_selection(state)
-        page.navigate("/workout/active")
+        page.navigate("/home/workout/active")
 
     selected_labels = [
         program.name for program in programs if program.id in selected_ids
@@ -143,7 +143,7 @@ def WorkoutSelectPage():
                     ),
                     SystemButton(
                         content="Reprendre la séance active",
-                        on_click=lambda e: page.navigate("/workout/active"),
+                        on_click=lambda e: page.navigate("/home/workout/active"),
                     ),
                 ],
                 spacing=app_theme.dimensions.spacing_sm,

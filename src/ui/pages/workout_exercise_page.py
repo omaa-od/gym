@@ -40,7 +40,7 @@ def WorkoutExercisePage():
                         ),
                         SystemButton(
                             content="Retour à la sélection",
-                            on_click=lambda e: page.navigate("/workout/select"),
+                            on_click=lambda e: page.navigate("/home/workout/select"),
                         ),
                     ],
                     spacing=app_theme.dimensions.spacing_sm,
@@ -64,7 +64,7 @@ def WorkoutExercisePage():
                         ),
                         SystemButton(
                             content="Retour à la séance",
-                            on_click=lambda e: page.navigate("/workout/active"),
+                            on_click=lambda e: page.navigate("/home/workout/active"),
                         ),
                     ],
                     spacing=app_theme.dimensions.spacing_sm,
@@ -386,7 +386,7 @@ def WorkoutExercisePage():
             SystemButton(
                 content="Retour à la séance",
                 variant="secondary",
-                on_click=lambda e: page.navigate("/workout/active"),
+                on_click=lambda e: page.navigate("/home/workout/active"),
             ),
         ],
         spacing=app_theme.dimensions.spacing_md,

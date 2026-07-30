@@ -25,11 +25,11 @@ def WorkoutActivePage():
 
     def go_home_and_finish(e):
         finish_or_purge_workout(state)
-        page.navigate("/")
+        page.navigate("/home")
 
     def go_home_and_cancel(e):
         cancel_workout(state)
-        page.navigate("/")
+        page.navigate("/home")
 
     if workout is None:
         empty = SystemWindow(
@@ -42,7 +42,7 @@ def WorkoutActivePage():
                     ),
                     SystemButton(
                         content="Aller à la sélection des programmes",
-                        on_click=lambda e: page.navigate("/workout/select"),
+                        on_click=lambda e: page.navigate("/home/workout/select"),
                     ),
                 ],
                 spacing=app_theme.dimensions.spacing_sm,
@@ -135,7 +135,7 @@ def WorkoutActivePage():
                             SystemButton(
                                 content="Ouvrir l'exercice",
                                 on_click=lambda e, run_id=run.session_run_id: page.navigate(
-                                    f"/workout/active/exercise/{run_id}"
+                                    f"/home/workout/active/exercise/{run_id}"
                                 ),
                             ),
                         ],

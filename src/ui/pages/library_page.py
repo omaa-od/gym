@@ -15,11 +15,11 @@ def LibraryPage():
         actions=[
             SystemButton(
                 content="Exercice de test #1",
-                on_click=lambda e: page.navigate("/library/exercises/1"),
+                on_click=lambda e: page.navigate("/home/library/exercises/1"),
             ),
             SystemButton(
                 content="Éditeur du programme #1",
-                on_click=lambda e: page.navigate("/library/programs/1/edit"),
+                on_click=lambda e: page.navigate("/home/library/programs/1/edit"),
             ),
         ],
     )

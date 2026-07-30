@@ -53,7 +53,7 @@ def HomePage():
                         ),
                         SystemButton(
                             content="Reprendre la séance",
-                            on_click=lambda e: page.navigate("/workout/active"),
+                            on_click=lambda e: page.navigate("/home/workout/active"),
                         ),
                     ],
                     spacing=app_theme.dimensions.spacing_sm,
@@ -95,7 +95,7 @@ def HomePage():
             SystemButton(
                 content="Voir l'historique",
                 variant="secondary",
-                on_click=lambda e: page.navigate("/history"),
+                on_click=lambda e: page.navigate("/home/history"),
             ),
         ],
         spacing=app_theme.dimensions.spacing_sm,
@@ -146,7 +146,7 @@ def HomePage():
             SystemButton(
                 content="Voir les statistiques",
                 variant="secondary",
-                on_click=lambda e: page.navigate("/statistics"),
+                on_click=lambda e: page.navigate("/home/statistics"),
             ),
         ],
         spacing=app_theme.dimensions.spacing_md,
@@ -169,7 +169,7 @@ def HomePage():
             ),
             SystemButton(
                 content="Commencer une nouvelle séance",
-                on_click=lambda e: page.navigate("/workout/select"),
+                on_click=lambda e: page.navigate("/home/workout/select"),
             ),
             *status_panel,
             ft.ResponsiveRow(

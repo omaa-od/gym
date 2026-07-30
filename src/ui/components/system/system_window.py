@@ -110,12 +110,12 @@ class SystemWindow(ft.Container):
             center=ft.Alignment.CENTER,
             radius=1.1,
             colors=[
-                "#3B4FCF",                     # centre plus lumineux
-                "#273592",                     # bleu principal
+                "#2b6594",                     # centre plus lumineux
+                "#2a5391",                     # bleu principal
                 app_theme.colors.surface,      # #0B1220
                 "#000000"
             ],
-            stops=[0.0, 0.35, 0.8, 1.0],
+            stops=[0.0, 0.35, 0.9, 1.0],
         )
 
         # self.border = ft.Border.all(
@@ -124,10 +124,11 @@ class SystemWindow(ft.Container):
         # )
 
         self.border_radius = app_theme.dimensions.panel_radius
-        
+        # self.blend_mode = ft.BlendMode.MULTIPLY
+
         self.shadow = ft.BoxShadow(
             blur_radius=14,
-            spread_radius=0,
+            spread_radius=3,
             color="#273692",
         )
 

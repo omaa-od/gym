@@ -18,7 +18,7 @@ def ExerciseDetailPage():
             SystemButton(
                 content="Modifier cet exercice",
                 on_click=lambda e: page.navigate(
-                    f"/library/exercises/{exercise_id}/edit"
+                    f"/home/library/exercises/{exercise_id}/edit"
                 ),
             )
         ],

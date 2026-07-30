@@ -15,7 +15,7 @@ def HistoryPage():
         actions=[
             SystemButton(
                 content="Ouvrir la séance de test #1",
-                on_click=lambda e: page.navigate("/history/1"),
+                on_click=lambda e: page.navigate("/home/history/1"),
             )
         ],
     )
