@@ -177,7 +177,7 @@ def HomePage():
                 controls=[
                     ft.Container(
                         content=SystemWindow(
-                            title="Dernière séance",
+                            title="ALARM",
                             content=last_workout_content,
                         ),
                         col={

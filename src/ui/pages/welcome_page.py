@@ -119,7 +119,7 @@ def button_welcome (activation):
         ),
         content= # ft.Text ("test"),
         ft.Image(
-        src=r"\C:\Users\omjay\gym\src\assets\Screenshot_2026-07-29-08-50-44-385_app.mihon_upscaled.png",
+        src=r"\images\welcome.png",
         width=500,
         height=500,
         ),

@@ -15,7 +15,7 @@ class Dimensions:
     spacing_xl = 32
 
     panel_padding = 18
-    panel_radius = 14
+    panel_radius = 0
     panel_border_width = 1
 
     button_height = 46

@@ -22,6 +22,7 @@ class AppTheme:
 
         return ft.Theme(
             color_scheme_seed=Colors.primary,
+            font_family=Typography.font_family
         )
 
     @staticmethod
@@ -30,6 +31,7 @@ class AppTheme:
 
         return ft.Theme(
             color_scheme_seed=Colors.primary,
+            font_family=Typography.font_family
         )
 
 

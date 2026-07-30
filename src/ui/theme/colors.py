@@ -8,14 +8,14 @@ class Colors:
     exactes de votre direction artistique sans modifier les widgets.
     """
 
-    background = "#05070D"
+    background =  "#05070D"
     background_deep = "#020308"
 
     surface = "#0B1220"
     surface_elevated = "#101B2D"
-    surface_transparent = "#D90B1220"
+    surface_transparent = "#273592B7"
 
-    primary = "#45C8FF"
+    primary = "#FFFFFF"
     primary_soft = "#2B8FBA"
     primary_dark = "#123E58"
 
