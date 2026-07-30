@@ -16,6 +16,7 @@ from ui.pages.statistics_page import StatisticsPage
 from ui.pages.workout_active_page import WorkoutActivePage
 from ui.pages.workout_exercise_page import WorkoutExercisePage
 from ui.pages.workout_select_page import WorkoutSelectPage
+from ui.pages.welcome_page import WelcomePage
 
 
 @ft.component
@@ -27,6 +28,11 @@ def AppRouter():
             # HomePage est le niveau racine de toute la pile. Les autres routes
             # sont ses descendantes : le retour système remonte donc vers elle.
             ft.Route(
+                index=True,
+                component=WelcomePage,    
+            ),
+            ft.Route(
+                path="home",
                 component=HomePage,
                 children=[
                     ft.Route(
