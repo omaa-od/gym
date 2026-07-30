@@ -15,6 +15,15 @@ class Colors:
     surface_elevated = "#101B2D"
     surface_transparent = "#273592B7"
 
+    surface_transparent_0 = "#00273592"
+    surface_transparent_25 = "#40273592"
+    surface_transparent_50 = "#80273592"
+    surface_transparent_75 = "#C0273592"
+    surface_transparent_100 = "#FF273592"
+
+
+
+
     primary = "#FFFFFF"
     primary_soft = "#2B8FBA"
     primary_dark = "#123E58"

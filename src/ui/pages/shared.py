@@ -49,6 +49,7 @@ def page_content_shell(
         route=route,
         scroll=ft.ScrollMode.HIDDEN,
         can_pop=can_pop,
+        #fullscreen_dialog=True,
         bgcolor=app_theme.colors.background,
         navigation_bar=(
             SystemNavigationBar(current_route=route)

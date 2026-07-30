@@ -9,11 +9,11 @@ from ui.theme.app_theme import app_theme
 # Les flux secondaires (séance active, détail d'une séance, édition, etc.)
 # ne sont pas des destinations principales et ne figurent donc pas ici.
 NAVIGATION_DESTINATIONS = (
-    ("/", "Accueil", ft.Icons.HOME_OUTLINED, ft.Icons.HOME),
-    ("/history", "Historique", ft.Icons.HISTORY_OUTLINED, ft.Icons.HISTORY),
-    ("/statistics", "Stats", ft.Icons.QUERY_STATS_OUTLINED, ft.Icons.QUERY_STATS),
-    ("/library", "Bibliothèque", ft.Icons.FOLDER_OUTLINED, ft.Icons.FOLDER),
-    ("/settings", "Paramètres", ft.Icons.SETTINGS_OUTLINED, ft.Icons.SETTINGS),
+    ("/home", "Accueil", ft.Icons.HOME_OUTLINED, ft.Icons.HOME),
+    ("/home/history", "Historique", ft.Icons.HISTORY_OUTLINED, ft.Icons.HISTORY),
+    ("/home/statistics", "Stats", ft.Icons.QUERY_STATS_OUTLINED, ft.Icons.QUERY_STATS),
+    ("/home/library", "Bibliothèque", ft.Icons.FOLDER_OUTLINED, ft.Icons.FOLDER),
+    ("/home/settings", "Paramètres", ft.Icons.SETTINGS_OUTLINED, ft.Icons.SETTINGS),
 )
 
 
@@ -28,13 +28,13 @@ def _route_to_index(route: str) -> int:
     Le flux de séance masque toutefois la barre sur ses vues actives.
     """
 
-    if route.startswith("/history"):
+    if route.startswith("/home/history"):
         return 1
-    if route.startswith("/statistics"):
+    if route.startswith("/home/statistics"):
         return 2
-    if route.startswith("/library"):
+    if route.startswith("/home/library"):
         return 3
-    if route.startswith("/settings"):
+    if route.startswith("/home/settings"):
         return 4
 
     return 0
@@ -44,7 +44,7 @@ def _route_to_index(route: str) -> int:
 class SystemNavigationBar(ft.NavigationBar):
     """Navigation principale Material 3, stylisée par le design system."""
 
-    current_route: str = "/"
+    current_route: str = "/home"
 
     def init(self):
         self.selected_index = _route_to_index(self.current_route)

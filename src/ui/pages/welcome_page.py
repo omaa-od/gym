@@ -129,98 +129,74 @@ def button_welcome (activation):
 
 
 
-# def game_alert():
+def game_alert():
 
-#     return ft.AlertDialog(
-#         modal=True,
-#         bgcolor=ft.Colors.TRANSPARENT,
-#         elevation=0,
-#         inset_padding=20,
+    return ft.AlertDialog(
+        modal=True,
+        bgcolor=ft.Colors.TRANSPARENT,
+        elevation=0,
+        inset_padding=20,
 
-#         content=ft.Container(
-#             width=700,
-#             height=420,
+        content=SystemWindow(
+            width=700,
+            height=420,
 
-#             border_radius=18,
 
-#             gradient=ft.LinearGradient(
-#                 begin=ft.Alignment.TOP_CENTER,
-#                 end=ft.Alignment.BOTTOM_CENTER,
-#                 colors=[
-#                     "#4F86B8",
-#                     "#4479AA",
-#                     "#3A6B99",
-#                 ],
-#             ),
+            content=ft.Column(
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                controls=[
 
-#             border=ft.Border.all(
-#                 3,
-#                 "#9BE7FF",
-#             ),
-
-#             shadow=ft.BoxShadow(
-#                 blur_radius=40,
-#                 color="#00151F",
-#                 spread_radius=2,
-#             ),
-
-#             padding=25,
-
-#             content=ft.Column(
-#                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-#                 controls=[
-
-#                     ft.Row(
-#                         alignment=ft.MainAxisAlignment.CENTER,
-#                         controls=[
-#                             ft.Divider(color="#87E9FF"),
+                    ft.Row(
+                        alignment=ft.MainAxisAlignment.CENTER,
+                        controls=[
+                            ft.Divider(color="#87E9FF"),
                             
-#                             # ft.Margin(top=30),
+                            # ft.Margin(top=30),
                             
-#                             ft.Icon(
-#                                 ft.Icons.WARNING_ROUNDED,
-#                                 size=52,
-#                                 color="#E9F6FF",
-#                                     ),
-#                             ft.Text(
-#                                 "ALARM",
-#                                 size=46,
-#                                 weight=ft.FontWeight.BOLD,
-#                                 color="white",
-#                             ),
+                            ft.Icon(
+                                ft.Icons.WARNING_ROUNDED,
+                                size=52,
+                                color="#E9F6FF",
+                                    ),
+                            ft.Text(
+                                "ALARM",
+                                size=46,
+                                weight=ft.FontWeight.BOLD,
+                                color="white",
+                            ),
                         
-#                     ],
-#                 ),
+                    ],
+                ),
 
-#                     ft.Divider(color="#87E9FF"),
+                    ft.Divider(color="#87E9FF"),
 
-#                     ft.Container(
-#                         expand=True,
-#                         margin=ft.Margin(bottom=30),
-#                         content=ft.Text(
-#                             "[WELCOME, ",
-#                             size=54,
-#                             weight=ft.FontWeight.BOLD,
-#                             text_align=ft.TextAlign.CENTER,
-#                             spans=[
-#                                 ft.TextSpan(
-#                                     "PLAYER.]",
-#                                     style=ft.TextStyle(
-#                                         color="#6CFF1E",
-#                                         weight=ft.FontWeight.BOLD,
-#                                     ),
-#                                 ),
-#                             ],  
-#                         ),     
+                    ft.Container(
+                        expand=True,
+                        margin=ft.Margin(bottom=30),
+                        content=ft.Text(
+                            "[WELCOME, ",
+                            size=54,
+                            weight=ft.FontWeight.BOLD,
+                            text_align=ft.TextAlign.CENTER,
+                            spans=[
+                                ft.TextSpan(
+                                    "PLAYER.]",
+                                    style=ft.TextStyle(
+                                        color="#6CFF1E",
+                                        weight=ft.FontWeight.BOLD,
+                                    ),
+                                ),
+                            ],  
+                        ),     
                         
-#                     ),
+                    ),
 
                     
-#                 ],
-#             ),
-#         ),
-#         open=True
-#     )
+                ],
+            ),
+        ),
+        open=True
+    )
 
 
 
