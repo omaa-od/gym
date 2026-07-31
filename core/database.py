@@ -1,49 +1,13 @@
-import sqlite3
-from pathlib import Path
+"""Façade de compatibilité pour les anciens imports ``core.database``."""
 
-DB_PATH = Path("data/workouts.db")
+from data.database import get_connection, initialize_database, transaction
+from data.paths import DATABASE_PATH as DB_PATH
 
 
-def get_connection():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+def init_db() -> None:
+    """Ancien nom conservé : applique migrations et seed."""
 
-def init_db():
-    conn = get_connection()
-    cur = conn.cursor()
+    initialize_database()
 
-    # cur.execute("""
-    # CREATE TABLE IF NOT EXISTS exercise (
-    #     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    #     name TEXT NOT NULL,
-    #     muscle TEXT NOT NULL
-    # )
-    # """)
 
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS workout (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date INTEGER,
-        duration INTEGER,
-        program TEXT
-    )
-    """)
-
-    cur.execute("""
-    CREATE TABLE IF NOT EXISTS set_log (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        workout_id INTEGER,
-        exercise_id INTEGER,
-        weight REAL,
-        reps INTEGER,
-        rir INTEGER,
-        side TEXT,
-        grip INTEGER,
-        FOREIGN KEY(workout_id) REFERENCES workout(id)
-    )
-    """)
-
-    conn.commit()
-    conn.close()
+__all__ = ["DB_PATH", "get_connection", "init_db", "initialize_database", "transaction"]

@@ -1,169 +1,103 @@
-"""Catalogue de démonstration pour la phase 5.
-
-Cette couche remplace temporairement les futures données SQLite.
-Elle permet de tester tout le flux de séance dans le GUI avant la phase
-futuriste de persistance.
-"""
+"""Adaptateur entre les repositories SQLite et les modèles utilisés par l'UI."""
 
 from __future__ import annotations
 
-from app.models import (
-    CatalogExercise,
-    ProgramDefinition,
-    ProgramExercisePrescription,
-)
-
-
-EXERCISE_CATALOG: tuple[CatalogExercise, ...] = (
-    CatalogExercise(
-        id=1,
-        name="Bench Press",
-        muscle="Chest",
-        rep_range=(6, 10),
-        base_weight=40,
-    ),
-    CatalogExercise(
-        id=2,
-        name="Incline Dumbbell Press",
-        muscle="Chest",
-        rep_range=(8, 12),
-        base_weight=20,
-    ),
-    CatalogExercise(
-        id=3,
-        name="Lat Pulldown",
-        muscle="Back",
-        rep_range=(8, 12),
-        select_grip=True,
-        base_weight=35,
-    ),
-    CatalogExercise(
-        id=4,
-        name="Chest Supported Row",
-        muscle="Back",
-        rep_range=(8, 12),
-        select_grip=True,
-        base_weight=30,
-    ),
-    CatalogExercise(
-        id=5,
-        name="Lateral Raise",
-        muscle="Shoulders",
-        rep_range=(12, 20),
-        sides=2,
-        base_weight=6,
-    ),
-    CatalogExercise(
-        id=6,
-        name="Triceps Pushdown",
-        muscle="Arms",
-        rep_range=(10, 15),
-        base_weight=20,
-    ),
-    CatalogExercise(
-        id=7,
-        name="Biceps Curl",
-        muscle="Arms",
-        rep_range=(10, 15),
-        sides=2,
-        select_grip=True,
-        base_weight=10,
-    ),
-    CatalogExercise(
-        id=8,
-        name="Leg Press",
-        muscle="Legs",
-        rep_range=(10, 15),
-        base_weight=120,
-    ),
-    CatalogExercise(
-        id=9,
-        name="Romanian Deadlift",
-        muscle="Legs",
-        rep_range=(6, 10),
-        base_weight=50,
-    ),
-    CatalogExercise(
-        id=10,
-        name="Shoulder Press",
-        muscle="Shoulders",
-        rep_range=(6, 10),
-        base_weight=18,
-    ),
-)
-
-
-PROGRAM_CATALOG: tuple[ProgramDefinition, ...] = (
-    ProgramDefinition(
-        id=1,
-        name="Upper A",
-        description="Routine orientée poitrine / tirage horizontal.",
-        exercises=(
-            ProgramExercisePrescription(1, 3, 120, "Contrôle et amplitude"),
-            ProgramExercisePrescription(3, 3, 90, "Prise neutre conseillée"),
-            ProgramExercisePrescription(5, 4, 75, "Partials autorisés en fin de série"),
-            ProgramExercisePrescription(6, 3, 60, None),
-        ),
-    ),
-    ProgramDefinition(
-        id=2,
-        name="Lower A",
-        description="Séance jambes avec travail dominant sur les bases.",
-        exercises=(
-            ProgramExercisePrescription(8, 4, 150, "Pieds largeur épaules"),
-            ProgramExercisePrescription(9, 3, 120, "Dos neutre"),
-            ProgramExercisePrescription(7, 3, 75, "Concentration"),
-        ),
-    ),
-    ProgramDefinition(
-        id=3,
-        name="Pull B",
-        description="Volume dos / biceps avec accent sur la technique.",
-        exercises=(
-            ProgramExercisePrescription(4, 3, 90, "Coude proche du buste"),
-            ProgramExercisePrescription(3, 4, 90, "Amplitude complète"),
-            ProgramExercisePrescription(7, 3, 60, None),
-        ),
-    ),
-    ProgramDefinition(
-        id=4,
-        name="Push B",
-        description="Développés et deltoïdes avec progression simple.",
-        exercises=(
-            ProgramExercisePrescription(2, 3, 120, "Inclinaison modérée"),
-            ProgramExercisePrescription(10, 3, 90, "Gainage strict"),
-            ProgramExercisePrescription(6, 3, 60, None),
-        ),
-    ),
-)
-
-
-EXERCISE_BY_ID = {exercise.id: exercise for exercise in EXERCISE_CATALOG}
-PROGRAM_BY_ID = {program.id: program for program in PROGRAM_CATALOG}
-
-
-def list_programs() -> tuple[ProgramDefinition, ...]:
-    return PROGRAM_CATALOG
+from app.models import CatalogExercise, ProgramDefinition, ProgramExercisePrescription
+from data.repositories import exercise_repository, program_repository
 
 
 def list_exercises() -> tuple[CatalogExercise, ...]:
-    return EXERCISE_CATALOG
-
-
-def get_program(program_id: int) -> ProgramDefinition:
-    return PROGRAM_BY_ID[program_id]
+    records = exercise_repository.list_all(active_only=True)
+    return tuple(
+        CatalogExercise(
+            id=record.id,
+            name=record.name,
+            muscle=record.muscle,
+            rep_range=(record.rep_min, record.rep_max),
+            sides=record.sides,
+            select_grip=record.select_grip,
+            base_weight=record.base_weight,
+        )
+        for record in records
+    )
 
 
 def get_exercise(exercise_id: int) -> CatalogExercise:
-    return EXERCISE_BY_ID[exercise_id]
+    record = exercise_repository.get_by_id(exercise_id)
+    if record is None:
+        raise KeyError(f"Exercice inconnu : {exercise_id}")
+    return CatalogExercise(
+        id=record.id,
+        name=record.name,
+        muscle=record.muscle,
+        rep_range=(record.rep_min, record.rep_max),
+        sides=record.sides,
+        select_grip=record.select_grip,
+        base_weight=record.base_weight,
+    )
+
+
+def list_programs() -> tuple[ProgramDefinition, ...]:
+    programs: list[ProgramDefinition] = []
+
+    for record in program_repository.list_all(active_only=True):
+        prescriptions = program_repository.list_exercises(record.id)
+        programs.append(
+            ProgramDefinition(
+                id=record.id,
+                name=record.name,
+                description=record.description or "",
+                exercises=tuple(
+                    ProgramExercisePrescription(
+                        exercise_id=item.exercise_id,
+                        target_sets=item.target_sets,
+                        rest_seconds=(
+                            item.rest_max
+                            if item.rest_max is not None
+                            else item.rest_min
+                            if item.rest_min is not None
+                            else 90
+                        ),
+                        comment=item.comment,
+                    )
+                    for item in prescriptions
+                ),
+            )
+        )
+
+    return tuple(programs)
+
+
+def get_program(program_id: int) -> ProgramDefinition:
+    record = program_repository.get_by_id(program_id)
+    if record is None:
+        raise KeyError(f"Programme inconnu : {program_id}")
+
+    prescriptions = program_repository.list_exercises(program_id)
+    return ProgramDefinition(
+        id=record.id,
+        name=record.name,
+        description=record.description or "",
+        exercises=tuple(
+            ProgramExercisePrescription(
+                exercise_id=item.exercise_id,
+                target_sets=item.target_sets,
+                rest_seconds=(
+                    item.rest_max
+                    if item.rest_max is not None
+                    else item.rest_min
+                    if item.rest_min is not None
+                    else 90
+                ),
+                comment=item.comment,
+            )
+            for item in prescriptions
+        ),
+    )
 
 
 def ordered_program_ids(selected_ids: tuple[int, ...]) -> tuple[int, ...]:
-    """Replace sélection order by catalogue order.
-
-    This matches the requirement: the session must follow the initial
-    program list order, not the order in which the user clicked them.
-    """
+    """Replace la sélection dans l'ordre persistant des programmes."""
 
     selected = set(selected_ids)
-    return tuple(program.id for program in PROGRAM_CATALOG if program.id in selected)
+    return tuple(program.id for program in list_programs() if program.id in selected)

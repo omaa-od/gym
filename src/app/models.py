@@ -136,6 +136,9 @@ class WorkoutSession:
         cls,
         selected_programs: tuple[ProgramDefinition, ...],
         exercise_catalog: dict[int, CatalogExercise],
+        *,
+        workout_id: int | None = None,
+        started_at: datetime | None = None,
     ) -> WorkoutSession:
         """Construit une séance en conservant l'ordre des programmes."""
 
@@ -164,10 +167,10 @@ class WorkoutSession:
                     )
                 )
 
-        now = datetime.now()
+        now = started_at or datetime.now()
 
         return cls(
-            workout_id=int(now.timestamp()),
+            workout_id=workout_id if workout_id is not None else int(now.timestamp()),
             started_at=now,
             selected_program_ids=tuple(program.id for program in selected_programs),
             selected_program_names=tuple(program.name for program in selected_programs),

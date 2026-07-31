@@ -5,6 +5,7 @@ from __future__ import annotations
 import flet as ft
 
 from app.contexts import AppStateContext
+from app.workout_flow import add_set_to_current_workout
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.components.workout.progression_badge import ProgressionBadge
@@ -132,7 +133,8 @@ def WorkoutExercisePage():
             set_error_message("Choisissez la droite ou la gauche pour l'unilatéral.")
             return
 
-        workout.add_set(
+        add_set_to_current_workout(
+            state,
             session_run_id=run.session_run_id,
             exercise_id=run.exercise_id,
             weight=float(current_weight),
@@ -141,8 +143,7 @@ def WorkoutExercisePage():
             side=side if unilateral else "both",
             grip=grip,
         )
-        state.current_workout = workout
-        state.selected_exercise_id = run.exercise_id
+        workout = state.current_workout
         state.status_message = f"Série enregistrée pour {run.exercise_name}."
         set_error_message("")
         reset_form_to_last_weight()

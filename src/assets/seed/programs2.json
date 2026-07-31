@@ -1,0 +1,43 @@
+[
+  {
+    "id": 1,
+    "name": "Upper A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 3, "rest": 120, "comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Lower A",
+    "description": "Séance jambes avec travail dominant sur les bases.",
+    "exercises": [
+      {"exercise_id": 8, "target_sets": 4, "rest": 150, "comment": "Pieds largeur épaules"},
+      {"exercise_id": 9, "target_sets": 3, "rest": 120, "comment": "Dos neutre"},
+      {"exercise_id": 7, "target_sets": 3, "rest": 75, "comment": "Concentration"}
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Pull B",
+    "description": "Volume dos / biceps avec accent sur la technique.",
+    "exercises": [
+      {"exercise_id": 4, "target_sets": 3, "rest": 90, "comment": "Coude proche du buste"},
+      {"exercise_id": 3, "target_sets": 4, "rest": 90, "comment": "Amplitude complète"},
+      {"exercise_id": 7, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Push B",
+    "description": "Développés et deltoïdes avec progression simple.",
+    "exercises": [
+      {"exercise_id": 2, "target_sets": 3, "rest": 120, "comment": "Inclinaison modérée"},
+      {"exercise_id": 10, "target_sets": 3, "rest": 90, "comment": "Gainage strict"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  }
+]
