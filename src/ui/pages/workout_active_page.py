@@ -134,9 +134,11 @@ def WorkoutActivePage():
                             ),
                             SystemButton(
                                 content="Ouvrir l'exercice",
-                                on_click=lambda e, run_id=run.session_run_id: page.navigate(
-                                    f"/home/workout/active/exercise/{run_id}"
-                                ),
+                                on_click=lambda e, run_id=run.session_run_id: (
+                                print(f"/home/workout/active/exercise/{run_id}"),
+                                page.navigate(f"/home/workout/active/exercise/{run_id}")
+                            )
+                                
                             ),
                         ],
                         spacing=app_theme.dimensions.spacing_sm,

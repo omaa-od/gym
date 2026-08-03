@@ -11,7 +11,6 @@ from ui.components.system.system_window import SystemWindow
 from ui.components.workout.progression_badge import ProgressionBadge
 from ui.components.workout.rest_timer import RestCountdown
 from ui.components.workout.set_card import SetCard
-from ui.components.workout.weight_selector import WeightSelector
 from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
 
@@ -26,6 +25,7 @@ def WorkoutExercisePage():
 
     params = ft.use_route_params()
     session_run_id = params.get("exercise_id", "")
+    
 
     workout = state.current_workout
     if workout is None:
@@ -52,6 +52,7 @@ def WorkoutExercisePage():
         )
 
     run = workout.run_by_id(session_run_id)
+
     if run is None:
         return page_content_shell(
             route=ft.use_view_path(),
@@ -76,8 +77,14 @@ def WorkoutExercisePage():
         )
 
     reps_default = run.rep_max if run.rep_max else run.rep_min
-    initial_weight = workout.last_set_for_run(run.session_run_id).weight if workout.last_set_for_run(run.session_run_id) else run.base_weight
-    current_weight, set_current_weight = ft.use_state(initial_weight)
+
+    last_set = workout.last_set_for_run(run.session_run_id)
+    initial_weight = last_set.weight if last_set else run.base_weight
+
+    current_weight_text, set_current_weight_text = ft.use_state(
+        str(initial_weight)
+    )
+
     current_reps, set_current_reps = ft.use_state(reps_default)
     current_rir, set_current_rir = ft.use_state(2)
     unilateral, set_unilateral = ft.use_state(run.sides == 2)
@@ -93,7 +100,8 @@ def WorkoutExercisePage():
     def reset_form_to_last_weight():
         last = workout.last_set_for_run(run.session_run_id)
         base = last.weight if last else run.base_weight
-        set_current_weight(base)
+
+        set_current_weight_text(str(base))
         set_current_reps(run.rep_max if run.rep_max else run.rep_min)
         set_current_rir(2)
 
@@ -112,6 +120,17 @@ def WorkoutExercisePage():
             return float(value)
         except (TypeError, ValueError):
             return fallback
+        
+    def _safe_weight(value: str | None, fallback: float) -> float:
+        try:
+            if value is None or value.strip() == "":
+                return fallback
+
+            return float(value.replace(",", "."))
+
+        except (TypeError, ValueError):
+            return fallback
+        
 
     def progression_status(weight: float, reps: int) -> tuple[str, str]:
         if reps >= run.rep_max:
@@ -122,7 +141,9 @@ def WorkoutExercisePage():
 
     def add_set(_: ft.ControlEvent | None = None):
         nonlocal workout
-        if current_weight <= 0:
+        weight = _safe_weight(current_weight_text, 0)
+
+        if weight <= 0:
             set_error_message("La charge doit être positive.")
             return
         if current_reps <= 0:
@@ -137,7 +158,7 @@ def WorkoutExercisePage():
             state,
             session_run_id=run.session_run_id,
             exercise_id=run.exercise_id,
-            weight=float(current_weight),
+            weight=weight,
             reps=int(current_reps),
             rir=float(current_rir),
             side=side if unilateral else "both",
@@ -154,11 +175,15 @@ def WorkoutExercisePage():
     def finish_exercise(_: ft.ControlEvent | None = None):
         workout.complete_run(run.session_run_id)
         state.current_workout = workout
-        page.navigate("/workout/active")
-
+        page.navigate("/home/workout/active")
+    print("A")
     run_sets = workout.sets_for_run(run.session_run_id)
-    badge_text, badge_kind = progression_status(current_weight, current_reps)
-
+    print ("B")
+    badge_text, badge_kind = progression_status(
+        _safe_weight(current_weight_text, run.base_weight),
+        current_reps,
+    )
+    print ("C")
     set_cards = [
         SetCard(
             number=index + 1,
@@ -170,7 +195,7 @@ def WorkoutExercisePage():
         )
         for index, record in enumerate(run_sets)
     ]
-
+    print ("D")
     form_controls = [
         ft.Text(
             value=run.exercise_name,
@@ -201,13 +226,19 @@ def WorkoutExercisePage():
                 color=app_theme.colors.warning,
             )
         )
+    print("E")
 
+
+    
     form_controls.extend(
         [
-            WeightSelector(
-                weight=current_weight,
-                step=2.5,
-                on_change=set_current_weight,
+            ft.TextField(
+                label="Charge (kg)",
+                value=current_weight_text,
+                keyboard_type=ft.KeyboardType.TEXT,
+                on_change=lambda e: set_current_weight_text(
+                    e.control.value.replace(",", ".")
+                ),
             ),
             ft.TextField(
                 label="Répétitions",
@@ -223,7 +254,7 @@ def WorkoutExercisePage():
             ),
         ]
     )
-
+    print("F")
     if run.select_grip:
         form_controls.append(
             ft.Dropdown(
@@ -346,7 +377,7 @@ def WorkoutExercisePage():
                     color=app_theme.colors.primary,
                 ),
                 ft.Text(
-                    value=f"Charge repère : {current_weight:g} kg",
+                    value=f"Charge repère : {current_weight_text} kg",
                     color=app_theme.colors.text_secondary,
                 ),
             ],
@@ -392,7 +423,8 @@ def WorkoutExercisePage():
         ],
         spacing=app_theme.dimensions.spacing_md,
     )
-
+    print("AVANT RETOUR PAGE")
+    print(page.views)
     return page_content_shell(
         route=ft.use_view_path(),
         content=SystemWindow(

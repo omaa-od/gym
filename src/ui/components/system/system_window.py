@@ -65,14 +65,14 @@ class SystemWindow(ft.Container):
                     
                     controls =[
                         
-                        ft.Image(
-                            top=0,
-                            left=0,
-                            right=0,
-                            src=r"images\top.png",
-                            fit=ft.BoxFit.FIT_WIDTH,
-                            width=float("inf"),
-                        ),
+                        # ft.Image(
+                        #     top=0,
+                        #     left=0,
+                        #     right=0,
+                        #     src=r"images\top.png",
+                        #     fit=ft.BoxFit.FIT_WIDTH,
+                        #     width=float("inf"),
+                        # ),
 
                         # Zone avec padding
                         ft.Container(
@@ -88,14 +88,14 @@ class SystemWindow(ft.Container):
                                 tight=True,
                             ),
                         ),
-                        ft.Image(
-                            left=0,
-                            right=0,
-                            bottom=0,
-                            src=r"images\bot.png",
-                            fit=ft.BoxFit.FIT_WIDTH,
-                            width=float("inf"),
-                        ),
+                        # ft.Image(
+                        #     left=0,
+                        #     right=0,
+                        #     bottom=0,
+                        #     src=r"images\bot.png",
+                        #     fit=ft.BoxFit.FIT_WIDTH,
+                        #     width=float("inf"),
+                        # ),
                     ],
                 ),
                 
