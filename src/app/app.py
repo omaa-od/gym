@@ -1,23 +1,29 @@
-"""Composant racine de l'application."""
-
 import flet as ft
 
 from app.contexts import AppStateContext, ServicesContext
 from app.routes import AppRouter
 from app.services import AppServices
 from app.state import AppState
-
+from bootstrap import bootstrap
 
 @ft.component
 def App():
-    """Crée une seule instance de l'état et des services par session Flet."""
 
-    # use_state() conserve ces objets entre les nouveaux rendus déclaratifs.
     app_state, _ = ft.use_state(AppState)
     services, _ = ft.use_state(AppServices)
 
-    # Les Context Providers rendent ces objets accessibles aux pages sans
-    # devoir les transmettre manuellement à chaque niveau de l'arbre.
+
+    def startup():
+        result = bootstrap()
+
+        app_state.database_path = result.database_path
+        app_state.preferences = result.preferences
+        app_state.interrupted_workout = result.interrupted_workout
+
+
+    ft.use_effect(startup, [])
+
+
     return AppStateContext(
         app_state,
         lambda: ServicesContext(

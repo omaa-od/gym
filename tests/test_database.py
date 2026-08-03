@@ -1,7 +1,7 @@
 """Smoke tests de la couche SQLite."""
 
-from data.database import connection, initialize_database
-from data.repositories import exercise_repository, program_repository
+from src.data.database import connection, initialize_database
+from src.data.repositories import exercise_repository, program_repository
 
 
 def test_database_initialization_and_seed():

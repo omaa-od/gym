@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from data.database import connection, initialize_database
-from data.paths import DATABASE_PATH
+from src.data.database import connection, initialize_database
+from src.data.paths import DATABASE_PATH
 
 
 def database_summary() -> dict[str, int | str]:

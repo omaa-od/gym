@@ -6,8 +6,8 @@ import json
 import time
 from pathlib import Path
 
-from data.database import transaction
-from data.paths import EXERCISES_SEED_PATH, PROGRAMS_SEED_PATH
+from src.data.database import transaction
+from src.data.paths import EXERCISES_SEED_PATH, PROGRAMS_SEED_PATH
 
 SEED_SETTING_KEY = "seed.initial.version"
 SEED_VERSION = 1

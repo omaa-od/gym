@@ -9,7 +9,7 @@ import sqlite3
 from contextlib import contextmanager
 from collections.abc import Generator
 
-from data.paths import DATABASE_PATH, ensure_directories
+from src.data.paths import DATABASE_PATH, ensure_directories
 
 
 def get_connection() -> sqlite3.Connection:
@@ -122,8 +122,8 @@ def initialize_database() -> None:
         3. insère les données initiales si nécessaire.
     """
 
-    from data.migrations import apply_migrations
-    from data.seed import seed_initial_data
+    from src.data.migrations import apply_migrations
+    from src.data.seed import seed_initial_data
 
     ensure_directories()
 
