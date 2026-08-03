@@ -7,6 +7,15 @@ import time
 from src.data.database import connection, transaction
 from src.data.records import ExerciseRecord
 
+EXERCISE_COLUMNS = """
+id,
+name,
+muscle,
+rep_min,
+rep_max,
+select_grip,
+active
+"""
 
 def _map(row) -> ExerciseRecord:
     return ExerciseRecord(
@@ -15,20 +24,18 @@ def _map(row) -> ExerciseRecord:
         muscle=row["muscle"],
         rep_min=row["rep_min"],
         rep_max=row["rep_max"],
-        # sides=row["sides"],
         select_grip=bool(row["select_grip"]),
-        # base_weight=float(row["base_weight"]),
         active=bool(row["active"]),
     )
 
 
+# liste tous les exos actifs sous la forme exercise record
 def list_all(*, active_only: bool = True) -> tuple[ExerciseRecord, ...]:
     where = "WHERE active = 1" if active_only else ""
     with connection() as conn:
         rows = conn.execute(
             f"""
-            SELECT id, name, muscle, rep_min, rep_max, sides,
-                   select_grip, base_weight, active
+            SELECT {EXERCISE_COLUMNS}
             FROM exercise
             {where}
             ORDER BY muscle COLLATE NOCASE, name COLLATE NOCASE
@@ -40,9 +47,8 @@ def list_all(*, active_only: bool = True) -> tuple[ExerciseRecord, ...]:
 def get_by_id(exercise_id: int) -> ExerciseRecord | None:
     with connection() as conn:
         row = conn.execute(
-            """
-            SELECT id, name, muscle, rep_min, rep_max, sides,
-                   select_grip, base_weight, active
+            f"""
+            SELECT {EXERCISE_COLUMNS}
             FROM exercise
             WHERE id = ?
             """,
@@ -57,22 +63,19 @@ def create(
     muscle: str,
     rep_min: int,
     rep_max: int,
-    sides: int = 1,
     select_grip: bool = False,
-    base_weight: float = 20.0,
 ) -> int:
     now = int(time.time())
     with transaction() as conn:
         cursor = conn.execute(
             """
             INSERT INTO exercise (
-                name, muscle, rep_min, rep_max, sides,
-                select_grip, base_weight, active, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                name, muscle, rep_min, rep_max, select_grip, active, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, 1, ?, ?)
             """,
             (
-                name.strip(), muscle.strip(), rep_min, rep_max, sides,
-                int(select_grip), base_weight, now, now,
+                name.strip(), muscle.strip(), rep_min, rep_max,
+                int(select_grip), now, now,
             ),
         )
         return int(cursor.lastrowid)
@@ -80,8 +83,8 @@ def create(
 
 def update(exercise_id: int, **fields) -> bool:
     allowed = {
-        "name", "muscle", "rep_min", "rep_max", "sides",
-        "select_grip", "base_weight", "active",
+        "name", "muscle", "rep_min", "rep_max",
+        "select_grip", "active",
     }
     values = {key: value for key, value in fields.items() if key in allowed}
     if not values:

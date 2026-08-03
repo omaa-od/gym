@@ -19,6 +19,8 @@ def _map(row) -> SetLogRecord:
         weight=float(row["weight"]),
         reps=row["reps"],
         rir=float(row["rir"]) if row["rir"] is not None else None,
+        partials=float(row["partials"]) if row["partials"] is not None else None,
+        eccentrics=float(row["eccentrics"]) if row["eccentrics"] is not None else None,
         side=row["side"],
         grip=row["grip"],
         is_warmup=bool(row["is_warmup"]),
@@ -33,6 +35,8 @@ def insert(
     weight: float,
     reps: int,
     rir: float | None,
+    partials: float | None,
+    eccentrics: float | None,
     side: str = "both",
     grip: str = "Normal",
     program_id: int | None = None,
@@ -61,13 +65,13 @@ def insert(
             """
             INSERT INTO set_log (
                 workout_id, exercise_id, program_id, session_run_id,
-                set_number, weight, reps, rir, created_at,
+                set_number, weight, reps, rir, partials, eccentrics, created_at,
                 side, grip, is_warmup
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 workout_id, exercise_id, program_id, session_run_id,
-                number, weight, reps, rir, timestamp,
+                number, weight, reps, rir, partials, eccentrics, timestamp,
                 side, grip, int(is_warmup),
             ),
         )
@@ -108,7 +112,7 @@ def list_for_exercise(exercise_id: int, limit: int = 100) -> tuple[SetLogRecord,
 
 
 def update(set_id: int, **fields) -> bool:
-    allowed = {"weight", "reps", "rir", "side", "grip", "is_warmup", "set_number"}
+    allowed = {"weight", "reps", "rir", "partials", "eccentrics", "side", "grip", "is_warmup", "set_number"}
     values = {key: value for key, value in fields.items() if key in allowed}
     if not values:
         return False

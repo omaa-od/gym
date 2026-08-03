@@ -108,6 +108,8 @@ def _migration_001_initial_tables(conn) -> None:
             weight REAL NOT NULL CHECK (weight >= 0),
             reps INTEGER NOT NULL CHECK (reps > 0),
             rir REAL CHECK (rir IS NULL OR rir >= 0),
+            partials REAL CHECK (rir IS NULL OR rir >= 0),
+            eccentrics REAL CHECK (rir IS NULL OR rir >= 0),
             created_at INTEGER NOT NULL,
             FOREIGN KEY (workout_id) REFERENCES workout(id) ON DELETE CASCADE,
             FOREIGN KEY (exercise_id) REFERENCES exercise(id) ON DELETE RESTRICT,

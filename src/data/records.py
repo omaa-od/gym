@@ -12,9 +12,7 @@ class ExerciseRecord:
     muscle: str
     rep_min: int
     rep_max: int
-    # sides: int
     select_grip: bool
-    # base_weight: float
     active: bool
 
 
@@ -60,8 +58,8 @@ class SetLogRecord:
     weight: float
     reps: int
     rir: float | None
-    # partials : float | None
-    # eccentric : float |None
+    partials : float | None
+    eccentrics : float |None
     side: str
     grip: str
     is_warmup: bool
