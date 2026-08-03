@@ -4,7 +4,7 @@ from app.contexts import AppStateContext, ServicesContext
 from app.routes import AppRouter
 from app.services import AppServices
 from app.state import AppState
-from bootstrap import bootstrap
+from app.bootstrap import bootstrap
 
 @ft.component
 def App():

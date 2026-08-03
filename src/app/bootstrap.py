@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from data.paths import ensure_directories, DATABASE_PATH
-from data.database import initialize_database
+from src.data.paths import ensure_directories, DATABASE_PATH
+from src.data.database import initialize_database
 
 # Ces imports seront activés lorsque les repositories existeront
 # from data.repositories.settings_repository import SettingsRepository
@@ -72,7 +72,7 @@ def bootstrap() -> BootstrapResult:
     # ---------------------------------------------------------
 
     initialize_database()
-
+    print ("done")
 
 
     # ---------------------------------------------------------

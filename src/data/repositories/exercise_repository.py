@@ -15,9 +15,9 @@ def _map(row) -> ExerciseRecord:
         muscle=row["muscle"],
         rep_min=row["rep_min"],
         rep_max=row["rep_max"],
-        sides=row["sides"],
+        # sides=row["sides"],
         select_grip=bool(row["select_grip"]),
-        base_weight=float(row["base_weight"]),
+        # base_weight=float(row["base_weight"]),
         active=bool(row["active"]),
     )
 

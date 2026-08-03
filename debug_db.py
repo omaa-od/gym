@@ -1,4 +1,8 @@
 from src.data.database import connection
+from src.app.bootstrap import bootstrap
+
+
+result = bootstrap()
 
 
 def show_tables(conn):

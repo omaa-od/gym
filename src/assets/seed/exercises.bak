@@ -1,0 +1,467 @@
+[
+    {
+        "id": 1,
+        "name": "Tractions",
+        "muscle": "Back",
+        "rep_range": [
+            8,
+            10
+        ],
+        "select_grip": false
+    },
+    {
+        "id": 2,
+        "name": "Lat Pulldown",
+        "muscle": "Back",
+        "rep_range": [
+            10,
+            12
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 3,
+        "name": "Chest Supported Row",
+        "muscle": "Back",
+        "rep_range": [
+            8,
+            12
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 4,
+        "name": "DB Incline Bench Press (20-45°)",
+        "muscle": "Chest",
+        "rep_range": [
+            8,
+            10
+        ],
+        "rest": 150,
+        "select_grip": false
+    },
+    {
+        "id": 5,
+        "name": "Lateral raises",
+        "muscle": "Shoulders",
+        "rep_range": [
+            8,
+            12
+        ],
+        "rest": 90,
+        "sides" : 2,
+        "select_grip": false
+    },
+    {
+        "id": 6,
+        "name": "Face Pull",
+        "muscle": "Rear Delts",
+        "rep_range": [
+            15,
+            15
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 7,
+        "name": "Preacher Curl",
+        "muscle": "Biceps",
+        "rep_range": [
+            6,
+            12
+        ],
+        "rest": 90,
+        "sides" : 2,
+        "select_grip": false
+    },
+    {
+        "id": 8,
+        "name": "Hack Squat",
+        "muscle": "Quadriceps",
+        "rep_range": [
+            8,
+            8
+        ],
+        "rest": 150,
+        "select_grip": false
+    },
+    {
+        "id": 9,
+        "name": "Leg Press",
+        "muscle": "Quadriceps",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 10,
+        "name": "Romanian Deadlift",
+        "muscle": "Hamstrings",
+        "rep_range": [
+            6,
+            8
+        ],
+        "rest": 150,
+        "select_grip": false
+    },
+    {
+        "id": 11,
+        "name": "Leg Curl assis",
+        "muscle": "Hamstrings",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 12,
+        "name": "Standing Calf Raise",
+        "muscle": "Calves",
+        "rep_range": [
+            10,
+            12
+        ],
+        "rest": 60,
+        "select_grip": false
+    },
+    {
+        "id": 13,
+        "name": "Gainage",
+        "muscle": "Core",
+        "rep_range": [
+            30,
+            90
+        ],
+        "rest": 60,
+        "select_grip": false
+    },
+    {
+        "id": 14,
+        "name": "Machine convergente poitrine",
+        "muscle": "Chest",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 15,
+        "name": "Lat Pulldown unilatéral",
+        "muscle": "Back",
+        "rep_range": [
+            10,
+            10
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 16,
+        "name": "Horizontal Cable Row",
+        "muscle": "Back",
+        "rep_range": [
+            8,
+            10
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 17,
+        "name": "Reverse Pec Deck",
+        "muscle": "Rear Delts",
+        "rep_range": [
+            8,
+            10
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 18,
+        "name": "Pushdown corde",
+        "muscle": "Triceps",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 19,
+        "name": "Curl incliné",
+        "muscle": "Biceps",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 20,
+        "name": "Bulgarian Split Squat",
+        "muscle": "Quadriceps",
+        "rep_range": [
+            10,
+            10
+        ],
+        "rest": 120,
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 21,
+        "name": "Leg Curl",
+        "muscle": "Hamstrings",
+        "rep_range": [
+            12,
+            12
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 22,
+        "name": "Ab Wheel",
+        "muscle": "Core",
+        "rep_range": [
+            8,
+            15
+        ],
+        "rest": 60,
+        "select_grip": false
+    },
+    {
+        "id": 23,
+        "name": "Pullover câble",
+        "muscle": "Back",
+        "rep_range": [
+            15,
+            15
+        ],
+        "rest": 90,
+        "select_grip": false
+    },
+    {
+        "id": 24,
+        "name": "Row poitrine appuyée",
+        "muscle": "Back",
+        "rep_range": [
+            10,
+            10
+        ],
+        "rest": 120,
+        "select_grip": false
+    },
+    {
+        "id": 25,
+        "name": "Développé haltères",
+        "muscle": "Chest",
+        "rep_range": [
+            8,
+            8
+        ],
+        "rest": 150,
+        "select_grip": false
+    },
+    {
+        "id": 26,
+        "name": "DB Shrug",
+        "muscle": "Traps",
+        "rep_range": [15,20],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 27,
+        "name": "DB Wrist Curls",
+        "muscle": "Forearms",
+        "rep_range": [10,15],
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 28,
+        "name": "DB Wrist Extensions",
+        "muscle": "Forearms",
+        "rep_range": [10,15],
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 29,
+        "name": "Neck Curls",
+        "muscle": "Neck",
+        "rep_range": [10,15],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 30,
+        "name": "Cable Crunch",
+        "muscle": "Abs",
+        "rep_range": [20,25],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 31,
+        "name": "Dips",
+        "muscle": "Chest",
+        "rep_range": [5,10],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 32,
+        "name": "Machine Pec Deck",
+        "muscle": "Chest",
+        "rep_range": [8,10],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 33,
+        "name": "Hip Thrust",
+        "muscle": "Glutes",
+        "rep_range": [6,10],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 34,
+        "name": "Bayesian Cable Curl",
+        "muscle": "Biceps",
+        "rep_range": [6,10],
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 35,
+        "name": "Lunges",
+        "muscle": "Glutes",
+        "rep_range": [20,30],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 36,
+        "name": "Seated Leg Curls",
+        "muscle": "Hamstrings",
+        "rep_range": [6,12],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 36,
+        "name": "Seated Leg Extension",
+        "muscle": "Quadriceps",
+        "rep_range": [6,12],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 37,
+        "name": "Press down (bar)",
+        "muscle": "Triceps",
+        "rep_range": [10,15],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 38,
+        "name": "Cable Kickbacks",
+        "muscle": "Triceps",
+        "rep_range": [10,15],
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 39,
+        "name": "Overhead Cable Triceps Extension",
+        "muscle": "Triceps",
+        "rep_range": [10,15],
+        "sides": 1,
+        "select_grip": false
+    },
+    {
+        "id": 40,
+        "name": "Cable Y Raise",
+        "muscle": "Shoulders",
+        "rep_range": [6,12],
+        "sides": 2,
+        "select_grip": false
+    },
+    {
+        "id": 41,
+        "name": "Scap pulldown",
+        "muscle": "Back",
+        "select_grip": false
+    },
+    {
+        "id": 42,
+        "name": "Straight arm pushdowns",
+        "muscle": "Back",
+        "rep_range": [8,10],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 43,
+        "name": "Seated cable rows",
+        "muscle": "Back",
+        "rep_range": [6,8],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 44,
+        "name": "1.5 rep db pullover ladder",
+        "muscle": "Back",
+        "rep_range": [1,1],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 45,
+        "name": "Deficit 1.5 rep db pushup ladder",
+        "muscle": "Chest",
+        "rep_range": [1,1],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 46,
+        "name": "External rotation",
+        "muscle": "Back",
+        "rep_range": [10,15],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    },
+    {
+        "id": 47,
+        "name": "1.5 rep db pullover ladder",
+        "muscle": "Back",
+        "rep_range": [6,12],
+        "sides": 1,
+        "rest" : [60, 180],
+        "select_grip": false
+    }
+]

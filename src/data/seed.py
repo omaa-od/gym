@@ -39,13 +39,13 @@ def seed_initial_data() -> bool:
             return False
 
         for exercise in exercises:
-            rep_min, rep_max = exercise.get("rep_range", [8, 12])
+            rep_min, rep_max = exercise.get("rep_range", [6, 12])
             conn.execute(
                 """
                 INSERT INTO exercise (
-                    id, name, muscle, rep_min, rep_max, sides,
-                    select_grip, base_weight, active, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                    id, name, muscle, rep_min, rep_max,
+                    select_grip, active, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?)
                 ON CONFLICT(id) DO NOTHING
                 """,
                 (
@@ -54,9 +54,7 @@ def seed_initial_data() -> bool:
                     exercise["muscle"],
                     rep_min,
                     rep_max,
-                    exercise.get("sides", 1),
                     int(exercise.get("select_grip", False)),
-                    exercise.get("base_weight", 20.0),
                     now,
                     now,
                 ),
@@ -86,6 +84,9 @@ def seed_initial_data() -> bool:
                 else:
                     rest_min = rest_max = rest
 
+                rep_min, rep_max = prescription.get("rep_range",[6,12])
+                
+
                 conn.execute(
                     """
                     INSERT INTO program_exercise (
@@ -99,8 +100,8 @@ def seed_initial_data() -> bool:
                         prescription["exercise_id"],
                         prescription.get("position", position),
                         prescription.get("target_sets", 3),
-                        prescription.get("rep_min"),
-                        prescription.get("rep_max"),
+                        rep_min,
+                        rep_max,
                         rest_min,
                         rest_max,
                         prescription.get("comment"),

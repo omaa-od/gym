@@ -8,5 +8,19 @@
   {"id": 7, "name": "Biceps Curl", "muscle": "Arms", "rep_range": [10, 15], "sides": 2, "select_grip": true, "base_weight": 10},
   {"id": 8, "name": "Leg Press", "muscle": "Legs", "rep_range": [10, 15], "sides": 1, "select_grip": false, "base_weight": 120},
   {"id": 9, "name": "Romanian Deadlift", "muscle": "Legs", "rep_range": [6, 10], "sides": 1, "select_grip": false, "base_weight": 50},
-  {"id": 10, "name": "Shoulder Press", "muscle": "Shoulders", "rep_range": [6, 10], "sides": 1, "select_grip": false, "base_weight": 18}
+  {"id": 10, "name": "Shoulder Press", "muscle": "Shoulders", "rep_range": [6, 10], "sides": 1, "select_grip": false, "base_weight": 18},
+      {
+        "id": 11,
+        "name": "Leg Curl assis",
+        "muscle": "Hamstrings",
+        "rep_range": [12, 12],
+        "select_grip": false
+    },
+    {
+        "id": 12,
+        "name": "Standing Calf Raise",
+        "muscle": "Calves",
+        "rep_range": [10, 12],
+        "select_grip": false
+    }
 ]

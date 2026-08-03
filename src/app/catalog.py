@@ -14,9 +14,8 @@ def list_exercises() -> tuple[CatalogExercise, ...]:
             name=record.name,
             muscle=record.muscle,
             rep_range=(record.rep_min, record.rep_max),
-            sides=record.sides,
             select_grip=record.select_grip,
-            base_weight=record.base_weight,
+            
         )
         for record in records
     )
@@ -31,9 +30,8 @@ def get_exercise(exercise_id: int) -> CatalogExercise:
         name=record.name,
         muscle=record.muscle,
         rep_range=(record.rep_min, record.rep_max),
-        sides=record.sides,
         select_grip=record.select_grip,
-        base_weight=record.base_weight,
+
     )
 
 

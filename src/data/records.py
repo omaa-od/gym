@@ -12,9 +12,9 @@ class ExerciseRecord:
     muscle: str
     rep_min: int
     rep_max: int
-    sides: int
+    # sides: int
     select_grip: bool
-    base_weight: float
+    # base_weight: float
     active: bool
 
 
