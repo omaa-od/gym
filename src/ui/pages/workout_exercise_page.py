@@ -161,6 +161,8 @@ def WorkoutExercisePage():
             weight=weight,
             reps=int(current_reps),
             rir=float(current_rir),
+            partials=partials,
+            eccentrics=eccentrics,
             side=side if unilateral else "both",
             grip=grip,
         )
