@@ -13,7 +13,7 @@ from ui.components.workout.rest_timer import RestCountdown
 from ui.components.workout.set_card import SetCard
 from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
-
+from core.progression import should_increase_load
 
 @ft.component
 def WorkoutExercisePage():
@@ -137,11 +137,18 @@ def WorkoutExercisePage():
         
 
     def progression_status(weight: float, reps: int) -> tuple[str, str]:
-        if reps >= run.rep_max:
+        if should_increase_load :
             return "Augmenter la prochaine séance", "success"
-        if reps >= run.rep_min:
-            return "Maintenir la charge", "warning"
-        return "Charge trop élevée", "danger"
+        if reps < run.rep_min:
+            return "Charge trop élevée", "danger"
+        return "Maintenir la charge", "warning"
+
+
+        # if reps >= run.rep_max:
+        #     return "Augmenter la prochaine séance", "success"
+        # if reps >= run.rep_min:
+        #     return "Maintenir la charge", "warning"
+        # return "Charge trop élevée", "danger"
 
     def add_set(_: ft.ControlEvent | None = None):
         nonlocal workout
@@ -346,10 +353,10 @@ def WorkoutExercisePage():
                 title="Repos",
                 content=ft.Column(
                     controls=[
-                        RestCountdown(
-                            seconds=run.rest_seconds,
-                            key=f"{run.session_run_id}:{rest_token}",
-                        ),
+                        # RestCountdown(
+                        #     seconds=run.rest_seconds,
+                        #     key=f"{run.session_run_id}:{rest_token}",
+                        # ),
                         ft.Text(
                             value="Vous pouvez préparer la série suivante.",
                             size=app_theme.typography.small_size,

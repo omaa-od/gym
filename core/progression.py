@@ -221,6 +221,7 @@ def get_increase_trigger_weight(exercise_id, target_sets=3, grip="Normal", side 
 
 
     sets = get_last_sets_by_exercise(exercise_id, grip=grip, side=side)
+    print (sets)
 
     return get_best_valid_weight(
         sets=sets,
