@@ -101,6 +101,8 @@ class WorkoutSetRecord:
     weight: float
     reps: int
     rir: float
+    partials: float
+    eccentrics: float
     side: str = "both"
     grip: str = "Normal"
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat(sep=" "))
@@ -215,6 +217,8 @@ class WorkoutSession:
         weight: float,
         reps: int,
         rir: float,
+        partials: float,
+        eccentrics: float,
         side: str = "both",
         grip: str = "Normal",
     ) -> None:
@@ -227,6 +231,8 @@ class WorkoutSession:
                 weight=weight,
                 reps=reps,
                 rir=rir,
+                partials=partials,
+                eccentrics=eccentrics,
                 side=side,
                 grip=grip,
             ),

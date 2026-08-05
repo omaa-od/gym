@@ -86,7 +86,9 @@ def WorkoutExercisePage():
     )
 
     current_reps, set_current_reps = ft.use_state(reps_default)
-    current_rir, set_current_rir = ft.use_state(2)
+    current_rir, set_current_rir = ft.use_state(0)
+    partials, set_partials = ft.use_state(0)
+    eccentrics, set_eccentrics = ft.use_state(0)
     unilateral, set_unilateral = ft.use_state(run.sides == 2)
     grip, set_grip = ft.use_state("Neutre" if run.select_grip else "Normal")
     side, set_side = ft.use_state("both")
@@ -103,7 +105,9 @@ def WorkoutExercisePage():
 
         set_current_weight_text(str(base))
         set_current_reps(run.rep_max if run.rep_max else run.rep_min)
-        set_current_rir(2)
+        set_current_rir(0)
+        set_partials(0)
+        set_eccentrics(0)
 
     def _safe_int(value: str | None, fallback: int) -> int:
         try:
@@ -192,6 +196,8 @@ def WorkoutExercisePage():
             weight=record.weight,
             reps=record.reps,
             rir=record.rir,
+            partials=record.partials,
+            eccentrics=record.eccentrics,
             side=record.side,
             grip=record.grip,
         )
@@ -253,6 +259,22 @@ def WorkoutExercisePage():
                 value=str(current_rir),
                 keyboard_type=ft.KeyboardType.NUMBER,
                 on_change=lambda e: set_current_rir(_safe_float(e.control.value, current_rir)),
+            ),
+            ft.TextField(
+                label="Partials",
+                value=str(partials),
+                keyboard_type=ft.KeyboardType.NUMBER,
+                on_change=lambda e: set_partials(
+                    _safe_int(e.control.value, partials)
+                ),
+            ),
+            ft.TextField(
+                label="Eccentrics",
+                value=str(eccentrics),
+                keyboard_type=ft.KeyboardType.NUMBER,
+                on_change=lambda e: set_eccentrics(
+                    _safe_int(e.control.value, eccentrics)
+                ),
             ),
         ]
     )

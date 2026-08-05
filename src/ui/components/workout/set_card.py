@@ -13,6 +13,8 @@ class SetCard(ft.Container):
     weight: float = 0.0
     reps: int = 0
     rir: float = 0.0
+    partials: float = 0
+    eccentrics: float = 0
     side: str = "both"
     grip: str = "Normal"
 
@@ -49,6 +51,11 @@ class SetCard(ft.Container):
                 ),
                 ft.Text(
                     value=f"RIR {self.rir:g} · Prise {self.grip}",
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_secondary,
+                ),
+                ft.Text(
+                    value=f"Partials {self.partials:g} · Eccentrics {self.eccentrics:g}",
                     size=app_theme.typography.small_size,
                     color=app_theme.colors.text_secondary,
                 ),
