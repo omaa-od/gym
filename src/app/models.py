@@ -42,9 +42,8 @@ class CatalogExercise:
     name: str
     muscle: str
     rep_range: tuple[int, int]
-    sides: int = 1
+    unilateral: bool = False,
     select_grip: bool = False
-    base_weight: float = 20.0
 
 
 @dataclass(frozen=True)
@@ -74,7 +73,6 @@ class WorkoutExerciseRun:
     Deux programmes peuvent contenir le même exercice :
     chaque occurrence reçoit donc un identifiant de session unique.
     """
-
     session_run_id: str
     program_id: int
     program_name: str
@@ -87,9 +85,10 @@ class WorkoutExerciseRun:
     target_sets: int
     rest_seconds: int
     comment: str | None
-    select_grip: bool
-    sides: int
-    base_weight: float
+    select_grip: bool = False
+    unilateral : bool = False
+    base_weight: float = 0.0
+   
 
 
 @dataclass(frozen=True)
@@ -103,7 +102,7 @@ class WorkoutSetRecord:
     rir: float
     partials: float
     eccentrics: float
-    side: str = "both"
+    execution_side: str = "both"
     grip: str = "Normal"
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat(sep=" "))
 
@@ -164,8 +163,7 @@ class WorkoutSession:
                         rest_seconds=prescription.rest_seconds,
                         comment=prescription.comment,
                         select_grip=exercise.select_grip,
-                        sides=exercise.sides,
-                        base_weight=exercise.base_weight,
+                        sides=exercise.unilateral,
                     )
                 )
 
@@ -219,7 +217,7 @@ class WorkoutSession:
         rir: float,
         partials: float,
         eccentrics: float,
-        side: str = "both",
+        execution_side: str = "both",
         grip: str = "Normal",
     ) -> None:
         """Ajoute une série à la séance observable."""
@@ -233,7 +231,7 @@ class WorkoutSession:
                 rir=rir,
                 partials=partials,
                 eccentrics=eccentrics,
-                side=side,
+                execution_side=execution_side,
                 grip=grip,
             ),
         )

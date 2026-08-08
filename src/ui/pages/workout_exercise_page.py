@@ -174,7 +174,7 @@ def WorkoutExercisePage():
             rir=float(current_rir),
             partials=partials,
             eccentrics=eccentrics,
-            side=side if unilateral else "both",
+            execution_side=execution_side if unilateral else "both",
             grip=grip,
         )
         workout = state.current_workout
