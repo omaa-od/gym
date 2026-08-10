@@ -40,7 +40,7 @@ class ProgressionService:
         exercise_id: int,
         *,
         grip: str = "Normal",
-        execution_side: str = "bilateral",
+        side: str = "bilateral",
         target_sets: int = 3,
     ) -> float:
         """Retourne la dernière charge de travail validée.
@@ -54,7 +54,7 @@ class ProgressionService:
         history = set_repository.list_for_exercise(
             exercise_id,
             grip=grip,
-            execution_side=execution_side,
+            side=side,
         )
 
         if not history:
@@ -69,7 +69,7 @@ class ProgressionService:
                 workout_id,
                 exercise_id=exercise_id,
                 grip=grip,
-                execution_side=execution_side,
+                side=side,
             )
 
             if not sets:
@@ -104,7 +104,7 @@ class ProgressionService:
         exercise_id: int,
         *,
         grip: str = "Normal",
-        execution_side: str = "bilateral",
+        side: str = "bilateral",
         target_sets: int = 3,
     ) -> bool:
         """Indique si la dernière séance valide une progression."""
@@ -115,7 +115,7 @@ class ProgressionService:
         sets = self._last_workout_sets(
             exercise_id,
             grip=grip,
-            execution_side=execution_side,
+            side=side,
         )
 
         if not sets:
@@ -137,7 +137,7 @@ class ProgressionService:
         exercise_id: int,
         *,
         grip: str = "Normal",
-        execution_side: str = "bilateral",
+        side: str = "bilateral",
         target_sets: int = 3,
     ) -> ProgressionResult:
         """Retourne toutes les informations nécessaires à l'interface."""
@@ -145,7 +145,7 @@ class ProgressionService:
         history = set_repository.list_for_exercise(
             exercise_id,
             grip=grip,
-            execution_side=execution_side,
+            side=side,
         )
 
         if not history:
@@ -159,13 +159,13 @@ class ProgressionService:
             working_weight=self.get_working_weight(
                 exercise_id,
                 grip=grip,
-                execution_side=execution_side,
+                side=side,
                 target_sets=target_sets,
             ),
             increase_required=self.should_increase_load(
                 exercise_id,
                 grip=grip,
-                execution_side=execution_side,
+                side=side,
                 target_sets=target_sets,
             ),
             has_history=True,
@@ -258,14 +258,14 @@ class ProgressionService:
         exercise_id: int,
         *,
         grip: str,
-        execution_side: str,
+        side: str,
     ):
         """Retourne uniquement les séries de la dernière séance pertinente."""
 
         history = set_repository.list_for_exercise(
             exercise_id,
             grip=grip,
-            execution_side=execution_side,
+            side=side,
         )
 
         if not history:
@@ -277,5 +277,5 @@ class ProgressionService:
             last_workout_id,
             exercise_id=exercise_id,
             grip=grip,
-            execution_side=execution_side,
+            side=side,
         )

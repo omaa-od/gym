@@ -161,7 +161,7 @@ def WorkoutExercisePage():
             set_error_message("Les répétitions doivent être supérieures à 0.")
             return
 
-        if unilateral and side == "both":
+        if sides and side == "both":
             set_error_message("Choisissez la droite ou la gauche pour l'unilatéral.")
             return
 
@@ -174,7 +174,7 @@ def WorkoutExercisePage():
             rir=float(current_rir),
             partials=partials,
             eccentrics=eccentrics,
-            execution_side=execution_side if unilateral else "both",
+            side=side if sides else "both",
             grip=grip,
         )
         workout = state.current_workout

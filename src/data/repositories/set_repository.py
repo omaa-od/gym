@@ -29,7 +29,7 @@ def _map(row) -> SetLogRecord:
             if row["eccentrics"] is not None
             else None
         ),
-        execution_side=row["execution_side"],
+        side=row["side"],
         grip=row["grip"],
         is_warmup=bool(row["is_warmup"]),
         created_at=row["created_at"],
@@ -45,7 +45,7 @@ def insert(
     rir: float | None,
     partials: float | None,
     eccentrics: float | None,
-    execution_side: str = "bilateral",
+    side: str = "bilateral",
     grip: str = "Normal",
     program_id: int | None = None,
     session_run_id: str | None = None,
@@ -91,7 +91,7 @@ def insert(
                 partials,
                 eccentrics,
                 created_at,
-                execution_side,
+                side,
                 grip,
                 is_warmup
             )
@@ -109,7 +109,7 @@ def insert(
                 partials,
                 eccentrics,
                 timestamp,
-                execution_side,
+                side,
                 grip,
                 int(is_warmup),
             ),
@@ -139,7 +139,7 @@ def list_for_workout(
     *,
     exercise_id: int | None = None,
     grip: str | None = None,
-    execution_side: str | None = None,
+    side: str | None = None,
 ) -> tuple[SetLogRecord, ...]:
     """Retourne les séries d'une séance avec filtres optionnels."""
 
@@ -154,9 +154,9 @@ def list_for_workout(
         conditions.append("grip = ?")
         parameters.append(grip)
 
-    if execution_side is not None:
-        conditions.append("execution_side = ?")
-        parameters.append(execution_side)
+    if side is not None:
+        conditions.append("side = ?")
+        parameters.append(side)
 
     where = " AND ".join(conditions)
 
@@ -178,7 +178,7 @@ def list_for_exercise(
     exercise_id: int,
     *,
     grip: str | None = None,
-    execution_side: str | None = None,
+    side: str | None = None,
     limit: int = 100,
 ) -> tuple[SetLogRecord, ...]:
     """Retourne l'historique d'un exercice.
@@ -193,9 +193,9 @@ def list_for_exercise(
         conditions.append("grip = ?")
         parameters.append(grip)
 
-    if execution_side is not None:
-        conditions.append("execution_side = ?")
-        parameters.append(execution_side)
+    if side is not None:
+        conditions.append("side = ?")
+        parameters.append(side)
 
     where = " AND ".join(conditions)
 
@@ -223,7 +223,7 @@ def update(set_id: int, **fields) -> bool:
         "rir",
         "partials",
         "eccentrics",
-        "execution_side",
+        "side",
         "grip",
         "is_warmup",
         "set_number",

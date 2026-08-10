@@ -106,7 +106,7 @@ def get_load_status(
         exercise_id=run.exercise_id,
         weight=weight,
         reps=reps,
-        execution_side=execution_side,
+        side=side,
         grip=grip,
     )
 
@@ -161,7 +161,7 @@ def get_initial_load_context(
         run,
         weight=weight,
         reps=reps,
-        execution_side=execution_side,
+        side=side,
         grip=grip,
     )
 
@@ -169,7 +169,7 @@ def get_initial_load_context(
 def validate_set_input(
     exercise_input: ExerciseInput,
     *,
-    unilateral: bool,
+    sides: bool,
 ) -> str | None:
     """Valide les données avant leur enregistrement."""
 
@@ -179,7 +179,7 @@ def validate_set_input(
     if exercise_input.reps <= 0:
         return "Les répétitions doivent être supérieures à 0."
 
-    if unilateral and exercise_input.side == "both":
+    if sides and exercise_input.side == "both":
         return "Choisissez la droite ou la gauche pour l'unilatéral."
 
     if exercise_input.rir < 0:
@@ -199,7 +199,7 @@ def add_exercise_set(
     run: WorkoutExerciseRun,
     exercise_input: ExerciseInput,
     *,
-    unilateral: bool,
+    sides: bool,
 ) -> int:
     """
     Enregistre une série.
@@ -211,13 +211,13 @@ def add_exercise_set(
 
     error = validate_set_input(
         exercise_input,
-        unilateral=unilateral,
+        sides=sides,
     )
 
     if error is not None:
         raise ValueError(error)
 
-    side = exercise_input.side if unilateral else "both"
+    side = exercise_input.side if sides else "both"
 
     return add_set_to_current_workout(
         state,
@@ -228,7 +228,7 @@ def add_exercise_set(
         rir=exercise_input.rir,
         partials=exercise_input.partials,
         eccentrics=exercise_input.eccentrics,
-        execution_side=execution_side,
+        side=side,
         grip=exercise_input.grip,
     )
 

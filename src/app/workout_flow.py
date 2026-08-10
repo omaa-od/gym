@@ -50,7 +50,7 @@ def add_set_to_current_workout(
     rir: float,
     partials=float,
     eccentrics=float,
-    execution_side: str = "both",
+    side: str = "both",
     grip: str = "Normal",
     is_warmup: bool = False,
 ) -> int:
@@ -74,7 +74,7 @@ def add_set_to_current_workout(
         rir=rir,
         partials=partials,
         eccentrics=eccentrics,
-        execution_side=execution_side,
+        side=side,
         grip=grip,
         is_warmup=is_warmup,
     )
@@ -87,7 +87,7 @@ def add_set_to_current_workout(
         rir=rir,
         partials=partials,
         eccentrics=eccentrics,
-        execution_side=execution_side,
+        side=side,
         grip=grip,
     )
     state.current_workout = session

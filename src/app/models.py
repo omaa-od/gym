@@ -42,7 +42,7 @@ class CatalogExercise:
     name: str
     muscle: str
     rep_range: tuple[int, int]
-    unilateral: bool = False,
+    sides: bool = False,
     select_grip: bool = False
 
 
@@ -86,7 +86,7 @@ class WorkoutExerciseRun:
     rest_seconds: int
     comment: str | None
     select_grip: bool = False
-    unilateral : bool = False
+    sides : bool = False
     base_weight: float = 0.0
    
 
@@ -102,7 +102,7 @@ class WorkoutSetRecord:
     rir: float
     partials: float
     eccentrics: float
-    execution_side: str = "both"
+    side: str = "both"
     grip: str = "Normal"
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat(sep=" "))
 
@@ -163,7 +163,7 @@ class WorkoutSession:
                         rest_seconds=prescription.rest_seconds,
                         comment=prescription.comment,
                         select_grip=exercise.select_grip,
-                        sides=exercise.unilateral,
+                        sides=exercise.sides,
                     )
                 )
 
@@ -217,7 +217,7 @@ class WorkoutSession:
         rir: float,
         partials: float,
         eccentrics: float,
-        execution_side: str = "both",
+        side: str = "both",
         grip: str = "Normal",
     ) -> None:
         """Ajoute une série à la séance observable."""
@@ -231,7 +231,7 @@ class WorkoutSession:
                 rir=rir,
                 partials=partials,
                 eccentrics=eccentrics,
-                execution_side=execution_side,
+                side=side,
                 grip=grip,
             ),
         )
