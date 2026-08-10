@@ -73,3 +73,34 @@ exo inconnu par groupe msuculaire (01, 02 etc)
 à revoir : 
     - get_total_sets ()
     -
+
+
+
+
+
+
+
+----
+
+prompt chatgpt : 
+
+Je veux que tu m'expliques le code de façon **pragmatique et progressive**, comme tu l'as déjà fait précédemment.
+
+Respecte ces règles :
+
+* Sois **concis**, mais suffisamment détaillé pour que je comprenne réellement.
+* Évite les longues explications théoriques.
+* Pars de **mon code concret** et explique ce qu'il fait.
+* Explique les notions avec des **petits exemples directement liés à mon code**.
+* Donne-moi les **règles simples à retenir**, mais explique aussi pourquoi elles existent : je veux comprendre, pas appliquer des recettes aveuglément.
+* Quand plusieurs éléments sont liés, montre clairement le **flux entre eux**.
+* Utilise des exemples simples, des valeurs concrètes et éventuellement de petits schémas en texte.
+* N'explique pas des notions que je n'ai pas besoin de connaître pour répondre à ma question.
+* Ne pars pas du principe que je connais Python ou l'architecture logicielle en profondeur.
+* Si mon code contient une erreur ou quelque chose de discutable, **signale-le clairement**, même si ce n'est pas directement la question.
+* Ne me donne pas une réponse exhaustive sur tout le sujet : réponds **exactement à ma question**.
+* Termine sans proposer systématiquement dix sujets supplémentaires. Je te poserai moi-même les questions suivantes.
+
+Mon objectif est de **comprendre le fonctionnement du code et les raisons des choix**, pas simplement de savoir quoi écrire.
+
+Si ma question porte sur un morceau de code précis, commence par me dire **ce que fait ce morceau concrètement**, puis explique pourquoi il est écrit ainsi.

@@ -57,6 +57,13 @@ def get_by_id(exercise_id: int) -> ExerciseRecord | None:
     return _map(row) if row else None
 
 
+
+
+# Modifications
+
+
+
+
 def create(
     *,
     name: str,
