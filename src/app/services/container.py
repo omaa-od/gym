@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from app.services.app_services import AppServices
 from app.services.catalog_service import CatalogService
-from app.services.exercise_service import ExerciseService
+# from app.services.exercise_service import ExerciseService
 from app.services.history_service import HistoryService
 from app.services.progression_service import ProgressionService
 from app.services.statistics_service import StatisticsService
@@ -15,7 +15,7 @@ def create_app_services() -> AppServices:
     """Construit le graphe complet des services."""
 
     catalog = CatalogService()
-    progression = ProgressionService()
+    progression = ProgressionService(catalog)
 
     return AppServices(
         workout=WorkoutService(
@@ -25,5 +25,5 @@ def create_app_services() -> AppServices:
         progression=progression,
         history=HistoryService(),
         statistics=StatisticsService(),
-        exercises=ExerciseService(catalog),
+        # exercises=ExerciseService(catalog),
     )

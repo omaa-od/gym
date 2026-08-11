@@ -2,7 +2,7 @@ import flet as ft
 
 from app.contexts import AppStateContext, ServicesContext
 from app.routes import AppRouter
-from app.services import AppServices
+from app.services.container import create_app_services
 from app.state import AppState
 from app.bootstrap import bootstrap
 
@@ -10,7 +10,8 @@ from app.bootstrap import bootstrap
 def App():
 
     app_state, _ = ft.use_state(AppState)
-    services, _ = ft.use_state(AppServices)
+    services, _ = ft.use_state(create_app_services)
+
 
 
     def startup():
@@ -23,7 +24,7 @@ def App():
 
     ft.use_effect(startup, [])
 
-
+    
     return AppStateContext(
         app_state,
         lambda: ServicesContext(

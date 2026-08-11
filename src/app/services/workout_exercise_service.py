@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from app.models import WorkoutExerciseRun, WorkoutSession
 from app.state import AppState
-from app.workout_flow import add_set_to_current_workout
-from core.progression import should_increase_load
+from app.services.workout_service import add_set
+from app.services.progression_service import should_increase_load
 
 
 @dataclass(frozen=True)
@@ -219,7 +219,7 @@ def add_exercise_set(
 
     side = exercise_input.side if sides else "both"
 
-    return add_set_to_current_workout(
+    return add_set(
         state,
         session_run_id=run.session_run_id,
         exercise_id=run.exercise_id,

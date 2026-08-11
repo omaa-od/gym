@@ -2,7 +2,7 @@
 
 import flet as ft
 
-from app.services import AppServices
+from app.services.app_services import AppServices
 from app.state import AppState
 
 

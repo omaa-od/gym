@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from app.services.exercise_service import ExerciseService
+# from app.services.exercise_service import ExerciseService
 from app.services.history_service import HistoryService
 from app.services.progression_service import ProgressionService
 from app.services.statistics_service import StatisticsService
@@ -19,4 +19,4 @@ class AppServices:
     progression: ProgressionService
     history: HistoryService
     statistics: StatisticsService
-    exercises: ExerciseService
+    # exercises: ExerciseService
