@@ -25,16 +25,6 @@ class LastWorkoutSummary:
 
 
 @dataclass(frozen=True)
-class ProgressionItem:
-    """Une ligne de progression affichée sur l'accueil."""
-
-    exercise: str
-    current_weight: str
-    status: str
-    status_kind: str = "success"
-
-
-@dataclass(frozen=True)
 class CatalogExercise:
     """Définition d'un exercice dans le catalogue de démonstration."""
 
@@ -312,58 +302,4 @@ class WorkoutSession:
             sets=self.total_sets(),
         )
 
-    def progression_items(self) -> tuple[ProgressionItem, ...]:
-        """Synthèse de progression à afficher sur l'accueil.
 
-        Ce calcul reste volontairement simple en phase 5 : il sert à
-        alimenter le dashboard sans dépendre encore du moteur réel du core.
-        """
-
-        items: list[ProgressionItem] = []
-
-        for run in self.exercise_runs:
-            run_sets = self.sets_for_run(run.session_run_id)
-
-            if not run_sets:
-                items.append(
-                    ProgressionItem(
-                        exercise=run.exercise_name,
-                        current_weight=f"{run.base_weight:g} kg",
-                        status="À lancer",
-                        status_kind="warning",
-                    )
-                )
-                continue
-
-            last_set = run_sets[-1]
-            current_weight = f"{last_set.weight:g} kg"
-
-            if last_set.reps >= run.rep_max:
-                items.append(
-                    ProgressionItem(
-                        exercise=run.exercise_name,
-                        current_weight=current_weight,
-                        status="Augmenter à la prochaine séance",
-                        status_kind="success",
-                    )
-                )
-            elif last_set.reps >= run.rep_min:
-                items.append(
-                    ProgressionItem(
-                        exercise=run.exercise_name,
-                        current_weight=current_weight,
-                        status="Maintenir la charge",
-                        status_kind="warning",
-                    )
-                )
-            else:
-                items.append(
-                    ProgressionItem(
-                        exercise=run.exercise_name,
-                        current_weight=current_weight,
-                        status="Charge trop ambitieuse",
-                        status_kind="danger",
-                    )
-                )
-
-        return tuple(items)

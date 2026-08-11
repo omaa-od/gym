@@ -177,9 +177,7 @@ class WorkoutService:
             )
 
             state.last_workout = summary
-            state.progression_items = self.progression.items_for_session(
-                session
-            )
+
             state.status_message = (
                 "Séance terminée et conservée dans SQLite."
             )
@@ -212,9 +210,7 @@ class WorkoutService:
             return
 
         state.last_workout = session.summary()
-        state.progression_items = self.progression.items_for_session(
-            session
-        )
+
 
     @staticmethod
     def _require_session(state: AppState) -> WorkoutSession:

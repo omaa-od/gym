@@ -39,28 +39,7 @@ class AppState:
         )
     )
 
-    progression_items: tuple[ProgressionItem, ...] = field(
-        default_factory=lambda: (
-            ProgressionItem(
-                exercise="Lat Pulldown",
-                current_weight="50 kg",
-                status="Augmenter à la prochaine séance",
-                status_kind="success",
-            ),
-            ProgressionItem(
-                exercise="Chest Supported Row",
-                current_weight="40 kg",
-                status="Maintenir la charge",
-                status_kind="warning",
-            ),
-            ProgressionItem(
-                exercise="Lateral Raise",
-                current_weight="10 kg",
-                status="Charge de travail stable",
-                status_kind="success",
-            ),
-        )
-    )
+   
 
     debug_counter: int = 0
 
