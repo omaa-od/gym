@@ -42,7 +42,6 @@ class CatalogExercise:
     name: str
     muscle: str
     rep_range: tuple[int, int]
-    sides: bool = False,
     select_grip: bool = False
 
 
@@ -86,7 +85,6 @@ class WorkoutExerciseRun:
     rest_seconds: int
     comment: str | None
     select_grip: bool = False
-    sides : bool = False
     base_weight: float = 0.0
    
 
@@ -163,7 +161,6 @@ class WorkoutSession:
                         rest_seconds=prescription.rest_seconds,
                         comment=prescription.comment,
                         select_grip=exercise.select_grip,
-                        sides=exercise.sides,
                     )
                 )
 

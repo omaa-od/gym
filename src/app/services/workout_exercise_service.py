@@ -168,8 +168,6 @@ def get_initial_load_context(
 
 def validate_set_input(
     exercise_input: ExerciseInput,
-    *,
-    sides: bool,
 ) -> str | None:
     """Valide les données avant leur enregistrement."""
 
@@ -178,9 +176,6 @@ def validate_set_input(
 
     if exercise_input.reps <= 0:
         return "Les répétitions doivent être supérieures à 0."
-
-    if sides and exercise_input.side == "both":
-        return "Choisissez la droite ou la gauche pour l'unilatéral."
 
     if exercise_input.rir < 0:
         return "Le RIR ne peut pas être négatif."
@@ -198,8 +193,6 @@ def add_exercise_set(
     state: AppState,
     run: WorkoutExerciseRun,
     exercise_input: ExerciseInput,
-    *,
-    sides: bool,
 ) -> int:
     """
     Enregistre une série.
@@ -211,13 +204,12 @@ def add_exercise_set(
 
     error = validate_set_input(
         exercise_input,
-        sides=sides,
     )
 
     if error is not None:
         raise ValueError(error)
 
-    side = exercise_input.side if sides else "both"
+    side = exercise_input.side
 
     return add_set(
         state,

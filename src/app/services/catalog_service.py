@@ -64,7 +64,6 @@ class CatalogService:
             name=record.name,
             muscle=record.muscle,
             rep_range=(record.rep_min, record.rep_max),
-            sides=record.sides,
             select_grip=record.select_grip,
         )
 
