@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-# from app.services.catalog_service import CatalogService
+from app.services.catalog_service import CatalogService
 from data.repositories import set_repository
 
 

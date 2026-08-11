@@ -4,7 +4,7 @@ from dataclasses import dataclass, field
 
 import flet as ft
 
-from app.models import LastWorkoutSummary, ProgressionItem, WorkoutSession
+from app.models import LastWorkoutSummary, WorkoutSession
 
 
 @ft.observable

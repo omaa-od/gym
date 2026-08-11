@@ -25,5 +25,6 @@ def create_app_services() -> AppServices:
         progression=progression,
         history=HistoryService(),
         statistics=StatisticsService(),
+        catalog=CatalogService()
         # exercises=ExerciseService(catalog),
     )

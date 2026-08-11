@@ -101,56 +101,56 @@ def HomePage():
         spacing=app_theme.dimensions.spacing_sm,
     )
 
-    progression_rows = []
+    # progression_rows = []
 
-    for item in state.progression_items:
-        color = (
-            app_theme.colors.success
-            if item.status_kind == "success"
-            else app_theme.colors.warning
-        )
+    # for item in state.progression_items:
+    #     color = (
+    #         app_theme.colors.success
+    #         if item.status_kind == "success"
+    #         else app_theme.colors.warning
+    #     )
 
-        progression_rows.append(
-            ft.Row(
-                controls=[
-                    ft.Column(
-                        controls=[
-                            ft.Text(
-                                item.exercise,
-                                weight=ft.FontWeight.BOLD,
-                                color=app_theme.colors.text_primary,
-                            ),
-                            ft.Text(
-                                item.current_weight,
-                                size=app_theme.typography.small_size,
-                                color=app_theme.colors.text_secondary,
-                            ),
-                        ],
-                        spacing=2,
-                        expand=True,
-                    ),
-                    ft.Text(
-                        item.status,
-                        size=app_theme.typography.small_size,
-                        color=color,
-                        text_align=ft.TextAlign.RIGHT,
-                    ),
-                ],
-                vertical_alignment=ft.CrossAxisAlignment.CENTER,
-            )
-        )
+    #     progression_rows.append(
+    #         ft.Row(
+    #             controls=[
+    #                 ft.Column(
+    #                     controls=[
+    #                         ft.Text(
+    #                             item.exercise,
+    #                             weight=ft.FontWeight.BOLD,
+    #                             color=app_theme.colors.text_primary,
+    #                         ),
+    #                         ft.Text(
+    #                             item.current_weight,
+    #                             size=app_theme.typography.small_size,
+    #                             color=app_theme.colors.text_secondary,
+    #                         ),
+    #                     ],
+    #                     spacing=2,
+    #                     expand=True,
+    #                 ),
+    #                 ft.Text(
+    #                     item.status,
+    #                     size=app_theme.typography.small_size,
+    #                     color=color,
+    #                     text_align=ft.TextAlign.RIGHT,
+    #                 ),
+    #             ],
+    #             vertical_alignment=ft.CrossAxisAlignment.CENTER,
+    #         )
+    #     )
 
-    progression_content = ft.Column(
-        controls=[
-            *progression_rows,
-            SystemButton(
-                content="Voir les statistiques",
-                variant="secondary",
-                on_click=lambda e: page.navigate("/home/statistics"),
-            ),
-        ],
-        spacing=app_theme.dimensions.spacing_md,
-    )
+    # progression_content = ft.Column(
+    #     controls=[
+    #         *progression_rows,
+    #         SystemButton(
+    #             content="Voir les statistiques",
+    #             variant="secondary",
+    #             on_click=lambda e: page.navigate("/home/statistics"),
+    #         ),
+    #     ],
+    #     spacing=app_theme.dimensions.spacing_md,
+    # )
 
     dashboard = ft.Column(
         controls=[
@@ -171,33 +171,33 @@ def HomePage():
                 content="Commencer une nouvelle séance",
                 on_click=lambda e: page.navigate("/home/workout/select"),
             ),
-            *status_panel,
-            ft.ResponsiveRow(
-                columns=12,
-                controls=[
-                    ft.Container(
-                        content=SystemWindow(
-                            title="ALARM",
-                            content=last_workout_content,
-                        ),
-                        col={
-                            ft.ResponsiveRowBreakpoint.XS: 12,
-                            ft.ResponsiveRowBreakpoint.MD: 6,
-                        },
-                    ),
-                    ft.Container(
-                        content=SystemWindow(
-                            title="Progression",
-                            content=progression_content,
-                        ),
-                        col={
-                            ft.ResponsiveRowBreakpoint.XS: 12,
-                            ft.ResponsiveRowBreakpoint.MD: 6,
-                        },
-                    ),
-                ],
-                run_spacing=app_theme.dimensions.spacing_md,
-            ),
+            # *status_panel,
+            # ft.ResponsiveRow(
+            #     columns=12,
+            #     controls=[
+            #         ft.Container(
+            #             content=SystemWindow(
+            #                 title="ALARM",
+            #                 content=last_workout_content,
+            #             ),
+            #             col={
+            #                 ft.ResponsiveRowBreakpoint.XS: 12,
+            #                 ft.ResponsiveRowBreakpoint.MD: 6,
+            #             },
+            #         ),
+            #         ft.Container(
+            #             content=SystemWindow(
+            #                 title="Progression",
+            #                 content=progression_content,
+            #             ),
+            #             col={
+            #                 ft.ResponsiveRowBreakpoint.XS: 12,
+            #                 ft.ResponsiveRowBreakpoint.MD: 6,
+            #             },
+            #         ),
+            #     ],
+            #     run_spacing=app_theme.dimensions.spacing_md,
+            # ),
             ft.Text(
                 f"Etat réactif de démonstration : {state.debug_counter}",
                 size=app_theme.typography.small_size,

@@ -5,8 +5,8 @@ Elle présente les programmes sélectionnés et les exercices à ouvrir.
 
 import flet as ft
 
-from app.contexts import AppStateContext
-from app.workout_flow import cancel_workout, finish_or_purge_workout
+
+from app.contexts import ServicesContext, AppStateContext
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.pages.shared import page_content_shell
@@ -17,6 +17,7 @@ from ui.theme.app_theme import app_theme
 def WorkoutActivePage():
     page = ft.context.page
     state = ft.use_context(AppStateContext)
+    services = ft.use_context(ServicesContext)
 
     if state is None:
         raise RuntimeError("Le contexte AppState n'est pas disponible.")
@@ -24,11 +25,11 @@ def WorkoutActivePage():
     workout = state.current_workout
 
     def go_home_and_finish(e):
-        finish_or_purge_workout(state)
+        services.workout.finish(state)
         page.navigate("/home")
 
     def go_home_and_cancel(e):
-        cancel_workout(state)
+        services.workout.cancel(state)
         page.navigate("/home")
 
     if workout is None:

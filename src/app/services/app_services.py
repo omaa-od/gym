@@ -9,6 +9,7 @@ from app.services.history_service import HistoryService
 from app.services.progression_service import ProgressionService
 from app.services.statistics_service import StatisticsService
 from app.services.workout_service import WorkoutService
+from app.services.catalog_service import CatalogService
 
 
 @dataclass
@@ -19,4 +20,5 @@ class AppServices:
     progression: ProgressionService
     history: HistoryService
     statistics: StatisticsService
+    catalog: CatalogService
     # exercises: ExerciseService

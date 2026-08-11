@@ -1,40 +1,49 @@
 """Page de sélection multiple des programmes."""
 
+from __future__ import annotations
+
 import flet as ft
 
-from app.catalog import list_programs
-from app.contexts import AppStateContext
-from app.workout_flow import start_workout_from_selection
+from app.contexts import AppStateContext, ServicesContext
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
 
-
 @ft.component
 def WorkoutSelectPage():
     page = ft.context.page
+
     state = ft.use_context(AppStateContext)
+    services = ft.use_context(ServicesContext)
 
     if state is None:
         raise RuntimeError("Le contexte AppState n'est pas disponible.")
 
-    programs = list_programs()
+    if services is None:
+        raise RuntimeError("Le contexte AppServices n'est pas disponible.")
+
+    programs = services.catalog.list_programs()
     selected_ids = tuple(state.selected_program_ids)
 
     def toggle_program(program_id: int):
         def handler(e):
             checked = bool(e.control.value)
             current = set(state.selected_program_ids)
+
             if checked:
                 current.add(program_id)
             else:
                 current.discard(program_id)
 
             ordered = tuple(
-                program.id for program in programs if program.id in current
+                program.id
+                for program in programs
+                if program.id in current
             )
+
             state.selected_program_ids = ordered
+
         return handler
 
     def clear_selection(e):
@@ -46,18 +55,26 @@ def WorkoutSelectPage():
             state.status_message = "Sélectionnez au moins un programme."
             return
 
-        start_workout_from_selection(state)
+        services.workout.start(state)
         page.navigate("/home/workout/active")
 
     selected_labels = [
-        program.name for program in programs if program.id in selected_ids
+        program.name
+        for program in programs
+        if program.id in selected_ids
     ]
 
     program_cards = []
+
     for program in programs:
         checked = program.id in selected_ids
         exercise_count = len(program.exercises)
-        first_exercise = program.exercises[0].exercise_id if program.exercises else None
+
+        first_exercise = (
+            program.exercises[0].exercise_id
+            if program.exercises
+            else None
+        )
 
         program_cards.append(
             SystemWindow(
@@ -112,7 +129,8 @@ def WorkoutSelectPage():
                 ),
                 ft.Text(
                     value=(
-                        "L'ordre affiché suivra l'ordre du catalogue, pas la séquence des clics."
+                        "L'ordre affiché suivra l'ordre du catalogue, "
+                        "pas la séquence des clics."
                     ),
                     size=app_theme.typography.small_size,
                     color=app_theme.colors.text_muted,
@@ -132,18 +150,24 @@ def WorkoutSelectPage():
     )
 
     warning = None
+
     if state.current_workout is not None:
         warning = SystemWindow(
             title="Séance en cours",
             content=ft.Column(
                 controls=[
                     ft.Text(
-                        value="Une séance est déjà ouverte. Vous pouvez la reprendre.",
+                        value=(
+                            "Une séance est déjà ouverte. "
+                            "Vous pouvez la reprendre."
+                        ),
                         color=app_theme.colors.warning,
                     ),
                     SystemButton(
                         content="Reprendre la séance active",
-                        on_click=lambda e: page.navigate("/home/workout/active"),
+                        on_click=lambda e: page.navigate(
+                            "/home/workout/active"
+                        ),
                     ),
                 ],
                 spacing=app_theme.dimensions.spacing_sm,
@@ -160,12 +184,15 @@ def WorkoutSelectPage():
                 text_align=ft.TextAlign.CENTER,
             ),
             ft.Text(
-                value="Sélectionnez un ou plusieurs programmes avant de lancer la séance.",
+                value=(
+                    "Sélectionnez un ou plusieurs programmes "
+                    "avant de lancer la séance."
+                ),
                 size=app_theme.typography.body_size,
                 color=app_theme.colors.text_secondary,
                 text_align=ft.TextAlign.CENTER,
             ),
-            *( [warning] if warning is not None else [] ),
+            *([warning] if warning is not None else []),
             ft.ResponsiveRow(
                 columns=12,
                 controls=[
