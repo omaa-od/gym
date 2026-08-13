@@ -4,10 +4,9 @@ import math
 from dataclasses import dataclass
 from enum import Enum
 from data.records import SetLogRecord
-from app.services import ProgressionService
 
 # 20 -> 40   = +100 %   : compensation interdite
-MAX_JUMP_FOR_PROGRESSION_COMPENSATION = 0.25
+# MAX_JUMP_FOR_PROGRESSION_COMPENSATION = 0.25
 
 # Seuil secondaire servant uniquement à préserver une charge
 # inférieure lorsqu'une série a été effectuée beaucoup plus lourd.
@@ -16,14 +15,14 @@ MAX_JUMP_FOR_PROGRESSION_COMPENSATION = 0.25
 #
 # Pour une fourchette 8-12 :
 # ceil(8 * 0.25) = 2 reps
-FALLBACK_REPS_RATIO = 0.25
+# FALLBACK_REPS_RATIO = 0.35
 
 
 
 
 
 
-target_reps = 6
+min_reps = 8
 top_reps=12
 target_sets=3
 sets= (
@@ -34,8 +33,8 @@ sets= (
         program_id=1,
         session_run_id="session_001",
         set_number=1,
-        weight=60.0,
-        reps=12,
+                                                                    weight=60.0,
+                                                                    reps=10,
         rir=3.0,
         partials=None,
         eccentrics=None,
@@ -51,8 +50,8 @@ sets= (
         program_id=1,
         session_run_id="session_001",
         set_number=2,
-        weight=80.0,
-        reps=10,
+                                                                    weight=80.0,
+                                                                    reps=11,
         rir=2.0,
         partials=None,
         eccentrics=None,
@@ -68,8 +67,8 @@ sets= (
         program_id=1,
         session_run_id="session_001",
         set_number=3,
-        weight=85.0,
-        reps=8,
+                                                                    weight=85.0,
+                                                                    reps=7,
         rir=1.0,
         partials=2.0,
         eccentrics=None,
@@ -85,8 +84,8 @@ sets= (
         program_id=1,
         session_run_id="session_001",
         set_number=4,
-        weight=30.0,
-        reps=12,
+                                                                    weight=30.0,
+                                                                    reps=12,
         rir=2.0,
         partials=None,
         eccentrics=3.0,
@@ -102,8 +101,42 @@ sets= (
         program_id=1,
         session_run_id="session_001",
         set_number=5,
-        weight=30.0,
-        reps=11,
+                                                                    weight=30.0,
+                                                                    reps=11,
+        rir=1.0,
+        partials=None,
+        eccentrics=3.0,
+        side="right",
+        grip="Pronated",
+        is_warmup=False,
+        created_at=1755102240,
+    ),
+    SetLogRecord(
+        id=6,
+        workout_id=100,
+        exercise_id=20,
+        program_id=1,
+        session_run_id="session_001",
+        set_number=6,
+                                                                    weight=54.0,
+                                                                    reps=3,
+        rir=1.0,
+        partials=None,
+        eccentrics=3.0,
+        side="right",
+        grip="Pronated",
+        is_warmup=False,
+        created_at=1755102240,
+    ),
+    SetLogRecord(
+        id=7,
+        workout_id=100,
+        exercise_id=20,
+        program_id=1,
+        session_run_id="session_001",
+        set_number=7,
+                                                                    weight=150.0,
+                                                                    reps=5,
         rir=1.0,
         partials=None,
         eccentrics=3.0,
@@ -119,9 +152,9 @@ sets= (
 @staticmethod
 def _best_valid_weight(
     *,
-    sets,
-    target_reps: int,
+    sets,    
     target_sets: int,
+    min_reps: int,
     top_reps: int | None = None,
     compensate_failed_progression: bool = False,
 ) -> float | None:
@@ -131,7 +164,7 @@ def _best_valid_weight(
     print("=" * 80)
 
     print("\n[PARAMÈTRES]")
-    print(f"target_reps                  = {target_reps}")
+    print(f"min_reps                     = {min_reps}")
     print(f"target_sets                  = {target_sets}")
     print(f"top_reps                     = {top_reps}")
     print(f"compensate_failed_progression = {compensate_failed_progression}")
@@ -160,15 +193,17 @@ def _best_valid_weight(
 
         sets_by_weight.setdefault(weight, []).append(record.reps)
 
-    print("\nsets_by_weight :")
-    for weight, reps_list in sets_by_weight.items():
-        print(f"  {weight} kg -> {reps_list}")
+    print ("\nraw : ", sets_by_weight)
+
+    # print("\nsets_by_weight :")
+    # for weight, reps_list in sets_by_weight.items():
+    #     print(f"  {weight} kg -> {reps_list}")
 
     if not sets_by_weight:
-        print("\nAucune série -> return None")
+        # print("\nAucune série -> return None")
         return None
 
-    weights = sorted(sets_by_weight, reverse=True)
+    weights = sorted(sets_by_weight)
 
     print("\nweights triés :")
     print(f"  {weights}")
@@ -181,26 +216,25 @@ def _best_valid_weight(
     print("2. CALCUL DES SEUILS")
     print("-" * 80)
 
-    fallback_threshold = (
-        ProgressionService._fallback_reps_threshold(
-            min_reps=target_reps,
+    preservation_threshold = max(
+            1,
+            math.ceil(min_reps * 0.35),
         )
-    )
 
     print(
-        f"fallback_threshold = {fallback_threshold}"
+        f"preservation_threshold = {preservation_threshold}"
     )
 
     if compensate_failed_progression:
-        exact_compensation_threshold = math.ceil(
-            target_reps * 0.8
+        min_compensation_threshold = math.ceil(
+            min_reps * 0.8
         )
     else:
-        exact_compensation_threshold = None
+        min_compensation_threshold = None
 
     print(
-        "exact_compensation_threshold = "
-        f"{exact_compensation_threshold}"
+        "min_compensation_threshold = "
+        f"{min_compensation_threshold}"
     )
 
     if top_reps is not None:
@@ -223,60 +257,60 @@ def _best_valid_weight(
     print("3. CLASSIFICATION DES SÉRIES PAR CHARGE")
     print("-" * 80)
 
-    target_counts: list[int] = []
-    fallback_counts: list[int] = []
-    progression_counts: list[int] = []
+    min_counts: list[int] = []
+    preservation_counts: list[int] = []
+    compensation_counts: list[int] = []
     top_counts: list[int] = []
-    top_progression_counts: list[int] = []
+    top_compensation_counts: list[int] = []
 
     for weight in weights:
         reps_list = sets_by_weight[weight]
-
+        
         print(f"\n>>> CHARGE {weight} kg")
         print(f"reps présentes : {reps_list}")
 
-        target_count = 0
-        fallback_count = 0
-        progression_count = 0
+        min_count = 0
+        preservation_count = 0
+        compensation_count = 0
         top_count = 0
-        top_progression_count = 0
+        top_compensation_count = 0
 
         for reps in reps_list:
 
             print(f"\n  Analyse de {weight} kg / {reps} reps")
 
             # Validation normale
-            if reps >= target_reps:
-                target_count += 1
+            if reps >= min_reps:
+                min_count += 1
                 print(
-                    f"    ✓ TARGET : {reps} >= {target_reps}"
+                    f"    ✓ TARGET : {reps} >= {min_reps}"
                 )
             else:
                 print(
-                    f"    ✗ TARGET : {reps} < {target_reps}"
+                    f"    ✗ TARGET : {reps} < {min_reps}"
                 )
 
             # Fallback
             if (
-                reps < target_reps
-                and reps >= fallback_threshold
+                reps < min_reps
+                and reps >= preservation_threshold
             ):
-                fallback_count += 1
+                preservation_count += 1
                 print(
                     f"    ✓ FALLBACK : "
-                    f"{fallback_threshold} <= {reps} < {target_reps}"
+                    f"{preservation_threshold} <= {reps} < {min_reps}"
                 )
 
             # Compensation exacte
             if (
-                exact_compensation_threshold is not None
-                and exact_compensation_threshold <= reps < target_reps
+                min_compensation_threshold is not None
+                and min_compensation_threshold <= reps < min_reps
             ):
-                progression_count += 1
+                compensation_count += 1
                 print(
-                    f"    ✓ PROGRESSION : "
-                    f"{exact_compensation_threshold} <= "
-                    f"{reps} < {target_reps}"
+                    f"    ✓ COMPENSATION : "
+                    f"{min_compensation_threshold} <= "
+                    f"{reps} < {min_reps}"
                 )
 
             # top_reps
@@ -290,37 +324,38 @@ def _best_valid_weight(
 
                 elif (
                     top_compensation_threshold is not None
+                    and top_compensation_threshold > min_reps
                     and reps >= top_compensation_threshold
                 ):
-                    top_progression_count += 1
+                    top_compensation_count += 1
                     print(
-                        f"    ✓ TOP PROGRESSION : "
+                        f"    ✓ TOP Compensation : "
                         f"{reps} >= {top_compensation_threshold}"
                     )
 
-        target_counts.append(target_count)
-        fallback_counts.append(fallback_count)
-        progression_counts.append(progression_count)
+        min_counts.append(min_count)
+        preservation_counts.append(preservation_count)
+        compensation_counts.append(compensation_count)
         top_counts.append(top_count)
-        top_progression_counts.append(top_progression_count)
+        top_compensation_counts.append(top_compensation_count)
 
         print("\n  RÉSULTAT POUR CETTE CHARGE :")
-        print(f"    target_count           = {target_count}")
-        print(f"    fallback_count         = {fallback_count}")
-        print(f"    progression_count      = {progression_count}")
+        print(f"    min_count              = {min_count}")
+        print(f"    preservation_count     = {preservation_count}")
+        print(f"    compensation_count     = {compensation_count}")
         print(f"    top_count              = {top_count}")
-        print(f"    top_progression_count = {top_progression_count}")
+        print(f"    top_compensation_count = {top_compensation_count}")
 
     print("\nSTATISTIQUES FINALES :")
 
     for i, weight in enumerate(weights):
         print(
             f"  {weight} kg -> "
-            f"target={target_counts[i]}, "
-            f"fallback={fallback_counts[i]}, "
-            f"progression={progression_counts[i]}, "
+            f"target={min_counts[i]}, "
+            f"fallback={preservation_counts[i]}, "
+            f"progression={compensation_counts[i]}, "
             f"top={top_counts[i]}, "
-            f"top_progression={top_progression_counts[i]}"
+            f"top_progression={top_compensation_counts[i]}"
         )
 
     # ==================================================================
@@ -341,17 +376,17 @@ def _best_valid_weight(
 
         return result
 
-    target_prefix = _prefix(target_counts)
-    fallback_prefix = _prefix(fallback_counts)
-    progression_prefix = _prefix(progression_counts)
+    min_prefix = _prefix(min_counts)
+    preservation_prefix = _prefix(preservation_counts)
+    compensation_prefix = _prefix(compensation_counts)
     top_prefix = _prefix(top_counts)
-    top_progression_prefix = _prefix(top_progression_counts)
+    top_compensation_prefix = _prefix(top_compensation_counts)
 
-    print(f"target_prefix            = {target_prefix}")
-    print(f"fallback_prefix          = {fallback_prefix}")
-    print(f"progression_prefix       = {progression_prefix}")
-    print(f"top_prefix               = {top_prefix}")
-    print(f"top_progression_prefix   = {top_progression_prefix}")
+    print(f"min_prefix                = {min_prefix}")
+    print(f"preservation_prefix       = {preservation_prefix}")
+    print(f"compensation_prefix       = {compensation_prefix}")
+    print(f"top_prefix                = {top_prefix}")
+    print(f"top_compensation_prefix   = {top_compensation_prefix}")
 
     def _range_sum(
         prefix: list[int],
@@ -377,7 +412,7 @@ def _best_valid_weight(
     print("5. ÉVALUATION DES CANDIDATES")
     print("=" * 80)
 
-    max_jump = MAX_JUMP_FOR_PROGRESSION_COMPENSATION
+    max_jump = 0.25
     jump_factor = 1.0 + max_jump
 
     print(f"\nmax_jump    = {max_jump}")
@@ -398,28 +433,42 @@ def _best_valid_weight(
         )
         print("#" * 80)
 
-        count = target_counts[candidate_index]
+        count = min_counts[candidate_index]
 
         print(
             f"\n[1] Séries exactement à {candidate_weight} kg"
         )
         print(
-            f"target_count = {target_counts[candidate_index]}"
+            f"min_count = {min_counts[candidate_index]}"
         )
         print(f"count initial = {count}")
 
         compensation_available = False
 
-        if compensate_failed_progression:
+        if compensate_failed_progression :
             compensation_available = (
-                progression_counts[candidate_index] > 0
+                compensation_counts[candidate_index] > 0
             )
 
             print(
                 "Compensation locale disponible ? "
                 f"{compensation_available}"
             )
-
+        
+        
+        # if (
+        #     compensation_available
+        #     and count < target_sets // 2
+        # ):
+        #     print (count)
+        #     print (target_sets // 2)
+        #     continue
+            
+        # if count <  math.ceil (target_sets/2) :
+        #     print (count)
+        #     print ((target_sets // 2) + 1)
+        #     continue
+        
         # --------------------------------------------------------------
         # 2. Charges supérieures
         # --------------------------------------------------------------
@@ -463,7 +512,7 @@ def _best_valid_weight(
 
             # Petit saut
             close_target = _range_sum(
-                target_prefix,
+                min_prefix,
                 candidate_index + 1,
                 close_end,
             )
@@ -480,7 +529,7 @@ def _best_valid_weight(
             if (
                 compensate_failed_progression
                 and _range_sum(
-                    progression_prefix,
+                    compensation_prefix,
                     candidate_index + 1,
                     close_end,
                 ) > 0
@@ -498,7 +547,7 @@ def _best_valid_weight(
                 print("\n  Zone GROS SAUT")
 
                 far_target = _range_sum(
-                    target_prefix,
+                    min_prefix,
                     close_end,
                     len(weights),
                 )
@@ -510,7 +559,7 @@ def _best_valid_weight(
                 )
 
                 far_fallback = _range_sum(
-                    fallback_prefix,
+                    preservation_prefix,
                     close_end,
                     len(weights),
                 )
@@ -534,86 +583,86 @@ def _best_valid_weight(
         # 3. Charges inférieures
         # --------------------------------------------------------------
 
-        print(
-            f"\n[3] Recherche des charges INFÉRIEURES à "
-            f"{candidate_weight} kg"
-        )
+        # print(
+        #     f"\n[3] Recherche des charges INFÉRIEURES à "
+        #     f"{candidate_weight} kg"
+        # )
 
-        if candidate_index > 0 and top_reps is not None:
+        # if candidate_index > 0 and top_reps is not None:
 
-            print(
-                f"Charges inférieures : "
-                f"{weights[:candidate_index]}"
-            )
+        #     print(
+        #         f"Charges inférieures : "
+        #         f"{weights[:candidate_index]}"
+        #     )
 
-            lower_top = _range_sum(
-                top_prefix,
-                0,
-                candidate_index,
-            )
+        #     lower_top = _range_sum(
+        #         top_prefix,
+        #         0,
+        #         candidate_index,
+        #     )
 
-            count += lower_top
+        #     count += lower_top
 
-            print(
-                f"TOP des charges inférieures = {lower_top}"
-            )
+        #     print(
+        #         f"TOP des charges inférieures = {lower_top}"
+        #     )
 
-            print(
-                f"count après TOP = {count}"
-            )
+        #     print(
+        #         f"count après TOP = {count}"
+        #     )
 
-            if compensate_failed_progression:
+        #     if compensate_failed_progression:
 
-                lower_progression_limit = (
-                    candidate_weight / jump_factor
-                )
+        #         lower_progression_limit = (
+        #             candidate_weight / jump_factor
+        #         )
 
-                print(
-                    f"\nLimite basse petit saut = "
-                    f"{candidate_weight} / {jump_factor} "
-                    f"= {lower_progression_limit} kg"
-                )
+        #         print(
+        #             f"\nLimite basse petit saut = "
+        #             f"{candidate_weight} / {jump_factor} "
+        #             f"= {lower_progression_limit} kg"
+        #         )
 
-                lower_start = bisect_left(
-                    weights,
-                    lower_progression_limit,
-                    0,
-                    candidate_index,
-                )
+        #         lower_start = bisect_left(
+        #             weights,
+        #             lower_progression_limit,
+        #             0,
+        #             candidate_index,
+        #         )
 
-                print(
-                    f"bisect_left -> lower_start={lower_start}"
-                )
+        #         print(
+        #             f"bisect_left -> lower_start={lower_start}"
+        #         )
 
-                print(
-                    "Charges concernées par la "
-                    "compensation : "
-                    f"{weights[lower_start:candidate_index]}"
-                )
+        #         print(
+        #             "Charges concernées par la "
+        #             "compensation : "
+        #             f"{weights[lower_start:candidate_index]}"
+        #         )
 
-                lower_progression = _range_sum(
-                    top_progression_prefix,
-                    lower_start,
-                    candidate_index,
-                )
+        #         lower_progression = _range_sum(
+        #             top_compensation_prefix,
+        #             lower_start,
+        #             candidate_index,
+        #         )
 
-                print(
-                    f"TOP PROGRESSION = "
-                    f"{lower_progression}"
-                )
+        #         print(
+        #             f"TOP PROGRESSION = "
+        #             f"{lower_progression}"
+        #         )
 
-                if lower_progression > 0:
-                    compensation_available = True
+        #         if lower_progression > 0:
+        #             compensation_available = True
 
-                    print(
-                        "✓ Compensation trouvée "
-                        "sur charge inférieure"
-                    )
+        #             print(
+        #                 "✓ Compensation trouvée "
+        #                 "sur charge inférieure"
+        #             )
 
-        else:
-            print(
-                "Pas de charges inférieures exploitables."
-            )
+        # else:
+        #     print(
+        #         "Pas de charges inférieures exploitables."
+        #     )
 
         # --------------------------------------------------------------
         # 4. Compensation
@@ -683,7 +732,7 @@ def _best_valid_weight(
 
 _best_valid_weight(
     sets=sets,
-    target_reps=target_reps,
+    min_reps=min_reps,
     target_sets=target_sets,
     top_reps=top_reps,
     compensate_failed_progression=True

@@ -78,9 +78,9 @@ MANUAL_CASES = [
         "sets": (
             (20, 12),
             (20, 12),
-            (40, 8),
+            (22.5, 7),
         ),
-        "expected": 40,
+        "expected": 22.5 ,
     },
     {
         "name": "cas_personnel_2",
