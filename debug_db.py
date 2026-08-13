@@ -1,5 +1,5 @@
-from src.data.database import connection
-from src.app.bootstrap import bootstrap
+from data.database import connection
+from app.bootstrap import bootstrap
 
 
 result = bootstrap()

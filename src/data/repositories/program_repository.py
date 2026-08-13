@@ -5,8 +5,8 @@ from __future__ import annotations
 import time
 from collections.abc import Iterable
 
-from src.data.database import connection, transaction
-from src.data.records import ProgramExerciseRecord, ProgramRecord
+from data.database import connection, transaction
+from data.records import ProgramExerciseRecord, ProgramRecord
 
 
 def _map_program(row) -> ProgramRecord:

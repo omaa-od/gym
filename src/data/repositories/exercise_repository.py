@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from src.data.database import connection, transaction
-from src.data.records import ExerciseRecord
+from data.database import connection, transaction
+from data.records import ExerciseRecord
 
 EXERCISE_COLUMNS = """
 id,

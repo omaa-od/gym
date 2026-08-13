@@ -1,4 +1,4 @@
 app
 assets
-main
+data
 ui

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import time
 
-from src.data.database import connection, transaction
-from src.data.records import SetLogRecord
+from data.database import connection, transaction
+from data.records import SetLogRecord
 
 
 def _map(row) -> SetLogRecord:

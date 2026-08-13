@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 
-from src.data.database import transaction
+from data.database import transaction
 
 Migration = Callable[[object], None]
 

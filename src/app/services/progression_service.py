@@ -4,9 +4,47 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from enum import Enum
+
 
 from app.services.catalog_service import CatalogService
 from data.repositories import set_repository
+
+# ------------------------------------------------------------------
+# Paramètres de validation des progressions
+# ------------------------------------------------------------------
+
+# Au-delà de cette différence relative entre la charge candidate
+# et la charge effectivement réalisée, la compensation classique
+# de 90 % des max reps n'est plus autorisée pour faire valider
+# la charge supérieure.
+#
+# Exemple :
+# 20 -> 22.5 = +12.5 %  : compensation autorisée
+# 20 -> 25   = +25 %    : selon la convention choisie ci-dessous,
+#                          encore autorisée si <= seuil
+# 20 -> 40   = +100 %   : compensation interdite
+MAX_JUMP_FOR_PROGRESSION_COMPENSATION = 0.25
+
+# Seuil secondaire servant uniquement à préserver une charge
+# inférieure lorsqu'une série a été effectuée beaucoup plus lourd.
+#
+# Il ne peut JAMAIS contribuer à valider la charge supérieure.
+#
+# Pour une fourchette 8-12 :
+# ceil(8 * 0.25) = 2 reps
+FALLBACK_REPS_RATIO = 0.25
+
+
+
+
+
+class IncreaseType(str, Enum):
+    """Origine d'une augmentation du working weight."""
+
+    NONE = "none"
+    NATURAL = "natural"
+    PLANNED = "planned"
 
 
 @dataclass(frozen=True)
@@ -15,8 +53,18 @@ class ProgressionResult:
 
     working_weight: float
     increase_required: bool
+
+    # Compatibilité avec l'ancienne API.
     has_increased: bool
+
+    # Détail de l'évolution du working weight.
+    previous_working_weight: float
+    current_working_weight: float
+    increase_type: IncreaseType
+    increase_was_planned: bool
+
     has_history: bool
+
 
 
 class ProgressionService:
@@ -64,6 +112,10 @@ class ProgressionService:
                 working_weight=0.0,
                 increase_required=False,
                 has_increased=False,
+                previous_working_weight=0.0,
+                current_working_weight=0.0,
+                increase_type=IncreaseType.NONE,
+                increase_was_planned=False,
                 has_history=False,
             )
 
@@ -101,7 +153,7 @@ class ProgressionService:
             target_sets=target_sets,
         )
 
-        has_increased = self._calculate_has_increased(
+        increase_info = self._calculate_increase_info(
             exercise_id=exercise_id,
             history=history,
             grip=grip,
@@ -115,7 +167,11 @@ class ProgressionService:
         return ProgressionResult(
             working_weight=working_weight,
             increase_required=increase_required,
-            has_increased=has_increased,
+            has_increased=increase_info["has_increased"],
+            previous_working_weight=increase_info["previous_working_weight"],
+            current_working_weight=increase_info["current_working_weight"],
+            increase_type=increase_info["increase_type"],
+            increase_was_planned=increase_info["increase_was_planned"],
             has_history=True,
         )
 
@@ -200,7 +256,7 @@ class ProgressionService:
         exercise = self._get_exercise(exercise_id)
         min_reps, max_reps = exercise.rep_range
 
-        return self._calculate_has_increased(
+        info = self._calculate_increase_info(
             exercise_id=exercise_id,
             history=history,
             grip=grip,
@@ -210,6 +266,9 @@ class ProgressionService:
             target_sets=target_sets,
             workout_sets_cache={},
         )
+
+        return info["has_increased"]
+
 
     # ==================================================================
     # Récupération des données
@@ -405,6 +464,82 @@ class ProgressionService:
 
         return 0.0
 
+
+    @staticmethod
+    def _relative_load_jump(
+        lower_weight: float,
+        higher_weight: float,
+    ) -> float:
+        """Retourne l'augmentation relative entre deux charges."""
+
+        if lower_weight <= 0:
+            return float("inf")
+
+        return (higher_weight - lower_weight) / lower_weight
+
+
+    @staticmethod
+    def _can_use_progression_compensation(
+        *,
+        lower_weight: float,
+        higher_weight: float,
+    ) -> bool:
+        """Indique si la compensation classique reste autorisée.
+
+        La compensation sert ici uniquement à faire valider la charge
+        supérieure par une série effectuée à une charge inférieure.
+
+        Un saut trop important désactive cette compensation.
+        """
+
+        jump = ProgressionService._relative_load_jump(
+            lower_weight,
+            higher_weight,
+        )
+
+        return jump <= MAX_JUMP_FOR_PROGRESSION_COMPENSATION
+
+    @staticmethod
+    def _can_use_fallback_threshold(
+        *,
+        lower_weight: float,
+        higher_weight: float,
+    ) -> bool:
+        """Indique si le fallback est autorisé.
+
+        La compensation sert ici uniquement à faire valider la charge
+        inférieure par une série effectuée à une charge supérieure.
+
+        Un saut très important est nécessaire pour activer cette compensation.
+        """
+
+        jump = ProgressionService._relative_load_jump(
+            lower_weight,
+            higher_weight,
+        )
+
+        return jump > MAX_JUMP_FOR_PROGRESSION_COMPENSATION
+
+
+    @staticmethod
+    def _fallback_reps_threshold(
+        *,
+        min_reps: int,
+    ) -> int:
+        """Seuil secondaire de préservation d'une charge inférieure.
+
+        Ce seuil ne peut jamais servir à valider la charge supérieure.
+        """
+
+        return max(
+            1,
+            math.ceil(min_reps * FALLBACK_REPS_RATIO),
+        )
+
+
+
+
+
     @staticmethod
     def _best_valid_weight(
         *,
@@ -416,80 +551,150 @@ class ProgressionService:
     ) -> float | None:
         """Retourne la charge maximale validée par les séries fournies.
 
-        Une seule série peut bénéficier de la compensation d'une progression
-        échouée pour une charge candidate.
+        Trois mécanismes sont distingués :
+
+        1. Validation normale :
+        une série atteint target_reps à la charge candidate.
+
+        2. Validation d'une charge supérieure par une charge inférieure :
+        une série à la charge inférieure doit atteindre top_reps.
+        La compensation à 90 % de top_reps reste possible pour les
+        petits sauts de charge, mais est désactivée pour les gros sauts.
+
+        3. Préservation d'une charge inférieure :
+        une série effectuée beaucoup plus lourd peut compter pour une
+        charge inférieure via un seuil secondaire.
+        Ce mécanisme ne peut JAMAIS valider la charge supérieure.
         """
 
-        # Conversion effectuée une seule fois par série.
-        # L'ancienne version reconvertissait record.weight pour chaque
-        # charge candidate, ce qui pouvait devenir coûteux.
         weighted_sets = [
             (float(record.weight), record.reps)
             for record in sets
         ]
 
         weights = sorted(
-            {weight for weight, _ in weighted_sets}
+            {weight for weight, _ in weighted_sets},
+            reverse=True
         )
 
-        valid_weights: list[float] = []
-
-        threshold = None
 
         if compensate_failed_progression:
-            threshold = math.ceil(target_reps * 0.8)
+            exact_compensation_threshold = math.ceil(
+                target_reps * 0.8
+            )
+        else:
+            exact_compensation_threshold = None
+
+        fallback_threshold = ProgressionService._fallback_reps_threshold(
+            min_reps=target_reps,
+        )
 
         for weight in weights:
             count = 0
+
+            # Compensation utilisée pour cette candidate.
             compensation_used = False
 
             for record_weight, reps in weighted_sets:
-                # Série effectuée exactement à la charge testée.
+
+                # ==========================================================
+                # 1. Série effectuée exactement à la charge candidate
+                # ==========================================================
+
                 if record_weight == weight:
+
                     if reps >= target_reps:
                         count += 1
+                        continue
 
-                    elif (
-                        compensate_failed_progression
-                        and threshold is not None
-                        and not compensation_used
-                        and reps >= threshold
-                    ):
-                        count += 1
-                        compensation_used = True
-
-                # Série effectuée à une charge supérieure.
-                elif record_weight > weight:
-                    # Une charge supérieure validée valide également
-                    # la charge inférieure.
-                    if reps >= target_reps:
-                        count += 1
-
-                    # Compensation d'une progression échouée.
-                    elif (
-                        compensate_failed_progression
-                        and threshold is not None
-                        and not compensation_used
-                        and reps >= threshold
-                    ):
-                        count += 1
-                        compensation_used = True
-
-                # Série effectuée à une charge inférieure.
-                elif record_weight < weight:
-                    # Une série au sommet de la fourchette valide
-                    # la charge supérieure.
                     if (
-                        top_reps is not None
-                        and reps >= top_reps
+                        compensate_failed_progression
+                        and exact_compensation_threshold is not None
+                        and not compensation_used
+                        and reps >= exact_compensation_threshold
                     ):
                         count += 1
+                        compensation_used = True
+
+                    continue
+
+                # ==========================================================
+                # 2. Série effectuée à une charge supérieure
+                # ==========================================================
+
+                if record_weight > weight:
+
+                    # Une série suffisamment bonne à une charge supérieure
+                    # valide normalement la charge inférieure.
+                    if reps >= target_reps:
+                        count += 1
+                        continue
+
+                    # Compensation
+                    
+                    if (
+                        compensate_failed_progression
+                        and exact_compensation_threshold is not None
+                        and not compensation_used
+                        and reps >= exact_compensation_threshold
+                        and ProgressionService._can_use_progression_compensation(
+                        lower_weight=weight,
+                        higher_weight=record_weight,
+                        )
+                    ):
+                        count += 1
+                        compensation_used = True
+                        continue
+
+
+                    # Seuil secondaire :
+                    # cette série peut préserver la charge inférieure,
+                    # mais elle ne peut jamais valider record_weight.
+                    # Seulement si elle est beaucoup plus élevée.
+
+
+                    if (
+                        reps >= fallback_threshold
+                        and ProgressionService._can_use_fallback_threshold(
+                        lower_weight=weight,
+                        higher_weight=record_weight,
+                        )
+                    ):
+                        
+                        count += 1
+
+                    continue
+
+                # ==========================================================
+                # 3. Série effectuée à une charge inférieure
+                # ==========================================================
+
+                # Une série au sommet de la fourchette peut contribuer
+                # à valider la charge supérieure.
+                if (
+                    top_reps is not None
+                    and reps >= top_reps
+                ):
+                    count += 1
+                    continue
+
+                # La compensation classique de progression est conditionnée
+                # par l'importance du saut.
+                if (
+                    compensate_failed_progression
+                    and top_reps is not None
+                    and not compensation_used
+                    and reps >= math.ceil(top_reps * 0.9)
+                    and ProgressionService._can_use_progression_compensation(
+                        lower_weight=record_weight,
+                        higher_weight=weight,
+                    )
+                ):
+                    count += 1
+                    compensation_used = True
 
             if count >= target_sets:
-                valid_weights.append(weight)
-
-        if valid_weights:
-            return max(valid_weights)
+                return weight
 
         return None
 
@@ -510,7 +715,7 @@ class ProgressionService:
         if not sets:
             return False
 
-        threshold = math.ceil(max_reps * 0.8)
+        threshold = math.ceil(max_reps * 0.9)
 
         weights = {
             float(record.weight)
@@ -546,126 +751,119 @@ class ProgressionService:
     # Comparaison des séances
     # ==================================================================
 
-    def _calculate_has_increased(
-        self,
-        *,
-        exercise_id: int,
-        history,
-        grip: str,
-        side: str,
-        min_reps: int,
-        max_reps: int,
-        target_sets: int,
-        workout_sets_cache=None,
-    ) -> bool:
-        """Indique si la dernière séance a naturellement augmenté
-        le working weight.
+def _calculate_increase_info(
+    self,
+    *,
+    exercise_id: int,
+    history,
+    grip: str,
+    side: str,
+    min_reps: int,
+    max_reps: int,
+    target_sets: int,
+    workout_sets_cache=None,
+) -> dict:
+    """Détermine l'évolution du working weight lors de la dernière séance.
 
-        Une augmentation demandée par `should_increase_load` lors
-        de la séance précédente n'est pas considérée comme naturelle.
-        """
+    Une augmentation est :
+    - NATURAL si elle n'était pas demandée avant la séance ;
+    - PLANNED si la séance précédente justifiait déjà une augmentation.
 
-        if workout_sets_cache is None:
-            workout_sets_cache = {}
+    Le calcul compare toujours le working weight avant et après
+    la dernière séance.
+    """
 
-        workout_ids = self._ordered_workout_ids(history)
+    if workout_sets_cache is None:
+        workout_sets_cache = {}
 
-        # Il faut au moins deux séances pour comparer.
-        if len(workout_ids) < 2:
-            return False
+    workout_ids = self._ordered_workout_ids(history)
 
-        # La dernière séance est celle qui vient d'être ajoutée.
-        last_workout_id = workout_ids[0]
+    if len(workout_ids) < 2:
+        return {
+            "has_increased": False,
+            "previous_working_weight": 0.0,
+            "current_working_weight": 0.0,
+            "increase_type": IncreaseType.NONE,
+            "increase_was_planned": False,
+        }
 
-        # Historique avant la dernière séance.
-        previous_history = tuple(
-            record
-            for record in history
-            if record.workout_id != last_workout_id
-        )
+    last_workout_id = workout_ids[0]
 
-        if not previous_history:
-            return False
+    previous_history = tuple(
+        record
+        for record in history
+        if record.workout_id != last_workout_id
+    )
 
-        # Working weight avant la dernière séance.
-        previous_weight = self._calculate_working_weight(
-            exercise_id=exercise_id,
-            history=previous_history,
-            min_reps=min_reps,
-            max_reps=max_reps,
-            grip=grip,
-            side=side,
-            target_sets=target_sets,
-            workout_sets_cache=workout_sets_cache,
-        )
+    if not previous_history:
+        return {
+            "has_increased": False,
+            "previous_working_weight": 0.0,
+            "current_working_weight": 0.0,
+            "increase_type": IncreaseType.NONE,
+            "increase_was_planned": False,
+        }
 
-        # Si la séance précédente demandait déjà une augmentation,
-        # toute augmentation constatée maintenant est volontaire.
-        previous_workout_ids = self._ordered_workout_ids(
-            previous_history
-        )
+    previous_weight = self._calculate_working_weight(
+        exercise_id=exercise_id,
+        history=previous_history,
+        min_reps=min_reps,
+        max_reps=max_reps,
+        grip=grip,
+        side=side,
+        target_sets=target_sets,
+        workout_sets_cache=workout_sets_cache,
+    )
 
-        previous_workout_id = previous_workout_ids[0]
+    previous_workout_ids = self._ordered_workout_ids(
+        previous_history
+    )
 
-        previous_sets = self._get_workout_sets(
-            previous_workout_id,
-            exercise_id=exercise_id,
-            grip=grip,
-            side=side,
-            workout_sets_cache=workout_sets_cache,
-        )
+    previous_workout_id = previous_workout_ids[0]
 
-        increase_was_required = self._calculate_should_increase(
-            sets=previous_sets,
-            min_reps=min_reps,
-            max_reps=max_reps,
-            target_sets=target_sets,
-        )
+    previous_sets = self._get_workout_sets(
+        previous_workout_id,
+        exercise_id=exercise_id,
+        grip=grip,
+        side=side,
+        workout_sets_cache=workout_sets_cache,
+    )
 
-        if increase_was_required:
-            return False
+    increase_was_planned = self._calculate_should_increase(
+        sets=previous_sets,
+        min_reps=min_reps,
+        max_reps=max_reps,
+        target_sets=target_sets,
+    )
 
-        # Working weight après la dernière séance.
-        current_weight = self._calculate_working_weight(
-            exercise_id=exercise_id,
-            history=history,
-            min_reps=min_reps,
-            max_reps=max_reps,
-            grip=grip,
-            side=side,
-            target_sets=target_sets,
-            workout_sets_cache=workout_sets_cache,
-        )
+    current_weight = self._calculate_working_weight(
+        exercise_id=exercise_id,
+        history=history,
+        min_reps=min_reps,
+        max_reps=max_reps,
+        grip=grip,
+        side=side,
+        target_sets=target_sets,
+        workout_sets_cache=workout_sets_cache,
+    )
 
-        return current_weight > previous_weight
+    has_increased = (
+        previous_weight > 0
+        and current_weight > previous_weight
+    )
 
-    @staticmethod
-    def _working_weight_for_workout(
-        *,
-        exercise_id: int,
-        workout_id: int,
-        grip: str,
-        side: str,
-        target_sets: int,
-        min_reps: int,
-        max_reps: int,
-    ) -> float | None:
-        """Détermine le working weight résultant d'une séance."""
+    if not has_increased:
+        increase_type = IncreaseType.NONE
+        increase_was_planned = False
+    elif increase_was_planned:
+        increase_type = IncreaseType.PLANNED
+    else:
+        increase_type = IncreaseType.NATURAL
 
-        sets = set_repository.list_for_workout(
-            workout_id,
-            exercise_id=exercise_id,
-            grip=grip,
-            side=side,
-        )
-
-        if not sets:
-            return None
-
-        return ProgressionService._best_valid_weight(
-            sets=sets,
-            target_reps=min_reps,
-            target_sets=target_sets,
-            top_reps=max_reps,
-            compensate_failed_progression=True,
-        )
+    return {
+        "has_increased": has_increased,
+        "previous_working_weight": previous_weight,
+        "current_working_weight": current_weight,
+        "increase_type": increase_type,
+        "increase_was_planned": increase_was_planned,
+    }

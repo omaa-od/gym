@@ -104,3 +104,62 @@ Respecte ces règles :
 Mon objectif est de **comprendre le fonctionnement du code et les raisons des choix**, pas simplement de savoir quoi écrire.
 
 Si ma question porte sur un morceau de code précis, commence par me dire **ce que fait ce morceau concrètement**, puis explique pourquoi il est écrit ainsi.
+
+
+
+
+
+
+----
+
+
+
+
+saut de charge trop grand
+    dans ce cas supprimer compensate
+modifier ceiling en fonction de la différence de charge
+    pas pour dire qu'elle est valide mais pour valider la charge plus basse 
+    
+
+que se passe t il si la charge est échouée que la précédente est égale ou supérieure, est ce qu'il regarde encore avant ? 
+    cherche plus loin
+
+has increased a un role précis : afficher une notification au début d'une séance N pour témoigner de l'évolution de working weight entre le début et la fin de la séance N-1. Faudrait il aussi l'afficher dans le cas ou cette augmentation est issue de l'avertissement should_increase_load au début de N-1 provoqué par la réussite au max rep en N-2 pour témoigner de la réussite de la nouvelle charge et de la validation du nouveau working weight ?
+    prendre les infos et faire des notifs différentes : 
+    
+    Je préfère conceptuellement :
+    working_weight_before
+    working_weight_after
+    progression_detected
+    progression_type
+
+    avec :
+
+    progression_type =
+        NONE
+        NATURAL
+        PLANNED
+
+    ou, si vous voulez rester très simple :
+
+    has_increased
+    increase_was_planned
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
