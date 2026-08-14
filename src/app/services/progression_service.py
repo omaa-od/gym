@@ -1,39 +1,18 @@
 """Calcul des charges de travail et de la progression."""
-
 from __future__ import annotations
-
+from bisect import bisect_left, bisect_right
 import math
 from dataclasses import dataclass
 from enum import Enum
-
-
+from data.records import SetLogRecord
 from app.services.catalog_service import CatalogService
 from data.repositories import set_repository
 
-# ------------------------------------------------------------------
-# Paramètres de validation des progressions
-# ------------------------------------------------------------------
 
-# Au-delà de cette différence relative entre la charge candidate
-# et la charge effectivement réalisée, la compensation classique
-# de 90 % des max reps n'est plus autorisée pour faire valider
-# la charge supérieure.
-#
-# Exemple :
-# 20 -> 22.5 = +12.5 %  : compensation autorisée
-# 20 -> 25   = +25 %    : selon la convention choisie ci-dessous,
-#                          encore autorisée si <= seuil
-# 20 -> 40   = +100 %   : compensation interdite
-MAX_JUMP_FOR_PROGRESSION_COMPENSATION = 0.25
 
-# Seuil secondaire servant uniquement à préserver une charge
-# inférieure lorsqu'une série a été effectuée beaucoup plus lourd.
-#
-# Il ne peut JAMAIS contribuer à valider la charge supérieure.
-#
-# Pour une fourchette 8-12 :
-# ceil(8 * 0.25) = 2 reps
-FALLBACK_REPS_RATIO = 0.25
+FALLBACK_REPS_RATIO = 0.35
+COMPENSATION_REPS_RATIO = 0.80
+MAX_WEIGHT_JUMP_RATIO = 0.25
 
 
 
@@ -53,6 +32,7 @@ class ProgressionResult:
 
     working_weight: float
     increase_required: bool
+    recommended_increase: float | None
 
     # Compatibilité avec l'ancienne API.
     has_increased: bool
@@ -120,7 +100,7 @@ class ProgressionService:
             )
 
         exercise = self._get_exercise(exercise_id)
-        min_reps, max_reps = exercise.rep_range
+        min_reps, top_reps = exercise.rep_range
 
         # Cache limité à cet appel public.
         # Il évite de relire plusieurs fois les mêmes séries
@@ -131,7 +111,6 @@ class ProgressionService:
             exercise_id=exercise_id,
             history=history,
             min_reps=min_reps,
-            max_reps=max_reps,
             grip=grip,
             side=side,
             target_sets=target_sets,
@@ -146,11 +125,12 @@ class ProgressionService:
             workout_sets_cache=workout_sets_cache,
         )
 
-        increase_required = self._calculate_should_increase(
+        increase_required, recommended = self._calculate_should_increase(
             sets=last_sets,
             min_reps=min_reps,
-            max_reps=max_reps,
+            top_reps=top_reps,
             target_sets=target_sets,
+            compensate_failed_progression=True
         )
 
         increase_info = self._calculate_increase_info(
@@ -159,7 +139,7 @@ class ProgressionService:
             grip=grip,
             side=side,
             min_reps=min_reps,
-            max_reps=max_reps,
+            top_reps=top_reps,
             target_sets=target_sets,
             workout_sets_cache=workout_sets_cache,
         )
@@ -167,6 +147,7 @@ class ProgressionService:
         return ProgressionResult(
             working_weight=working_weight,
             increase_required=increase_required,
+            recommended_increase=recommended,
             has_increased=increase_info["has_increased"],
             previous_working_weight=increase_info["previous_working_weight"],
             current_working_weight=increase_info["current_working_weight"],
@@ -195,13 +176,13 @@ class ProgressionService:
             return 0.0
 
         exercise = self._get_exercise(exercise_id)
-        min_reps, max_reps = exercise.rep_range
+        min_reps, top_reps = exercise.rep_range
 
         return self._calculate_working_weight(
             exercise_id=exercise_id,
             history=history,
             min_reps=min_reps,
-            max_reps=max_reps,
+            top_reps=top_reps,
             grip=grip,
             side=side,
             target_sets=target_sets,
@@ -219,7 +200,7 @@ class ProgressionService:
         """Indique si la dernière séance justifie une augmentation de charge."""
 
         exercise = self._get_exercise(exercise_id)
-        min_reps, max_reps = exercise.rep_range
+        min_reps, top_reps = exercise.rep_range
 
         sets = self._get_last_workout_sets(
             exercise_id,
@@ -230,7 +211,7 @@ class ProgressionService:
         return self._calculate_should_increase(
             sets=sets,
             min_reps=min_reps,
-            max_reps=max_reps,
+            top_reps=top_reps,
             target_sets=target_sets,
         )
 
@@ -254,7 +235,7 @@ class ProgressionService:
             return False
 
         exercise = self._get_exercise(exercise_id)
-        min_reps, max_reps = exercise.rep_range
+        min_reps, top_reps = exercise.rep_range
 
         info = self._calculate_increase_info(
             exercise_id=exercise_id,
@@ -262,7 +243,7 @@ class ProgressionService:
             grip=grip,
             side=side,
             min_reps=min_reps,
-            max_reps=max_reps,
+            top_reps=top_reps,
             target_sets=target_sets,
             workout_sets_cache={},
         )
@@ -413,7 +394,7 @@ class ProgressionService:
         exercise_id: int,
         history,
         min_reps: int,
-        max_reps: int,
+        top_reps: int,
         grip: str,
         side: str,
         target_sets: int,
@@ -442,9 +423,8 @@ class ProgressionService:
 
             best = self._best_valid_weight(
                 sets=sets,
-                target_reps=min_reps,
+                min_reps=min_reps,
                 target_sets=target_sets,
-                top_reps=max_reps,
                 compensate_failed_progression=True,
             )
 
@@ -464,406 +444,910 @@ class ProgressionService:
 
         return 0.0
 
-
-    @staticmethod
-    def _relative_load_jump(
-        lower_weight: float,
-        higher_weight: float,
-    ) -> float:
-        """Retourne l'augmentation relative entre deux charges."""
-
-        if lower_weight <= 0:
-            return float("inf")
-
-        return (higher_weight - lower_weight) / lower_weight
-
-
-    @staticmethod
-    def _can_use_progression_compensation(
+    def _analyse(
+        self,
         *,
-        lower_weight: float,
-        higher_weight: float,
-    ) -> bool:
-        """Indique si la compensation classique reste autorisée.
-
-        La compensation sert ici uniquement à faire valider la charge
-        supérieure par une série effectuée à une charge inférieure.
-
-        Un saut trop important désactive cette compensation.
-        """
-
-        jump = ProgressionService._relative_load_jump(
-            lower_weight,
-            higher_weight,
-        )
-
-        return jump <= MAX_JUMP_FOR_PROGRESSION_COMPENSATION
-
-    @staticmethod
-    def _can_use_fallback_threshold(
-        *,
-        lower_weight: float,
-        higher_weight: float,
-    ) -> bool:
-        """Indique si le fallback est autorisé.
-
-        La compensation sert ici uniquement à faire valider la charge
-        inférieure par une série effectuée à une charge supérieure.
-
-        Un saut très important est nécessaire pour activer cette compensation.
-        """
-
-        jump = ProgressionService._relative_load_jump(
-            lower_weight,
-            higher_weight,
-        )
-
-        return jump > MAX_JUMP_FOR_PROGRESSION_COMPENSATION
-
-
-    @staticmethod
-    def _fallback_reps_threshold(
-        *,
+        sets,
+        target_sets: int,
         min_reps: int,
-    ) -> int:
-        """Seuil secondaire de préservation d'une charge inférieure.
+        top_reps: int | None = None,
+        compensate_failed_progression: bool = False,
+    ):
+        print("\n" + "=" * 80)
+        print("DÉBUT _analyse")
+        print("=" * 80)
 
-        Ce seuil ne peut jamais servir à valider la charge supérieure.
-        """
+        print("\n[PARAMÈTRES]")
+        print(f"min_reps                      = {min_reps}")
+        print(f"target_sets                   = {target_sets}")
+        print(f"top_reps                      = {top_reps}")
+        print(
+            "compensate_failed_progression = "
+            f"{compensate_failed_progression}"
+        )
 
-        return max(
+        # ==================================================================
+        # 1. Préparation des séries par charge
+        # ==================================================================
+
+        print("\n" + "-" * 80)
+        print("1. PRÉPARATION DES SÉRIES PAR CHARGE")
+        print("-" * 80)
+
+        sets_by_weight: dict[float, list[int]] = {}
+
+        for record in sets:
+            weight = float(record.weight)
+
+            print(
+                f"Série reçue : "
+                f"id={record.id}, "
+                f"weight={weight}, "
+                f"reps={record.reps}, "
+                f"exercise_id={record.exercise_id}, "
+                f"warmup={record.is_warmup}"
+            )
+
+            sets_by_weight.setdefault(weight, []).append(record.reps)
+
+        print("\nraw :", sets_by_weight)
+
+        if not sets_by_weight:
+            print("\nAucune série.")
+            return None
+
+        weights = sorted(sets_by_weight)
+
+        print("\nweights triés :")
+        print(weights)
+
+        # ==================================================================
+        # 2. Seuils
+        # ==================================================================
+
+        print("\n" + "-" * 80)
+        print("2. CALCUL DES SEUILS")
+        print("-" * 80)
+
+        preservation_threshold = max(
             1,
             math.ceil(min_reps * FALLBACK_REPS_RATIO),
         )
 
-
-
-
-
-    @staticmethod
-    def _best_valid_weight(
-        *,
-        sets,
-        target_reps: int,
-        target_sets: int,
-        top_reps: int | None = None,
-        compensate_failed_progression: bool = False,
-    ) -> float | None:
-        """Retourne la charge maximale validée par les séries fournies.
-
-        Trois mécanismes sont distingués :
-
-        1. Validation normale :
-        une série atteint target_reps à la charge candidate.
-
-        2. Validation d'une charge supérieure par une charge inférieure :
-        une série à la charge inférieure doit atteindre top_reps.
-        La compensation à 90 % de top_reps reste possible pour les
-        petits sauts de charge, mais est désactivée pour les gros sauts.
-
-        3. Préservation d'une charge inférieure :
-        une série effectuée beaucoup plus lourd peut compter pour une
-        charge inférieure via un seuil secondaire.
-        Ce mécanisme ne peut JAMAIS valider la charge supérieure.
-        """
-
-        weighted_sets = [
-            (float(record.weight), record.reps)
-            for record in sets
-        ]
-
-        weights = sorted(
-            {weight for weight, _ in weighted_sets},
-            reverse=True
+        print(
+            f"preservation_threshold = "
+            f"{preservation_threshold}"
         )
-
 
         if compensate_failed_progression:
-            exact_compensation_threshold = math.ceil(
-                target_reps * 0.8
+            min_compensation_threshold = math.ceil(
+                min_reps * COMPENSATION_REPS_RATIO
             )
         else:
-            exact_compensation_threshold = None
+            min_compensation_threshold = None
 
-        fallback_threshold = ProgressionService._fallback_reps_threshold(
-            min_reps=target_reps,
+        print(
+            "min_compensation_threshold = "
+            f"{min_compensation_threshold}"
         )
 
+        if top_reps is not None:
+            top_compensation_threshold = math.ceil(
+                top_reps * 0.9
+            )
+        else:
+            top_compensation_threshold = None
+
+        print(
+            "top_compensation_threshold = "
+            f"{top_compensation_threshold}"
+        )
+
+        # ==================================================================
+        # 3. Statistiques par charge
+        # ==================================================================
+
+        print("\n" + "-" * 80)
+        print("3. CLASSIFICATION DES SÉRIES PAR CHARGE")
+        print("-" * 80)
+
+        min_counts: list[int] = []
+        preservation_counts: list[int] = []
+        compensation_counts: list[int] = []
+        top_counts: list[int] = []
+        top_compensation_counts: list[int] = []
+
         for weight in weights:
-            count = 0
+            reps_list = sets_by_weight[weight]
 
-            # Compensation utilisée pour cette candidate.
-            compensation_used = False
+            print(f"\n>>> CHARGE {weight} kg")
+            print(f"reps présentes : {reps_list}")
 
-            for record_weight, reps in weighted_sets:
+            min_count = 0
+            preservation_count = 0
+            compensation_count = 0
+            top_count = 0
+            top_compensation_count = 0
 
-                # ==========================================================
-                # 1. Série effectuée exactement à la charge candidate
-                # ==========================================================
+            for reps in reps_list:
 
-                if record_weight == weight:
+                print(f"\n  Analyse de {weight} kg / {reps} reps")
 
-                    if reps >= target_reps:
-                        count += 1
-                        continue
+                # ----------------------------------------------------------
+                # Validation normale
+                # ----------------------------------------------------------
 
-                    if (
-                        compensate_failed_progression
-                        and exact_compensation_threshold is not None
-                        and not compensation_used
-                        and reps >= exact_compensation_threshold
-                    ):
-                        count += 1
-                        compensation_used = True
+                if reps >= min_reps:
+                    min_count += 1
 
-                    continue
+                    print(
+                        f"    ✓ TARGET : "
+                        f"{reps} >= {min_reps}"
+                    )
+                else:
+                    print(
+                        f"    ✗ TARGET : "
+                        f"{reps} < {min_reps}"
+                    )
 
-                # ==========================================================
-                # 2. Série effectuée à une charge supérieure
-                # ==========================================================
+                # ----------------------------------------------------------
+                # Fallback
+                # ----------------------------------------------------------
 
-                if record_weight > weight:
-
-                    # Une série suffisamment bonne à une charge supérieure
-                    # valide normalement la charge inférieure.
-                    if reps >= target_reps:
-                        count += 1
-                        continue
-
-                    # Compensation
-                    
-                    if (
-                        compensate_failed_progression
-                        and exact_compensation_threshold is not None
-                        and not compensation_used
-                        and reps >= exact_compensation_threshold
-                        and ProgressionService._can_use_progression_compensation(
-                        lower_weight=weight,
-                        higher_weight=record_weight,
-                        )
-                    ):
-                        count += 1
-                        compensation_used = True
-                        continue
-
-
-                    # Seuil secondaire :
-                    # cette série peut préserver la charge inférieure,
-                    # mais elle ne peut jamais valider record_weight.
-                    # Seulement si elle est beaucoup plus élevée.
-
-
-                    if (
-                        reps >= fallback_threshold
-                        and ProgressionService._can_use_fallback_threshold(
-                        lower_weight=weight,
-                        higher_weight=record_weight,
-                        )
-                    ):
-                        
-                        count += 1
-
-                    continue
-
-                # ==========================================================
-                # 3. Série effectuée à une charge inférieure
-                # ==========================================================
-
-                # Une série au sommet de la fourchette peut contribuer
-                # à valider la charge supérieure.
                 if (
-                    top_reps is not None
-                    and reps >= top_reps
+                    reps < min_reps
+                    and reps >= preservation_threshold
                 ):
-                    count += 1
-                    continue
+                    preservation_count += 1
 
-                # La compensation classique de progression est conditionnée
-                # par l'importance du saut.
+                    print(
+                        f"    ✓ FALLBACK : "
+                        f"{preservation_threshold} <= "
+                        f"{reps} < {min_reps}"
+                    )
+
+                # ----------------------------------------------------------
+                # Compensation min
+                # ----------------------------------------------------------
+
+                if (
+                    min_compensation_threshold is not None
+                    and min_compensation_threshold <= reps < min_reps
+                ):
+                    compensation_count += 1
+
+                    print(
+                        f"    ✓ COMPENSATION : "
+                        f"{min_compensation_threshold} <= "
+                        f"{reps} < {min_reps}"
+                    )
+
+                # ----------------------------------------------------------
+                # Top reps
+                # ----------------------------------------------------------
+
+                if top_reps is not None:
+
+                    if reps >= top_reps:
+                        top_count += 1
+
+                        print(
+                            f"    ✓ TOP : "
+                            f"{reps} >= {top_reps}"
+                        )
+
+                    elif (
+                        top_compensation_threshold is not None
+                        and top_compensation_threshold > min_reps
+                        and reps >= top_compensation_threshold
+                    ):
+                        top_compensation_count += 1
+
+                        print(
+                            f"    ✓ TOP Compensation : "
+                            f"{reps} >= "
+                            f"{top_compensation_threshold}"
+                        )
+
+            min_counts.append(min_count)
+            preservation_counts.append(preservation_count)
+            compensation_counts.append(compensation_count)
+            top_counts.append(top_count)
+            top_compensation_counts.append(
+                top_compensation_count
+            )
+
+            print("\n  RÉSULTAT POUR CETTE CHARGE :")
+            print(f"    min_count              = {min_count}")
+            print(
+                f"    preservation_count     = "
+                f"{preservation_count}"
+            )
+            print(
+                f"    compensation_count     = "
+                f"{compensation_count}"
+            )
+            print(f"    top_count              = {top_count}")
+            print(
+                f"    top_compensation_count = "
+                f"{top_compensation_count}"
+            )
+
+        # ==================================================================
+        # 4. Préfixes
+        # ==================================================================
+
+        print("\n" + "-" * 80)
+        print("4. CONSTRUCTION DES PRÉFIXES")
+        print("-" * 80)
+
+        min_prefix = self._prefix(min_counts)
+        preservation_prefix = self._prefix(
+            preservation_counts
+        )
+        compensation_prefix = self._prefix(
+            compensation_counts
+        )
+        top_prefix = self._prefix(top_counts)
+        top_compensation_prefix = self._prefix(
+            top_compensation_counts
+        )
+
+        print(f"min_prefix              = {min_prefix}")
+        print(
+            f"preservation_prefix     = "
+            f"{preservation_prefix}"
+        )
+        print(
+            f"compensation_prefix     = "
+            f"{compensation_prefix}"
+        )
+        print(f"top_prefix              = {top_prefix}")
+        print(
+            f"top_compensation_prefix = "
+            f"{top_compensation_prefix}"
+        )
+
+        # IMPORTANT :
+        # On retourne aussi weights et les counts.
+        # Ils sont nécessaires dans _best_valid_weight.
+
+        return (
+            weights,
+            min_counts,
+            preservation_counts,
+            compensation_counts,
+            top_counts,
+            top_compensation_counts,
+            min_prefix,
+            preservation_prefix,
+            compensation_prefix,
+            top_prefix,
+            top_compensation_prefix,
+        )
+
+    # ======================================================================
+    # PREFIX
+    # ======================================================================
+
+    @staticmethod
+    def _prefix(values: list[int]) -> list[int]:
+        result = [0]
+        total = 0
+
+        for value in values:
+            total += value
+            result.append(total)
+
+        return result
+
+    # ======================================================================
+    # RANGE SUM
+    # ======================================================================
+
+    @staticmethod
+    def _range_sum(
+        prefix: list[int],
+        start: int,
+        end: int,
+    ) -> int:
+
+        result = prefix[end] - prefix[start]
+
+        print(
+            f"    _range_sum("
+            f"start={start}, end={end}"
+            f") -> {result}"
+        )
+
+        return result
+
+    # ======================================================================
+    # BEST VALID WEIGHT
+    # ======================================================================
+
+    def _best_valid_weight(
+        self,
+        *,
+        sets,
+        target_sets: int,
+        min_reps: int,
+        compensate_failed_progression: bool = False,
+    ) -> float | None:
+
+        (
+            weights,
+            min_counts,
+            preservation_counts,
+            compensation_counts,
+            _,
+            _,
+            min_prefix,
+            preservation_prefix,
+            compensation_prefix,
+            _,
+            _,
+        ) = self._analyse(
+            sets=sets,
+            target_sets=target_sets,
+            min_reps=min_reps,
+            compensate_failed_progression=(
+                compensate_failed_progression
+            ),
+        )
+
+        if not weights:
+            return None
+
+        print("\n" + "=" * 80)
+        print("5. ÉVALUATION DES CANDIDATES")
+        print("=" * 80)
+
+        # CORRECTION :
+        # Tu avais MAX_JUMP_FOR_PROGRESSION_COMPENSATION,
+        # mais cette constante n'existe pas.
+        max_jump = MAX_WEIGHT_JUMP_RATIO
+        jump_factor = 1.0 + max_jump
+
+        print(f"\nmax_jump    = {max_jump}")
+        print(f"jump_factor = {jump_factor}")
+
+        for candidate_index in range(
+            len(weights) - 1,
+            -1,
+            -1,
+        ):
+
+            candidate_weight = weights[candidate_index]
+
+            print("\n" + "#" * 80)
+            print(
+                f"CANDIDATE : {candidate_weight} kg "
+                f"(index={candidate_index})"
+            )
+            print("#" * 80)
+
+            # --------------------------------------------------------------
+            # 1. Séries exactement à cette charge
+            # --------------------------------------------------------------
+
+            count = min_counts[candidate_index]
+
+            print(
+                f"\n[1] Séries exactement à "
+                f"{candidate_weight} kg"
+            )
+            print(
+                f"min_count = "
+                f"{min_counts[candidate_index]}"
+            )
+            print(f"count initial = {count}")
+
+            compensation_available = False
+
+            if compensate_failed_progression:
+                compensation_available = (
+                    compensation_counts[candidate_index] > 0
+                )
+
+                print(
+                    "Compensation locale disponible ? "
+                    f"{compensation_available}"
+                )
+
+            # --------------------------------------------------------------
+            # 2. Charges supérieures
+            # --------------------------------------------------------------
+
+            print(
+                f"\n[2] Recherche des charges SUPÉRIEURES "
+                f"à {candidate_weight} kg"
+            )
+
+            if candidate_index + 1 < len(weights):
+
+                upper_progression_limit = (
+                    candidate_weight * jump_factor
+                )
+
+                print(
+                    f"Limite petit saut = "
+                    f"{candidate_weight} × "
+                    f"{jump_factor} = "
+                    f"{upper_progression_limit} kg"
+                )
+
+                close_end = bisect_right(
+                    weights,
+                    upper_progression_limit,
+                    candidate_index + 1,
+                )
+
+                print(
+                    f"bisect_right -> "
+                    f"close_end={close_end}"
+                )
+
+                print(
+                    "Charges dans la zone petit saut : "
+                    f"{weights[candidate_index + 1:close_end]}"
+                )
+
+                print(
+                    "Charges dans la zone gros saut : "
+                    f"{weights[close_end:]}"
+                )
+
+                # ----------------------------------------------------------
+                # Petit saut
+                # ----------------------------------------------------------
+
+                close_target = self._range_sum(
+                    min_prefix,
+                    candidate_index + 1,
+                    close_end,
+                )
+
+                count += close_target
+
+                print(
+                    f"TARGET des petits sauts = "
+                    f"{close_target}"
+                )
+
+                print(
+                    f"count après petits sauts = "
+                    f"{count}"
+                )
+
                 if (
                     compensate_failed_progression
-                    and top_reps is not None
-                    and not compensation_used
-                    and reps >= math.ceil(top_reps * 0.9)
-                    and ProgressionService._can_use_progression_compensation(
-                        lower_weight=record_weight,
-                        higher_weight=weight,
-                    )
+                    and self._range_sum(
+                        compensation_prefix,
+                        candidate_index + 1,
+                        close_end,
+                    ) > 0
                 ):
-                    count += 1
-                    compensation_used = True
+                    compensation_available = True
+
+                    print(
+                        "✓ Compensation trouvée dans "
+                        "les petits sauts"
+                    )
+
+                # ----------------------------------------------------------
+                # Gros saut
+                # ----------------------------------------------------------
+
+                if close_end < len(weights):
+
+                    print("\n  Zone GROS SAUT")
+
+                    far_min = self._range_sum(
+                        min_prefix,
+                        close_end,
+                        len(weights),
+                    )
+
+                    count += far_min
+
+                    print(
+                        f"TARGET gros saut = {far_min}"
+                    )
+
+                    far_fallback = self._range_sum(
+                        preservation_prefix,
+                        close_end,
+                        len(weights),
+                    )
+
+                    if far_fallback > 0:
+                        count += 1
+
+                        print(
+                            "✓ FALLBACK trouvé dans "
+                            "la zone gros saut"
+                        )
+
+                    print(
+                        f"count après gros saut = "
+                        f"{count}"
+                    )
+
+            else:
+                print("Aucune charge supérieure.")
+
+            # --------------------------------------------------------------
+            # 3. Compensation
+            # --------------------------------------------------------------
+
+            print("\n[3] COMPENSATION")
+
+            print(
+                f"compensation_available = "
+                f"{compensation_available}"
+            )
+
+            if (
+                compensate_failed_progression
+                and compensation_available
+            ):
+                count += 1
+
+                print("✓ +1 compensation")
+
+                print(
+                    f"count après compensation = "
+                    f"{count}"
+                )
+            else:
+                print("✗ Aucune compensation ajoutée")
+
+            # --------------------------------------------------------------
+            # 4. Résultat
+            # --------------------------------------------------------------
+
+            print("\n[4] RÉSULTAT DE LA CANDIDATE")
+
+            print(f"Nombre de validations = {count}")
+            print(f"Objectif              = {target_sets}")
 
             if count >= target_sets:
-                return weight
+
+                print("\n" + "!" * 80)
+                print(
+                    f"✓ CANDIDATE VALIDÉE : "
+                    f"{candidate_weight} kg"
+                )
+                print("!" * 80)
+
+                return candidate_weight
+
+            print(
+                f"✗ Candidate rejetée : "
+                f"{count} < {target_sets}"
+            )
+
+        print("\n" + "=" * 80)
+        print("AUCUNE CHARGE VALIDÉE")
+        print("Résultat : None")
+        print("=" * 80)
 
         return None
 
-    # ==================================================================
-    # Calcul de l'augmentation
-    # ==================================================================
+    # ======================================================================
+    # CALCUL SHOULD INCREASE
+    # ======================================================================
 
-    @staticmethod
     def _calculate_should_increase(
+        self,
         *,
         sets,
-        min_reps: int,
-        max_reps: int,
         target_sets: int,
-    ) -> bool:
-        """Détermine si une séance justifie une augmentation de charge."""
+        min_reps: int,
+        top_reps: int,
+        compensate_failed_progression: bool = False,
+    ) -> tuple(bool, float | None):
 
-        if not sets:
-            return False
+        (
+            weights,
+            min_counts,
+            preservation_counts,
+            compensation_counts,
+            top_counts,
+            top_compensation_counts,
+            min_prefix,
+            preservation_prefix,
+            compensation_prefix,
+            top_prefix,
+            top_compensation_prefix,
+        ) = self._analyse(
+            sets=sets,
+            target_sets=target_sets,
+            min_reps=min_reps,
+            top_reps=top_reps,
+            compensate_failed_progression=(
+                compensate_failed_progression
+            ),
+        )
 
-        threshold = math.ceil(max_reps * 0.9)
+        if not weights:
+            return None
 
-        weights = {
-            float(record.weight)
-            for record in sets
-        }
+        
+        print("\n" + "=" * 80)
+        print("5. ÉVALUATION DES CANDIDATES")
+        print("=" * 80)
 
-        for weight in weights:
-            valid_sets = 0
-            compensation_used = False
+        max_jump = MAX_WEIGHT_JUMP_RATIO
+        jump_factor = 1.0 + max_jump
 
-            for record in sets:
-                if float(record.weight) != weight:
-                    continue
+        print(f"\nmax_jump    = {max_jump}")
+        print(f"jump_factor = {jump_factor}")
 
-                if record.reps >= max_reps:
-                    valid_sets += 1
-                    continue
+        for candidate_index in range(
+            len(weights) - 1,
+            -1,
+            -1,
+        ):
 
-                if (
-                    not compensation_used
-                    and record.reps >= threshold
-                    and threshold > min_reps
-                ):
-                    valid_sets += 1
-                    compensation_used = True
+            candidate_weight = weights[candidate_index]
+            
 
-            if valid_sets >= target_sets:
-                return True
+            print("\n" + "#" * 80)
+            print(
+                f"CANDIDATE : {candidate_weight} kg "
+                f"(index={candidate_index})"
+            )
+            print("#" * 80)
 
-        return False
+            count = top_counts[candidate_index]
+
+            print(
+                f"\n[1] Séries exactement à {candidate_weight} kg"
+            )
+            print(
+                f"top_count = {top_counts[candidate_index]}"
+            )
+            print(f"count initial = {count}")
+
+            compensation_available = False
+
+            if compensate_failed_progression :
+                compensation_available = (
+                    top_compensation_counts[candidate_index] > 0
+                )
+
+                print(
+                    "Compensation locale disponible ? "
+                    f"{compensation_available}"
+                )
+
+            # --------------------------------------------------------------
+            # 2. Charges supérieures
+            # --------------------------------------------------------------
+
+            print(
+                f"\n[2] Recherche des charges SUPÉRIEURES à "
+                f"{candidate_weight} kg"
+            )
+
+            if candidate_index + 1 < len(weights):
+
+
+                recommended = None
+                for index in range (candidate_index+1, len(weights)) : 
+                    if not top_counts[index] :
+                        recommended = weights[index]
+                        break
+                print (recommended)
+
+
+
+                upper_weight_min_count = self._range_sum(
+                    min_prefix,
+                    candidate_index + 1,
+                    len(weights),
+                )
+
+                count += upper_weight_min_count
+
+                print(
+                    f"Min des charges sup= {upper_weight_min_count}"
+                )
+                print(
+                    f"count = {count}"
+                )
+
+            else:
+                print(
+                    "Aucune charge supérieure."
+                )
+
+            # --------------------------------------------------------------
+            # 4. Compensation
+            # --------------------------------------------------------------
+
+            print("\n[4] COMPENSATION")
+
+            print(
+                f"compensation_available = "
+                f"{compensation_available}"
+            )
+
+            if (
+                compensate_failed_progression
+                and compensation_available
+            ):
+                count += 1
+
+                print(
+                    "✓ +1 compensation"
+                )
+                print(
+                    f"count après compensation = {count}"
+                )
+            else:
+                print(
+                    "✗ Aucune compensation ajoutée"
+                )
+
+            # --------------------------------------------------------------
+            # 5. Résultat
+            # --------------------------------------------------------------
+
+            print("\n[5] RÉSULTAT DE LA CANDIDATE")
+
+            print(f"Nombre de validations = {count}")
+            print(f"Objectif             = {target_sets}")
+
+            if count >= target_sets:
+
+                print(
+                    "\n" + "!" * 80
+                )
+                print(
+                    f"✓ CANDIDATE VALIDÉE : {candidate_weight} kg"
+                )
+                print(
+                    "!" * 80
+                )
+
+                return (True, recommended)
+
+            print(
+                f"✗ Candidate rejetée : "
+                f"{count} < {target_sets}"
+            )
+
+        print("\n" + "=" * 80)
+        print("AUCUNE CHARGE VALIDÉE")
+        print("Résultat : None")
+        print("=" * 80)
+
+        return (False, None)
+
+
+
 
     # ==================================================================
     # Comparaison des séances
     # ==================================================================
 
-def _calculate_increase_info(
-    self,
-    *,
-    exercise_id: int,
-    history,
-    grip: str,
-    side: str,
-    min_reps: int,
-    max_reps: int,
-    target_sets: int,
-    workout_sets_cache=None,
-) -> dict:
-    """Détermine l'évolution du working weight lors de la dernière séance.
+    def _calculate_increase_info(
+        self,
+        *,
+        exercise_id: int,
+        history,
+        grip: str,
+        side: str,
+        min_reps: int,
+        top_reps: int,
+        target_sets: int,
+        workout_sets_cache=None,
+    ) -> dict:
+        """Détermine l'évolution du working weight lors de la dernière séance.
 
-    Une augmentation est :
-    - NATURAL si elle n'était pas demandée avant la séance ;
-    - PLANNED si la séance précédente justifiait déjà une augmentation.
+        Une augmentation est :
+        - NATURAL si elle n'était pas demandée avant la séance ;
+        - PLANNED si la séance précédente justifiait déjà une augmentation.
 
-    Le calcul compare toujours le working weight avant et après
-    la dernière séance.
-    """
+        Le calcul compare toujours le working weight avant et après
+        la dernière séance.
+        """
 
-    if workout_sets_cache is None:
-        workout_sets_cache = {}
+        if workout_sets_cache is None:
+            workout_sets_cache = {}
 
-    workout_ids = self._ordered_workout_ids(history)
+        workout_ids = self._ordered_workout_ids(history)
 
-    if len(workout_ids) < 2:
+        if len(workout_ids) < 2:
+            return {
+                "has_increased": False,
+                "previous_working_weight": 0.0,
+                "current_working_weight": 0.0,
+                "increase_type": IncreaseType.NONE,
+                "increase_was_planned": False,
+            }
+
+        last_workout_id = workout_ids[0]
+
+        previous_history = tuple(
+            record
+            for record in history
+            if record.workout_id != last_workout_id
+        )
+
+        if not previous_history:
+            return {
+                "has_increased": False,
+                "previous_working_weight": 0.0,
+                "current_working_weight": 0.0,
+                "increase_type": IncreaseType.NONE,
+                "increase_was_planned": False,
+            }
+
+        previous_weight = self._calculate_working_weight(
+            exercise_id=exercise_id,
+            history=previous_history,
+            min_reps=min_reps,
+            top_reps=top_reps,
+            grip=grip,
+            side=side,
+            target_sets=target_sets,
+            workout_sets_cache=workout_sets_cache,
+        )
+
+        previous_workout_ids = self._ordered_workout_ids(
+            previous_history
+        )
+
+        previous_workout_id = previous_workout_ids[0]
+
+        previous_sets = self._get_workout_sets(
+            previous_workout_id,
+            exercise_id=exercise_id,
+            grip=grip,
+            side=side,
+            workout_sets_cache=workout_sets_cache,
+        )
+
+        increase_was_planned = self._calculate_should_increase(
+            sets=previous_sets,
+            min_reps=min_reps,
+            top_reps=top_reps,
+            target_sets=target_sets,
+            compensate_failed_progression=True
+        )
+
+        current_weight = self._calculate_working_weight(
+            exercise_id=exercise_id,
+            history=history,
+            min_reps=min_reps,
+            top_reps=top_reps,
+            grip=grip,
+            side=side,
+            target_sets=target_sets,
+            workout_sets_cache=workout_sets_cache,
+        )
+
+        has_increased = (
+            previous_weight > 0
+            and current_weight > previous_weight
+        )
+
+        if not has_increased:
+            increase_type = IncreaseType.NONE
+            increase_was_planned = False
+        elif increase_was_planned:
+            increase_type = IncreaseType.PLANNED
+        else:
+            increase_type = IncreaseType.NATURAL
+
         return {
-            "has_increased": False,
-            "previous_working_weight": 0.0,
-            "current_working_weight": 0.0,
-            "increase_type": IncreaseType.NONE,
-            "increase_was_planned": False,
+            "has_increased": has_increased,
+            "previous_working_weight": previous_weight,
+            "current_working_weight": current_weight,
+            "increase_type": increase_type,
+            "increase_was_planned": increase_was_planned,
         }
-
-    last_workout_id = workout_ids[0]
-
-    previous_history = tuple(
-        record
-        for record in history
-        if record.workout_id != last_workout_id
-    )
-
-    if not previous_history:
-        return {
-            "has_increased": False,
-            "previous_working_weight": 0.0,
-            "current_working_weight": 0.0,
-            "increase_type": IncreaseType.NONE,
-            "increase_was_planned": False,
-        }
-
-    previous_weight = self._calculate_working_weight(
-        exercise_id=exercise_id,
-        history=previous_history,
-        min_reps=min_reps,
-        max_reps=max_reps,
-        grip=grip,
-        side=side,
-        target_sets=target_sets,
-        workout_sets_cache=workout_sets_cache,
-    )
-
-    previous_workout_ids = self._ordered_workout_ids(
-        previous_history
-    )
-
-    previous_workout_id = previous_workout_ids[0]
-
-    previous_sets = self._get_workout_sets(
-        previous_workout_id,
-        exercise_id=exercise_id,
-        grip=grip,
-        side=side,
-        workout_sets_cache=workout_sets_cache,
-    )
-
-    increase_was_planned = self._calculate_should_increase(
-        sets=previous_sets,
-        min_reps=min_reps,
-        max_reps=max_reps,
-        target_sets=target_sets,
-    )
-
-    current_weight = self._calculate_working_weight(
-        exercise_id=exercise_id,
-        history=history,
-        min_reps=min_reps,
-        max_reps=max_reps,
-        grip=grip,
-        side=side,
-        target_sets=target_sets,
-        workout_sets_cache=workout_sets_cache,
-    )
-
-    has_increased = (
-        previous_weight > 0
-        and current_weight > previous_weight
-    )
-
-    if not has_increased:
-        increase_type = IncreaseType.NONE
-        increase_was_planned = False
-    elif increase_was_planned:
-        increase_type = IncreaseType.PLANNED
-    else:
-        increase_type = IncreaseType.NATURAL
-
-    return {
-        "has_increased": has_increased,
-        "previous_working_weight": previous_weight,
-        "current_working_weight": current_weight,
-        "increase_type": increase_type,
-        "increase_was_planned": increase_was_planned,
-    }
