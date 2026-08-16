@@ -33,11 +33,9 @@ class ProgressionResult:
     working_weight: float
     increase_required: bool
     recommended_increase: float | None
+    validated_weight: float | None
 
-    # Compatibilité avec l'ancienne API.
     has_increased: bool
-
-    # Détail de l'évolution du working weight.
     previous_working_weight: float
     current_working_weight: float
     increase_type: IncreaseType
@@ -81,6 +79,9 @@ class ProgressionService:
     ) -> ProgressionResult:
         """Retourne l'ensemble des informations de progression."""
 
+
+        exercise = self._get_exercise(exercise_id)
+
         history = self._get_history(
             exercise_id,
             grip=grip,
@@ -91,6 +92,7 @@ class ProgressionService:
             return ProgressionResult(
                 working_weight=0.0,
                 increase_required=False,
+                recommended_increase=None,
                 has_increased=False,
                 previous_working_weight=0.0,
                 current_working_weight=0.0,
@@ -99,7 +101,7 @@ class ProgressionService:
                 has_history=False,
             )
 
-        exercise = self._get_exercise(exercise_id)
+        
         min_reps, top_reps = exercise.rep_range
 
         # Cache limité à cet appel public.
@@ -125,7 +127,7 @@ class ProgressionService:
             workout_sets_cache=workout_sets_cache,
         )
 
-        increase_required, recommended = self._calculate_should_increase(
+        increase_required, recommended, validated = self._calculate_should_increase(
             sets=last_sets,
             min_reps=min_reps,
             top_reps=top_reps,
@@ -148,6 +150,7 @@ class ProgressionService:
             working_weight=working_weight,
             increase_required=increase_required,
             recommended_increase=recommended,
+            validated_weight=validated,
             has_increased=increase_info["has_increased"],
             previous_working_weight=increase_info["previous_working_weight"],
             current_working_weight=increase_info["current_working_weight"],
@@ -166,6 +169,9 @@ class ProgressionService:
     ) -> float:
         """Retourne uniquement le working weight."""
 
+        exercise = self._get_exercise(exercise_id)
+
+
         history = self._get_history(
             exercise_id,
             grip=grip,
@@ -175,14 +181,12 @@ class ProgressionService:
         if not history:
             return 0.0
 
-        exercise = self._get_exercise(exercise_id)
         min_reps, top_reps = exercise.rep_range
 
         return self._calculate_working_weight(
             exercise_id=exercise_id,
             history=history,
             min_reps=min_reps,
-            top_reps=top_reps,
             grip=grip,
             side=side,
             target_sets=target_sets,
@@ -196,7 +200,7 @@ class ProgressionService:
         grip: str = "Normal",
         side: str = "both",
         target_sets: int = 3,
-    ) -> bool:
+    ) -> tuple[bool, float | None, float | None]:
         """Indique si la dernière séance justifie une augmentation de charge."""
 
         exercise = self._get_exercise(exercise_id)
@@ -215,15 +219,18 @@ class ProgressionService:
             target_sets=target_sets,
         )
 
-    def has_increased(
+    def has_increased_info(
         self,
         exercise_id: int,
         *,
         grip: str = "Normal",
         side: str = "both",
         target_sets: int = 3,
-    ) -> bool:
+    ) :
         """Indique si le working weight a augmenté depuis la séance précédente."""
+
+        exercise = self._get_exercise(exercise_id)
+
 
         history = self._get_history(
             exercise_id,
@@ -234,10 +241,9 @@ class ProgressionService:
         if not history:
             return False
 
-        exercise = self._get_exercise(exercise_id)
         min_reps, top_reps = exercise.rep_range
 
-        info = self._calculate_increase_info(
+        return self._calculate_increase_info(
             exercise_id=exercise_id,
             history=history,
             grip=grip,
@@ -248,7 +254,6 @@ class ProgressionService:
             workout_sets_cache={},
         )
 
-        return info["has_increased"]
 
 
     # ==================================================================
@@ -284,7 +289,7 @@ class ProgressionService:
     ):
         """Retourne les séries de la dernière séance."""
 
-        history = set_repository.list_for_exercise(
+        history: tuple[SetLogRecord, ...] = set_repository.list_for_exercise(
             exercise_id,
             grip=grip,
             side=side,
@@ -319,7 +324,7 @@ class ProgressionService:
             if cached is not None:
                 return cached
 
-        sets = set_repository.list_for_workout(
+        sets: tuple[SetLogRecord, ...] = set_repository.list_for_workout(
             last_workout_id,
             exercise_id=exercise_id,
             grip=grip,
@@ -373,7 +378,7 @@ class ProgressionService:
         if cached is not None:
             return cached
 
-        sets = set_repository.list_for_workout(
+        sets: tuple[SetLogRecord, ...] = set_repository.list_for_workout(
             workout_id,
             exercise_id=exercise_id,
             grip=grip,
@@ -394,7 +399,6 @@ class ProgressionService:
         exercise_id: int,
         history,
         min_reps: int,
-        top_reps: int,
         grip: str,
         side: str,
         target_sets: int,
@@ -405,7 +409,7 @@ class ProgressionService:
         if workout_sets_cache is None:
             workout_sets_cache = {}
 
-        workout_ids = self._ordered_workout_ids(history)
+        workout_ids: tuple[int, ...] = self._ordered_workout_ids(history)
 
         failed_weight: float | None = None
 
@@ -421,7 +425,7 @@ class ProgressionService:
             if not sets:
                 continue
 
-            best = self._best_valid_weight(
+            best: float | None = self._best_valid_weight(
                 sets=sets,
                 min_reps=min_reps,
                 target_sets=target_sets,
@@ -492,9 +496,27 @@ class ProgressionService:
 
         print("\nraw :", sets_by_weight)
 
-        if not sets_by_weight:
+        if not sets or not sets_by_weight:
             print("\nAucune série.")
-            return None
+
+            empty: list[int] = []
+
+            return (
+                [],
+                empty.copy(),
+                empty.copy(),
+                empty.copy(),
+                empty.copy(),
+                empty.copy(),
+                [0],
+                [0],
+                [0],
+                [0],
+                [0],
+                empty.copy(),
+            )
+
+
 
         weights = sorted(sets_by_weight)
 
@@ -556,6 +578,7 @@ class ProgressionService:
         compensation_counts: list[int] = []
         top_counts: list[int] = []
         top_compensation_counts: list[int] = []
+        fail_counts: list[int] = []
 
         for weight in weights:
             reps_list = sets_by_weight[weight]
@@ -568,6 +591,7 @@ class ProgressionService:
             compensation_count = 0
             top_count = 0
             top_compensation_count = 0
+            fail_count = 0
 
             for reps in reps_list:
 
@@ -585,8 +609,9 @@ class ProgressionService:
                         f"{reps} >= {min_reps}"
                     )
                 else:
+                    fail_count += 1
                     print(
-                        f"    ✗ TARGET : "
+                        f"    ✗ FAIL : "
                         f"{reps} < {min_reps}"
                     )
 
@@ -656,6 +681,7 @@ class ProgressionService:
             top_compensation_counts.append(
                 top_compensation_count
             )
+            fail_counts.append(fail_count)
 
             print("\n  RÉSULTAT POUR CETTE CHARGE :")
             print(f"    min_count              = {min_count}")
@@ -671,6 +697,10 @@ class ProgressionService:
             print(
                 f"    top_compensation_count = "
                 f"{top_compensation_count}"
+            )
+            print(
+                f"    fail_count = "
+                f"{fail_count}"
             )
 
         # ==================================================================
@@ -724,6 +754,7 @@ class ProgressionService:
             compensation_prefix,
             top_prefix,
             top_compensation_prefix,
+            fail_counts
         )
 
     # ======================================================================
@@ -785,6 +816,7 @@ class ProgressionService:
             min_prefix,
             preservation_prefix,
             compensation_prefix,
+            _,
             _,
             _,
         ) = self._analyse(
@@ -1047,7 +1079,7 @@ class ProgressionService:
         min_reps: int,
         top_reps: int,
         compensate_failed_progression: bool = False,
-    ) -> tuple(bool, float | None):
+    ) -> tuple[bool, float | None, float | None] :
 
         (
             weights,
@@ -1061,6 +1093,7 @@ class ProgressionService:
             compensation_prefix,
             top_prefix,
             top_compensation_prefix,
+            fail_counts 
         ) = self._analyse(
             sets=sets,
             target_sets=target_sets,
@@ -1072,7 +1105,7 @@ class ProgressionService:
         )
 
         if not weights:
-            return None
+            return (False, None, None)
 
         
         print("\n" + "=" * 80)
@@ -1131,20 +1164,21 @@ class ProgressionService:
                 f"\n[2] Recherche des charges SUPÉRIEURES à "
                 f"{candidate_weight} kg"
             )
-
+            recommended = None
             if candidate_index + 1 < len(weights):
 
 
-                recommended = None
-                for index in range (candidate_index+1, len(weights)) : 
-                    if not top_counts[index] :
-                        recommended = weights[index]
-                        break
-                print (recommended)
+                recommended: float | None = self.get_recommendation(
+                    candidate_index=candidate_index,
+                    weights=weights,
+                    min_counts=min_counts,
+                    top_counts=top_counts,
+                    fail_counts=fail_counts,
+
+                )
 
 
-
-                upper_weight_min_count = self._range_sum(
+                upper_weight_min_count: int = self._range_sum(
                     min_prefix,
                     candidate_index + 1,
                     len(weights),
@@ -1152,9 +1186,20 @@ class ProgressionService:
 
                 count += upper_weight_min_count
 
+                # une série top de valeur sup compte 1x pour 2
+                upper_weight_top_count: bool = self._range_sum(
+                    top_prefix,
+                    candidate_index + 1,
+                    len(weights),
+                ) > 0
+                
+                if upper_weight_top_count :
+                    count += 1
+
                 print(
                     f"Min des charges sup= {upper_weight_min_count}"
                 )
+                print ("bonus top ? ", upper_weight_top_count)
                 print(
                     f"count = {count}"
                 )
@@ -1212,8 +1257,8 @@ class ProgressionService:
                 print(
                     "!" * 80
                 )
-
-                return (True, recommended)
+                print (True, recommended, candidate_weight)
+                return (True, recommended, candidate_weight)
 
             print(
                 f"✗ Candidate rejetée : "
@@ -1224,10 +1269,51 @@ class ProgressionService:
         print("AUCUNE CHARGE VALIDÉE")
         print("Résultat : None")
         print("=" * 80)
+        print (False, None, None)
 
-        return (False, None)
+        return (False, None, None)
+
+    @staticmethod
+    def get_recommendation (
+        *,
+        candidate_index:int,
+        weights:list,
+        min_counts:list,
+        top_counts:list,
+        fail_counts: list
+    ) -> float | None:
+
+        recommended = None
+        for index in range (candidate_index+1, len(weights)) : 
+
+            if (
+                min_counts[index] and (                     # Il existe au moins 1 série valide et :
+                    min_counts[index]>top_counts[index]         # Toutes les séries ne sont pas au max
+                    or fail_counts[index]                       # Ou il existe des échecs
+                ) 
+            ):
+                recommended = weights[index]
+                break
+
+        print ("premier tour :",recommended)
 
 
+        # faire le second tour car si toutes sont à 12 moins de 3x sans échec rien n'est rendu
+
+        if recommended == None :
+
+            for index in range (len(weights)-1,candidate_index, -1) : 
+                if min_counts[index] :
+                    recommended = weights[index]
+                    break
+        print ("2e tour :", recommended)
+        
+        
+
+        if recommended:
+            return recommended
+        else :
+            return None
 
 
     # ==================================================================
@@ -1291,7 +1377,6 @@ class ProgressionService:
             exercise_id=exercise_id,
             history=previous_history,
             min_reps=min_reps,
-            top_reps=top_reps,
             grip=grip,
             side=side,
             target_sets=target_sets,
@@ -1318,13 +1403,12 @@ class ProgressionService:
             top_reps=top_reps,
             target_sets=target_sets,
             compensate_failed_progression=True
-        )
+        ) [0]
 
         current_weight = self._calculate_working_weight(
             exercise_id=exercise_id,
             history=history,
             min_reps=min_reps,
-            top_reps=top_reps,
             grip=grip,
             side=side,
             target_sets=target_sets,
@@ -1343,7 +1427,13 @@ class ProgressionService:
             increase_type = IncreaseType.PLANNED
         else:
             increase_type = IncreaseType.NATURAL
-
+        print ({
+            "has_increased": has_increased,
+            "previous_working_weight": previous_weight,
+            "current_working_weight": current_weight,
+            "increase_type": increase_type,
+            "increase_was_planned": increase_was_planned,
+        })
         return {
             "has_increased": has_increased,
             "previous_working_weight": previous_weight,
@@ -1351,3 +1441,5 @@ class ProgressionService:
             "increase_type": increase_type,
             "increase_was_planned": increase_was_planned,
         }
+
+
