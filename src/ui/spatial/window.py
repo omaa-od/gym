@@ -10,7 +10,6 @@ WINDOW_ANIMATION = ft.Animation(
     curve=ft.AnimationCurve.EASE_OUT_CUBIC,
 )
 
-
 @ft.component
 def SpatialWindow(
     content: ft.Control,
@@ -21,13 +20,14 @@ def SpatialWindow(
     height: float,
     title: str = "",
 ):
-    """Fenêtre spatiale avec réduction, fermeture et restauration."""
+    """Fenêtre spatiale interactive."""
 
     visible, set_visible = ft.use_state(True)
     minimized, set_minimized = ft.use_state(False)
 
     def close():
         set_visible(False)
+        set_minimized(False)
 
     def minimize():
         set_minimized(True)
@@ -44,7 +44,7 @@ def SpatialWindow(
     is_closed = not visible
 
     # =========================================================
-    # FENÊTRE OUVERTE
+    # FENÊTRE NORMALE
     # =========================================================
 
     normal_window = ft.Container(
@@ -54,6 +54,7 @@ def SpatialWindow(
         height=height,
         opacity=1 if is_open else 0,
         scale=1 if is_open else 0.88,
+        ignore_interactions=not is_open,
         animate_opacity=WINDOW_ANIMATION,
         animate_scale=WINDOW_ANIMATION,
         content=ft.Stack(
@@ -64,6 +65,7 @@ def SpatialWindow(
                 ft.Container(
                     top=6,
                     right=6,
+                    height=32,
                     content=ft.Row(
                         spacing=0,
                         controls=[
@@ -73,6 +75,7 @@ def SpatialWindow(
                                 tooltip="Réduire",
                                 on_click=lambda e: minimize(),
                             ),
+
                             ft.IconButton(
                                 icon=ft.Icons.CLOSE,
                                 icon_size=18,
@@ -97,6 +100,7 @@ def SpatialWindow(
         height=44,
         opacity=1 if is_minimized else 0,
         scale=1 if is_minimized else 0.92,
+        ignore_interactions=not is_minimized,
         animate_opacity=WINDOW_ANIMATION,
         animate_scale=WINDOW_ANIMATION,
         bgcolor="#111827",
@@ -115,6 +119,7 @@ def SpatialWindow(
                         color=ft.Colors.WHITE,
                     ),
                 ),
+
                 ft.IconButton(
                     icon=ft.Icons.OPEN_IN_FULL,
                     icon_size=17,
@@ -136,6 +141,7 @@ def SpatialWindow(
         height=44,
         opacity=1 if is_closed else 0,
         scale=1 if is_closed else 0.85,
+        ignore_interactions=not is_closed,
         animate_opacity=WINDOW_ANIMATION,
         animate_scale=WINDOW_ANIMATION,
         alignment=ft.Alignment.CENTER,
@@ -146,6 +152,10 @@ def SpatialWindow(
             on_click=lambda e: reopen(),
         ),
     )
+
+    # =========================================================
+    # COMPOSITION
+    # =========================================================
 
     return ft.Stack(
         expand=True,
