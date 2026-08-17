@@ -24,7 +24,6 @@ def App():
 
     ft.use_effect(startup, [])
 
-    
     return AppStateContext(
         app_state,
         lambda: ServicesContext(
