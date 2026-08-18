@@ -2,6 +2,7 @@
 
 import flet as ft
 
+from ui.components.system.swipe_navigator import SwipeNavigator
 from app.contexts import AppStateContext, ServicesContext
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
@@ -152,70 +153,94 @@ def HomePage():
     #     spacing=app_theme.dimensions.spacing_md,
     # )
 
-    dashboard = ft.Column(
-        controls=[
-            ft.Text(
-                "SYSTEM STATUS",
-                size=app_theme.typography.title_size,
-                weight=app_theme.typography.title_weight,
-                color=app_theme.colors.text_primary,
-                text_align=ft.TextAlign.CENTER,
-            ),
-            ft.Text(
-                "Votre tableau de bord d'entraînement",
-                size=app_theme.typography.body_size,
-                color=app_theme.colors.text_secondary,
-                text_align=ft.TextAlign.CENTER,
-            ),
-            SystemButton(
-                content="Commencer une nouvelle séance",
-                on_click=lambda e: page.navigate("/home/workout/select"),
-            ),
-            # *status_panel,
-            # ft.ResponsiveRow(
-            #     columns=12,
-            #     controls=[
-            #         ft.Container(
-            #             content=SystemWindow(
-            #                 title="ALARM",
-            #                 content=last_workout_content,
-            #             ),
-            #             col={
-            #                 ft.ResponsiveRowBreakpoint.XS: 12,
-            #                 ft.ResponsiveRowBreakpoint.MD: 6,
-            #             },
-            #         ),
-            #         ft.Container(
-            #             content=SystemWindow(
-            #                 title="Progression",
-            #                 content=progression_content,
-            #             ),
-            #             col={
-            #                 ft.ResponsiveRowBreakpoint.XS: 12,
-            #                 ft.ResponsiveRowBreakpoint.MD: 6,
-            #             },
-            #         ),
-            #     ],
-            #     run_spacing=app_theme.dimensions.spacing_md,
-            # ),
-            ft.Text(
-                f"Etat réactif de démonstration : {state.debug_counter}",
-                size=app_theme.typography.small_size,
-                color=app_theme.colors.text_muted,
-                text_align=ft.TextAlign.CENTER,
-            ),
-            SystemButton(
-                content="Tester AppState",
-                variant="secondary",
-                on_click=state.increment_debug_counter,
-            ),
-        ],
-        spacing=app_theme.dimensions.spacing_md,
-        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    def go_right():
+        page.navigate("/home/statistics")
+
+
+    def go_left():
+        page.navigate("/home/workout/select")
+
+
+    def go_down():
+        page.navigate("/home/history")
+
+
+    def go_up():
+        page.navigate("/home/library")
+
+    dashboard = SwipeNavigator(
+        ft.Column(
+            controls=[
+                ft.Text(
+                    "SYSTEM STATUS",
+                    size=app_theme.typography.title_size,
+                    weight=app_theme.typography.title_weight,
+                    color=app_theme.colors.text_primary,
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                ft.Text(
+                    "Votre tableau de bord d'entraînement",
+                    size=app_theme.typography.body_size,
+                    color=app_theme.colors.text_secondary,
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                SystemButton(
+                    content="Commencer une nouvelle séance",
+                    on_click=lambda e: page.navigate("/workout/select"),
+                ),
+                # *status_panel,
+                # ft.ResponsiveRow(
+                #     columns=12,
+                #     controls=[
+                #         ft.Container(
+                #             content=SystemWindow(
+                #                 title="ALARM",
+                #                 content=last_workout_content,
+                #             ),
+                #             col={
+                #                 ft.ResponsiveRowBreakpoint.XS: 12,
+                #                 ft.ResponsiveRowBreakpoint.MD: 6,
+                #             },
+                #         ),
+                #         ft.Container(
+                #             content=SystemWindow(
+                #                 title="Progression",
+                #                 content=progression_content,
+                #             ),
+                #             col={
+                #                 ft.ResponsiveRowBreakpoint.XS: 12,
+                #                 ft.ResponsiveRowBreakpoint.MD: 6,
+                #             },
+                #         ),
+                #     ],
+                #     run_spacing=app_theme.dimensions.spacing_md,
+                # ),
+                ft.Text(
+                    f"Etat réactif de démonstration : {state.debug_counter}",
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_muted,
+                    text_align=ft.TextAlign.CENTER,
+                ),
+                SystemButton(
+                    content="Tester AppState",
+                    variant="secondary",
+                    on_click=state.increment_debug_counter,
+                ),
+            ],
+            spacing=app_theme.dimensions.spacing_md,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        ),
+        on_swipe_left=go_right,
+        on_swipe_right=go_left,
+        on_swipe_down=go_up,
+        on_swipe_up=go_down
+
     )
 
+
+
     return page_content_shell(
-        route="/",
+        route="/home",
         content=dashboard,
         can_pop=False,
         show_navigation=True,
