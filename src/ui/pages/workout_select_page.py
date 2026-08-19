@@ -9,6 +9,7 @@ from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
+from ui.components.system.swipe_navigator import SwipeNavigator
 
 @ft.component
 def WorkoutSelectPage():
@@ -222,12 +223,36 @@ def WorkoutSelectPage():
         spacing=app_theme.dimensions.spacing_md,
     )
 
-    return page_content_shell(
-        route=ft.use_view_path(),
-        content=SystemWindow(
+
+    def go_right():
+        page.navigate("/home")
+
+
+    # def go_left():
+    #     page.navigate("/home/workout/select")
+
+
+    # def go_down():
+    #     page.navigate("/home/history")
+
+
+    # def go_up():
+    #     page.navigate("/home/library")
+
+
+    content = SwipeNavigator(
+        SystemWindow(
             title="Séances disponibles",
             content=main_content,
         ),
+        on_swipe_left=go_right
+    )
+
+
+
+    return page_content_shell(
+        route=ft.use_view_path(),
+        content=content,
         show_navigation=False,
         can_pop=True,
     )

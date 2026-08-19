@@ -2,6 +2,7 @@ import flet as ft
 
 from ui.pages.shared import placeholder_view
 from ui.components.system.system_button import SystemButton
+from ui.components.system.swipe_navigator import SwipeNavigator
 
 
 @ft.component

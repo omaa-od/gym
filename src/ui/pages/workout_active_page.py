@@ -3,9 +3,10 @@
 Elle présente les programmes sélectionnés et les exercices à ouvrir.
 """
 
+from flet import GestureDetector
 import flet as ft
 
-
+from ui.components.system.swipe_navigator import SwipeNavigator
 from app.contexts import ServicesContext, AppStateContext
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
@@ -188,11 +189,41 @@ def WorkoutActivePage():
         spacing=app_theme.dimensions.spacing_md,
     )
 
+
+
+
+
+
+    def go_right():
+        page.navigate("/home")
+
+
+    def go_left():
+        page.navigate("/home/library")
+
+
+    # def go_down():
+    #     page.navigate("/home/history")
+
+
+    # def go_up():
+    #     page.navigate("/home/library")
+
+
+
+    content = SwipeNavigator(
+            main_content,
+            on_swipe_left=go_right,
+            on_swipe_right=go_left,
+        )
+
+
+
     return page_content_shell(
         route=ft.use_view_path(),
         content=SystemWindow(
             title="Workout Flow",
-            content=main_content,
+            content=content,
         ),
         show_navigation=False,
         can_pop=True,

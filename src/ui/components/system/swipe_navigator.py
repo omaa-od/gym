@@ -18,6 +18,27 @@ def SwipeNavigator(
     page = ft.context.page
 
     # ---------------------------------------------------------------
+    # Activation des axes
+    #
+    # Un axe n'est écouté que si au moins une navigation est définie
+    # sur cet axe.
+    #
+    # Cela permet notamment à un ListView de conserver ses gestes
+    # verticaux lorsque la page utilise uniquement la navigation
+    # horizontale.
+    # ---------------------------------------------------------------
+
+    horizontal_enabled = (
+        on_swipe_left is not None
+        or on_swipe_right is not None
+    )
+
+    vertical_enabled = (
+        on_swipe_up is not None
+        or on_swipe_down is not None
+    )
+
+    # ---------------------------------------------------------------
     # État du déplacement
     # ---------------------------------------------------------------
 
@@ -51,7 +72,7 @@ def SwipeNavigator(
             set_offset_y(1.0)
 
         # Laisse l'animation se terminer.
-        await asyncio.sleep(1.7)
+        await asyncio.sleep(0.24)
 
         # Très important :
         # on remet le navigateur dans son état neutre
@@ -196,13 +217,43 @@ def SwipeNavigator(
         ),
         drag_interval=0,
 
+        # -----------------------------------------------------------
         # Horizontal
-        on_horizontal_drag_start=handle_drag_start,
-        on_horizontal_drag_update=handle_horizontal_update,
-        on_horizontal_drag_end=handle_horizontal_end,
+        # -----------------------------------------------------------
 
+        on_horizontal_drag_start=(
+            handle_drag_start
+            if horizontal_enabled
+            else None
+        ),
+        on_horizontal_drag_update=(
+            handle_horizontal_update
+            if horizontal_enabled
+            else None
+        ),
+        on_horizontal_drag_end=(
+            handle_horizontal_end
+            if horizontal_enabled
+            else None
+        ),
+
+        # -----------------------------------------------------------
         # Vertical
-        on_vertical_drag_start=handle_drag_start,
-        on_vertical_drag_update=handle_vertical_update,
-        on_vertical_drag_end=handle_vertical_end,
+        # -----------------------------------------------------------
+
+        on_vertical_drag_start=(
+            handle_drag_start
+            if vertical_enabled
+            else None
+        ),
+        on_vertical_drag_update=(
+            handle_vertical_update
+            if vertical_enabled
+            else None
+        ),
+        on_vertical_drag_end=(
+            handle_vertical_end
+            if vertical_enabled
+            else None
+        ),
     )

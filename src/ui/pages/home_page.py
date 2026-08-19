@@ -158,7 +158,11 @@ def HomePage():
 
 
     def go_left():
-        page.navigate("/home/workout/select")
+        if state.current_workout is not None:
+            page.navigate("/home/workout/active")
+
+        else :
+            page.navigate("/home/workout/select")
 
 
     def go_down():
