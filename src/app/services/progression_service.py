@@ -898,107 +898,110 @@ class ProgressionService:
 
             if candidate_index + 1 < len(weights):
 
-                upper_progression_limit = (
-                    candidate_weight * jump_factor
-                )
+                # upper_progression_limit = (
+                #     candidate_weight * jump_factor
+                # )
 
-                print(
-                    f"Limite petit saut = "
-                    f"{candidate_weight} × "
-                    f"{jump_factor} = "
-                    f"{upper_progression_limit} kg"
-                )
+                # print(
+                #     f"Limite petit saut = "
+                #     f"{candidate_weight} × "
+                #     f"{jump_factor} = "
+                #     f"{upper_progression_limit} kg"
+                # )
 
-                close_end = bisect_right(
-                    weights,
-                    upper_progression_limit,
-                    candidate_index + 1,
-                )
+                # close_end = bisect_right(
+                #     weights,
+                #     upper_progression_limit,
+                #     candidate_index + 1,
+                # )
 
-                print(
-                    f"bisect_right -> "
-                    f"close_end={close_end}"
-                )
+                # print(
+                #     f"bisect_right -> "
+                #     f"close_end={close_end}"
+                # )
 
-                print(
-                    "Charges dans la zone petit saut : "
-                    f"{weights[candidate_index + 1:close_end]}"
-                )
+                # print(
+                #     "Charges dans la zone petit saut : "
+                #     f"{weights[candidate_index + 1:close_end]}"
+                # )
 
-                print(
-                    "Charges dans la zone gros saut : "
-                    f"{weights[close_end:]}"
-                )
+                # print(
+                #     "Charges dans la zone gros saut : "
+                #     f"{weights[close_end:]}"
+                # )
 
-                # ----------------------------------------------------------
-                # Petit saut
-                # ----------------------------------------------------------
+                # # ----------------------------------------------------------
+                # # Petit saut
+                # # ----------------------------------------------------------
 
-                close_target = self._range_sum(
-                    min_prefix,
-                    candidate_index + 1,
-                    close_end,
-                )
+                # close_target = self._range_sum(
+                #     min_prefix,
+                #     candidate_index + 1,
+                #     close_end,
+                # )
 
-                count += close_target
+                # count += close_target
 
-                print(
-                    f"TARGET des petits sauts = "
-                    f"{close_target}"
-                )
+                # print(
+                #     f"TARGET des petits sauts = "
+                #     f"{close_target}"
+                # )
 
-                print(
-                    f"count après petits sauts = "
-                    f"{count}"
-                )
+                # print(
+                #     f"count après petits sauts = "
+                #     f"{count}"
+                # )
 
-                if (
-                    compensate_failed_progression
-                    and self._range_sum(
-                        compensation_prefix,
-                        candidate_index + 1,
-                        close_end,
-                    ) > 0
-                ):
-                    compensation_available = True
+                # if (
+                #     compensate_failed_progression
+                #     and self._range_sum(
+                #         compensation_prefix,
+                #         candidate_index + 1,
+                #         close_end,
+                #     ) > 0
+                # ):
+                #     compensation_available = True
 
-                    print(
-                        "✓ Compensation trouvée dans "
-                        "les petits sauts"
-                    )
+                #     print(
+                #         "✓ Compensation trouvée dans "
+                #         "les petits sauts"
+                #     )
 
                 # ----------------------------------------------------------
                 # Gros saut
                 # ----------------------------------------------------------
 
-                if close_end < len(weights):
+                # if close_end < len(weights):
 
-                    print("\n  Zone GROS SAUT")
+                #     print("\n  Zone GROS SAUT")
 
                     far_min = self._range_sum(
                         min_prefix,
-                        close_end,
+                        candidate_index+1,
                         len(weights),
                     )
 
                     count += far_min
 
                     print(
-                        f"TARGET gros saut = {far_min}"
+                        f"Min supérieure = {far_min}"
                     )
 
                     far_fallback = self._range_sum(
                         preservation_prefix,
-                        close_end,
+                        candidate_index+1,
                         len(weights),
                     )
 
-                    if far_fallback > 0:
-                        count += 1
+                    if compensate_failed_progression and not compensation_available:
+                    
+                        compensation_available = (
+                            far_fallback > 0
+                        )
+
 
                         print(
-                            "✓ FALLBACK trouvé dans "
-                            "la zone gros saut"
+                            "✓ FALLBACK trouvé"
                         )
 
                     print(

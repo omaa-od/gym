@@ -39,23 +39,23 @@ def test_manual_progression():
     # ============================================================
 
     workouts = {
-        4: [
-            make_set(4, 1, 80, 12),
-            make_set(4, 2, 82, 12),
-            make_set(4, 3, 82, 6),
-            make_set(4, 4, 85, 12),
-            make_set(4, 5, 87, 6),
-            make_set(4, 6, 87, 6),
-            make_set(4, 7, 89, 12),
-            make_set(4, 8, 89, 6),
-            # make_set(4, 8, 89, 8),
-            make_set(4, 9, 91, 6),
-        ],
+        # 4: [
+        #     make_set(4, 1, 80, 12),
+        #     make_set(4, 2, 82, 12),
+        #     make_set(4, 3, 82, 6),
+        #     make_set(4, 4, 85, 12),
+        #     make_set(4, 5, 87, 6),
+        #     make_set(4, 6, 87, 6),
+        #     make_set(4, 7, 89, 12),
+        #     make_set(4, 8, 89, 6),
+        #     # make_set(4, 8, 89, 8),
+        #     make_set(4, 9, 91, 6),
+        # ],
 
         3: [
-            make_set(3, 1, 77.5, 12),
-            make_set(3, 2, 77.5, 12),
-            make_set(3, 3, 77.5, 11),
+            make_set(3, 1, 59, 8),
+            make_set(3, 2, 59, 8),
+            make_set(3, 3, 66, 6),
         ],
 
         2: [
