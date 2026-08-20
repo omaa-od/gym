@@ -8,6 +8,7 @@ src/app/contexts.py
 src/app/models.py
 src/app/routes.py
 src/app/state.py
+src/app/services/VALID.py
 src/app/services/__init__.py
 src/app/services/app_services.py
 src/app/services/catalog_service.py
@@ -39,6 +40,7 @@ src/ui/__init__.py
 src/ui/components/__init__.py
 src/ui/components/system/__init__.py
 src/ui/components/system/app_background.py
+src/ui/components/system/swipe_navigator.py
 src/ui/components/system/system_button.py
 src/ui/components/system/system_navigation.py
 src/ui/components/system/system_popup.py
@@ -75,4 +77,5 @@ src/ui/theme/dimensions.py
 src/ui/theme/typography.py
 tests/test_database.py
 tests/test_main.py
+tests/test_progression_manual.py
 tests/test_progression_service.py

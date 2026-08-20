@@ -263,11 +263,6 @@ wheels = [
 ]
 
 [package.optional-dependencies]
-all = [
-    { name = "flet-cli" },
-    { name = "flet-desktop" },
-    { name = "flet-web" },
-]
 test = [
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
@@ -331,7 +326,7 @@ name = "gym"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
-    { name = "flet", extra = ["all"] },
+    { name = "flet" },
 ]
 
 [package.dev-dependencies]
@@ -343,7 +338,7 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "flet", extras = ["all"], specifier = ">=0.86.3" }]
+requires-dist = [{ name = "flet", specifier = "==0.86.4" }]
 
 [package.metadata.requires-dev]
 dev = [
