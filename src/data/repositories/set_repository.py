@@ -46,7 +46,7 @@ def insert(
     partials: float | None,
     eccentrics: float | None,
     side: str = "bilateral",
-    grip: str = "Normal",
+    grip: str = "normal",
     program_id: int | None = None,
     session_run_id: str | None = None,
     set_number: int | None = None,

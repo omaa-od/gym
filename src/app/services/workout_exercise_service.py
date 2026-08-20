@@ -20,7 +20,7 @@ class ExerciseInput:
     partials: float
     eccentrics: float
     side: str = "both"
-    grip: str = "Normal"
+    grip: str = "normal"
 
 
 @dataclass(frozen=True)
@@ -90,7 +90,7 @@ def get_load_status(
     weight: float,
     reps: int,
     side: str = "both",
-    grip: str = "Normal",
+    grip: str = "normal",
 ) -> LoadStatus:
     """
     Détermine l'état de la charge pour le contexte courant.
@@ -139,7 +139,7 @@ def get_initial_load_context(
     run: WorkoutExerciseRun,
     *,
     side: str = "both",
-    grip: str = "Normal",
+    grip: str = "normal",
 ) -> LoadStatus:
     """
     Détermine la charge à préremplir à l'ouverture de l'exercice.

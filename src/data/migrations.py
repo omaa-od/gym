@@ -100,7 +100,7 @@ def _migration_001_initial_tables(conn) -> None:
             workout_id INTEGER NOT NULL,
             exercise_id INTEGER NOT NULL,
             is_warmup INTEGER NOT NULL DEFAULT 0,
-            grip TEXT NOT NULL DEFAULT 'Normal',
+            grip TEXT NOT NULL DEFAULT 'normal',
             side TEXT NOT NULL DEFAULT 'both' CHECK (side IN ('both', 'l', 'r')),
             program_id INTEGER,
             session_run_id TEXT,
@@ -158,7 +158,7 @@ def _migration_002(conn) -> None:
     # conn.execute(
     #     """
     #     ALTER TABLE set_log
-    #     ADD COLUMN grip TEXT NOT NULL DEFAULT 'Normal'
+    #     ADD COLUMN grip TEXT NOT NULL DEFAULT 'normal'
     #     """
     # )
 

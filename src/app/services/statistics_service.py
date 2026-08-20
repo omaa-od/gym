@@ -63,7 +63,7 @@ class StatisticsService:
         self,
         exercise_id: int,
         *,
-        grip: str = "Normal",
+        grip: str = "normal",
         side: str = "both",
     ) -> float:
         records = (

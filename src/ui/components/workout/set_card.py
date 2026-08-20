@@ -16,7 +16,7 @@ class SetCard(ft.Container):
     partials: float = 0
     eccentrics: float = 0
     side: str = "both"
-    grip: str = "Normal"
+    grip: str = "normal"
 
     def init(self):
         side_label = {

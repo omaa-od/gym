@@ -4,7 +4,7 @@
         "name": "Tractions",
         "muscle": "Back",
         "rep_range": [8, 10],
-        "select_grip": false
+        "select_grip": true
     },
     {
         "id": 2,

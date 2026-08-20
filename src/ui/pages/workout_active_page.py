@@ -3,6 +3,7 @@
 Elle présente les programmes sélectionnés et les exercices à ouvrir.
 """
 
+from random import normalvariate
 from flet import GestureDetector
 import flet as ft
 
@@ -12,6 +13,7 @@ from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
+from app.services.progression_service import ProgressionResult
 
 
 @ft.component
@@ -78,17 +80,23 @@ def WorkoutActivePage():
                     wrap=True,
                     spacing=app_theme.dimensions.spacing_md,
                 ),
-                ft.Text(
-                    value=(
-                        "La navigation principale est masquée pendant la séance."
-                    ),
-                    size=app_theme.typography.small_size,
-                    color=app_theme.colors.text_muted,
-                ),
+                # ft.Text(
+                #     value=(
+                #         "La navigation principale est masquée pendant la séance."
+                #     ),
+                #     size=app_theme.typography.small_size,
+                #     color=app_theme.colors.text_muted,
+                # ),
             ],
             spacing=app_theme.dimensions.spacing_sm,
         ),
     )
+
+
+
+
+
+
 
     sections = []
     for program_id, program_name in zip(
@@ -99,8 +107,14 @@ def WorkoutActivePage():
         run_cards = []
 
         for run in program_runs:
+            progression = services.progression.get_progression(
+                run.exercise_id,
+                grip="normal",
+                side="both",
+                target_sets=run.target_sets,
+            )
             last = workout.last_set_for_run(run.session_run_id)
-            current_weight = f"{last.weight:g} kg" if last else f"{run.base_weight:g} kg"
+            current_weight = f"{last.weight:g} kg" if last else f"{progression.working_weight:g} kg"
             status = "Terminé" if workout.is_completed(run.session_run_id) else "En cours"
             status_kind = "success" if workout.is_completed(run.session_run_id) else "warning"
 
@@ -123,7 +137,7 @@ def WorkoutActivePage():
                                 spacing=app_theme.dimensions.spacing_sm,
                             ),
                             ft.Text(
-                                value=f"Charge repère : {current_weight}",
+                                value=f"Charge : {current_weight}",
                                 color=app_theme.colors.primary,
                             ),
                             ft.Text(
@@ -149,24 +163,40 @@ def WorkoutActivePage():
             )
 
         sections.append(
-            SystemWindow(
-                title=program_name,
-                content=ft.Column(
-                    controls=run_cards,
-                    spacing=app_theme.dimensions.spacing_md,
-                ),
+            
+            ft.Column(
+                controls=(
+                    ft.Text(
+                        value=program_name,
+                        size=app_theme.typography.title_size,
+                        weight=app_theme.typography.title_weight,
+                        color=app_theme.colors.text_primary,
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                    *run_cards
+                )
+
             )
+            
+            
+            # SystemWindow(
+            #     title=program_name,
+            #     content=ft.Column(
+            #         controls=run_cards,
+            #         spacing=app_theme.dimensions.spacing_md,
+            #     ),
+            # )
         )
 
     main_content = ft.Column(
         controls=[
-            ft.Text(
-                value="Séance active",
-                size=app_theme.typography.title_size,
-                weight=app_theme.typography.title_weight,
-                color=app_theme.colors.text_primary,
-                text_align=ft.TextAlign.CENTER,
-            ),
+            # ft.Text(
+            #     value="Séance active",
+            #     size=app_theme.typography.title_size,
+            #     weight=app_theme.typography.title_weight,
+            #     color=app_theme.colors.text_primary,
+            #     text_align=ft.TextAlign.CENTER,
+            # ),
             summary_window,
             *sections,
             ft.Row(
@@ -221,10 +251,7 @@ def WorkoutActivePage():
 
     return page_content_shell(
         route=ft.use_view_path(),
-        content=SystemWindow(
-            title="Workout Flow",
-            content=content,
-        ),
+        content=content,
         show_navigation=False,
         can_pop=True,
     )

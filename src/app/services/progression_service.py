@@ -73,7 +73,7 @@ class ProgressionService:
         self,
         exercise_id: int,
         *,
-        grip: str = "Normal",
+        grip: str = "normal",
         side: str = "both",
         target_sets: int = 3,
     ) -> ProgressionResult:
@@ -164,7 +164,7 @@ class ProgressionService:
         self,
         exercise_id: int,
         *,
-        grip: str = "Normal",
+        grip: str = "normal",
         side: str = "both",
         target_sets: int = 3,
     ) -> float:
@@ -198,7 +198,7 @@ class ProgressionService:
         self,
         exercise_id: int,
         *,
-        grip: str = "Normal",
+        grip: str = "normal",
         side: str = "both",
         target_sets: int = 3,
     ) -> tuple[bool, float | None, float | None]:
@@ -224,7 +224,7 @@ class ProgressionService:
         self,
         exercise_id: int,
         *,
-        grip: str = "Normal",
+        grip: str = "normal",
         side: str = "both",
         target_sets: int = 3,
     ) :

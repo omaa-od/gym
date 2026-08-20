@@ -4,18 +4,14 @@ from __future__ import annotations
 
 import flet as ft
 
+
+from ui.components.system.swipe_navigator import SwipeNavigator
 from app.contexts import ServicesContext, AppStateContext
-
 from ui.components.system.system_button import SystemButton
-
 from ui.components.system.system_window import SystemWindow
-
 from ui.components.workout.progression_badge import ProgressionBadge
-
 from ui.components.workout.set_card import SetCard
-
 from ui.pages.shared import page_content_shell
-
 from ui.theme.app_theme import app_theme
 
 
@@ -112,7 +108,7 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
     # Etat local du formulaire
     # ------------------------------------------------------------------
-
+    side, set_side = ft.use_state("both")
     last_set = workout.last_set_for_run(run.session_run_id)
 
     current_reps, set_current_reps = ft.use_state("")
@@ -123,7 +119,13 @@ def WorkoutExercisePage():
 
     eccentrics, set_eccentrics = ft.use_state("")
 
-    grip, set_grip = ft.use_state("Normal")
+
+
+
+    initial_grip = "normal" if not run.select_grip else "neutral"
+    grip, set_grip = ft.use_state(initial_grip)
+
+
 
     rest_visible, set_rest_visible = ft.use_state(False)
 
@@ -132,7 +134,7 @@ def WorkoutExercisePage():
     progression = services.progression.get_progression(
         run.exercise_id,
         grip=grip,
-        side="both",
+        side=side,
         target_sets=run.target_sets,
     )
 
@@ -295,6 +297,7 @@ def WorkoutExercisePage():
             partials=float(partials_value),
             eccentrics=float(eccentrics_value),
             grip=grip,
+            side=side
         )
 
         set_error_message("")
@@ -377,9 +380,9 @@ def WorkoutExercisePage():
             side=record.side,
             grip=record.grip,
         )
+        
         for index, record in enumerate(run_sets)
     ]
-
     # ------------------------------------------------------------------
     # Badge de progression
     # ------------------------------------------------------------------
@@ -499,6 +502,75 @@ def WorkoutExercisePage():
     # Formulaire
     # ------------------------------------------------------------------
 
+    # # ------------------------------------------------------------------
+    # # Sélection du côté
+    # # ------------------------------------------------------------------
+
+    # side_controls = [
+    #     ft.Text(
+    #         value="Latéralité",
+    #         color=app_theme.colors.text_secondary,
+    #     ),
+    #     ft.Row(
+    #         controls=[
+    #             SystemButton(
+    #                 content="Bilatéral",
+    #                 variant=(
+    #                     "primary"
+    #                     if side_mode == "both"
+    #                     else "secondary"
+    #                 ),
+    #                 on_click=lambda e: set_side_mode("both"),
+    #             ),
+    #             SystemButton(
+    #                 content="Unilatéral",
+    #                 variant=(
+    #                     "primary"
+    #                     if side_mode == "unilateral"
+    #                     else "secondary"
+    #                 ),
+    #                 on_click=lambda e: set_side_mode("unilateral"),
+    #             ),
+    #         ],
+    #         wrap=True,
+    #         spacing=app_theme.dimensions.spacing_sm,
+    #     ),
+    # ]
+
+    # if side_mode == "unilateral":
+
+    #     side_controls.append(
+    #         ft.Row(
+    #             controls=[
+    #                 SystemButton(
+    #                     content="Gauche",
+    #                     variant=(
+    #                         "primary"
+    #                         if unilateral_side == "left"
+    #                         else "secondary"
+    #                     ),
+    #                     on_click=lambda e: set_unilateral_side("left"),
+    #                 ),
+    #                 SystemButton(
+    #                     content="Droite",
+    #                     variant=(
+    #                         "primary"
+    #                         if unilateral_side == "right"
+    #                         else "secondary"
+    #                     ),
+    #                     on_click=lambda e: set_unilateral_side("right"),
+    #                 ),
+    #             ],
+    #             wrap=True,
+    #             spacing=app_theme.dimensions.spacing_sm,
+    #         )
+    #     )
+
+    # form_controls.extend(side_controls)
+
+
+
+
     form_controls = [
 
         ft.Text(
@@ -572,23 +644,77 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
     # Sélection de la prise
     # ------------------------------------------------------------------
+    side_labels = [
+        "Bilatéral",
+        "Gauche",
+        "Droite",
+    ]
 
-    if run.select_grip:
+    side_values = [
+        "both",
+        "l",
+        "r",
+    ]
+
+    grip_labels = [
+        "Supination",
+        "Neutre",
+        "Pronation",
+    ]
+
+    grip_values = [
+        "supination",
+        "neutral",
+        "pronation",
+    ]
+
+
+    def on_side_change(e):
+        new_side = side_values[e.control.selected_index]
+
+        print("SIDE :", new_side)
+
+        set_side(new_side)
+
+        if new_side != "both":
+            set_grip("normal")
+
+        elif grip == "normal":
+            set_grip("neutral")
+
+
+    form_controls.append(
+        ft.CupertinoSlidingSegmentedButton(
+            selected_index=side_values.index(side),
+            controls=[
+                ft.Text(label)
+                for label in side_labels
+            ],
+            on_change=on_side_change,
+        )
+    )
+
+
+    if side == "both" and run.select_grip:
+
+        def on_grip_change(e):
+            new_grip = grip_values[e.control.selected_index]
+
+            print("GRIP :", new_grip)
+
+            set_grip(new_grip)
 
         form_controls.append(
-            ft.Dropdown(
-                label="Prise",
-                value=grip,
-                options=[
-                    ft.DropdownOption("Supination"),
-                    ft.DropdownOption("Neutre"),
-                    ft.DropdownOption("Pronation"),
+            ft.CupertinoSlidingSegmentedButton(
+                selected_index=grip_values.index(grip),
+                controls=[
+                    ft.Text(label)
+                    for label in grip_labels
                 ],
-                on_select=lambda e: set_grip(
-                    e.control.value or "Normal"
-                ),
+                on_change=on_grip_change,
             )
         )
+
 
     # ------------------------------------------------------------------
     # Boutons
@@ -675,7 +801,7 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
 
     left = SystemWindow(
-        title="Détails de l'exercice",
+        title=run.exercise_name,
         content=ft.Column(
             controls=[
                 ft.Text(
@@ -771,13 +897,27 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
     # Page
     # ------------------------------------------------------------------
+    
+    def go_left():
+        page.navigate("/home/history")
+
+
+    def go_right():
+        page.navigate("/home/statistics")
+
+
+
+
+    content = SwipeNavigator (
+        layout,
+        on_swipe_left=go_right,
+        on_swipe_right=go_left,
+        )
+
 
     return page_content_shell(
         route=ft.use_view_path(),
-        content=SystemWindow(
-            title=run.exercise_name,
-            content=layout,
-        ),
+        content=content,
         show_navigation=False,
         can_pop=True,
     )

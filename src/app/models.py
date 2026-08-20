@@ -91,7 +91,7 @@ class WorkoutSetRecord:
     partials: float
     eccentrics: float
     side: str = "both"
-    grip: str = "Normal"
+    grip: str = "normal"
     timestamp: str = field(default_factory=lambda: datetime.now().isoformat(sep=" "))
 
 
@@ -115,7 +115,7 @@ class WorkoutSession:
     set_records: tuple[WorkoutSetRecord, ...] = ()
     rest_active: bool = False
     rest_seconds_remaining: int = 0
-    current_grip: str = "Normal"
+    current_grip: str = "normal"
     current_side: str = "both"
     finished_at: datetime | None = None
     purged: bool = False
@@ -205,7 +205,7 @@ class WorkoutSession:
         partials: float,
         eccentrics: float,
         side: str = "both",
-        grip: str = "Normal",
+        grip: str = "normal",
     ) -> None:
         """Ajoute une série à la séance observable."""
 

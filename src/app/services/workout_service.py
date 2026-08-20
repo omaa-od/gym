@@ -82,7 +82,7 @@ class WorkoutService:
         partials: float | None,
         eccentrics: float | None,
         side: str = "both",
-        grip: str = "Normal",
+        grip: str = "normal",
         is_warmup: bool = False,
     ) -> int:
         """Enregistre une série en SQLite et dans la séance active."""

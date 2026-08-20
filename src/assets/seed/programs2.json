@@ -4,7 +4,7 @@
     "name": "Upper A",
     "description": "Routine orientée poitrine / tirage horizontal.",
     "exercises": [
-      {"exercise_id": 1, "target_sets": 5, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
       {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
       {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
       {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
