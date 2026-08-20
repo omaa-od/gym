@@ -34,6 +34,9 @@ copyright = "Copyright (C) 2023-2026 by Flet"
 [tool.flet.flutter.pubspec.dependency_overrides]
 flet = { path = "/home/omjay/projects/flet-0.86.4-patched/packages/flet" }
 
+[tool.flet.template]
+url = "/home/omjay/projects/gym-flet-template-root"
+
 [tool.flet.app]
 path = "src"
 
