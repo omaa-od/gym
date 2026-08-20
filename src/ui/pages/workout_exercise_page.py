@@ -193,14 +193,22 @@ def WorkoutExercisePage():
             else progression.working_weight
         )
 
-        set_current_weight_text(str(base))
+        weight_text = str(base)
+
+        set_current_weight_text(weight_text)
+
+        set_weight_selection(
+            ft.TextSelection(
+                base_offset=0,
+                extent_offset=len(weight_text),
+            )
+        )
 
         set_current_reps(run.rep_max)
         set_current_rir(0.0)
         set_partials(0)
         set_eccentrics(0)
 
-        # Force la recréation du TextField
         set_weight_field_key(weight_field_key + 1)
 
     # ------------------------------------------------------------------
@@ -336,13 +344,14 @@ def WorkoutExercisePage():
     #
     # Les références permettent de déplacer le focus avec ENTER.
     # ------------------------------------------------------------------
-    weight_selection, set_weight_selection = ft.use_state(None)
-    select_weight_after_update, set_select_weight_after_update = ft.use_state(
-        True
+    weight_selection, set_weight_selection = ft.use_state(
+        ft.TextSelection(
+            base_offset=0,
+            extent_offset=len(str(initial_weight)),
+        )
     )
+
     weight_field_key, set_weight_field_key = ft.use_state(0)
-
-
 
     def select_weight(e: ft.ControlEvent):
         value = e.control.value or ""
@@ -372,8 +381,6 @@ def WorkoutExercisePage():
         ),
         on_submit=focus_reps,
     )
-
-
 
 
 
