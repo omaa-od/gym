@@ -43,4 +43,4 @@ class Colors:
     border_active = "#45C8FF"
 
     overlay = "#99000000"
-    selection = "#6b07eec6"
+    selection = "#00000000"
