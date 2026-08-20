@@ -93,6 +93,7 @@ class ProgressionService:
                 working_weight=0.0,
                 increase_required=False,
                 recommended_increase=None,
+                validated_weight=None,
                 has_increased=False,
                 previous_working_weight=0.0,
                 current_working_weight=0.0,

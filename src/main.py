@@ -31,4 +31,4 @@ if __name__ == "__main__":
 
 
 
-
+# scp -P 8022 gym.apk u0_a527@192.168.1.2:/storage/emulated/0/Download/

@@ -8,7 +8,7 @@ class Colors:
     exactes de votre direction artistique sans modifier les widgets.
     """
 
-    background =  "#07000B"
+    background =  "#000000"
     background_deep = "#020308"
 
     surface = "#0B1220"
@@ -43,3 +43,4 @@ class Colors:
     border_active = "#45C8FF"
 
     overlay = "#99000000"
+    selection = "#6b07eec6"

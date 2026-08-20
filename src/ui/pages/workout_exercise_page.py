@@ -5,6 +5,7 @@ from __future__ import annotations
 import flet as ft
 
 from app.contexts import ServicesContext, AppStateContext
+
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
 from ui.components.workout.progression_badge import ProgressionBadge
@@ -24,8 +25,9 @@ def WorkoutExercisePage():
         raise RuntimeError("Le contexte AppState n'est pas disponible.")
 
     if services is None:
-        raise RuntimeError("Le contexte des services n'est pas disponible.")
-
+        raise RuntimeError(
+            "Le contexte des services n'est pas disponible."
+        )
 
     params = ft.use_route_params()
     session_run_id = params.get("exercise_id", "")
@@ -95,21 +97,14 @@ def WorkoutExercisePage():
             can_pop=True,
         )
 
+
+
     # ------------------------------------------------------------------
     # Etat local du formulaire
     # ------------------------------------------------------------------
 
     last_set = workout.last_set_for_run(run.session_run_id)
 
-    initial_weight = (
-        last_set.weight
-        if last_set is not None
-        else run.base_weight
-    )
-
-    current_weight_text, set_current_weight_text = ft.use_state(
-        str(initial_weight)
-    )
 
     current_reps, set_current_reps = ft.use_state(
         run.rep_max
@@ -119,19 +114,10 @@ def WorkoutExercisePage():
     partials, set_partials = ft.use_state(0)
     eccentrics, set_eccentrics = ft.use_state(0)
 
-    grip, set_grip = ft.use_state(
-        "Normal"
-    )
+    grip, set_grip = ft.use_state("Normal")
 
     rest_visible, set_rest_visible = ft.use_state(False)
     error_message, set_error_message = ft.use_state("")
-
-    # ------------------------------------------------------------------
-    # Progression
-    #
-    # La page demande au service les données logiques de CET exercice.
-    # Rien n'est stocké dans AppState.
-    # ------------------------------------------------------------------
 
     progression = services.progression.get_progression(
         run.exercise_id,
@@ -140,38 +126,66 @@ def WorkoutExercisePage():
         target_sets=run.target_sets,
     )
 
+    initial_weight = (
+        last_set.weight
+        if last_set is not None
+        else progression.working_weight
+    )
+
+    current_weight_text, set_current_weight_text = ft.use_state(
+        str(initial_weight)
+    )
+
+
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
 
-    def _safe_int(value: str | None, fallback: int) -> int:
+    def _safe_int(
+        value: str | None,
+        fallback: int,
+    ) -> int:
         try:
             if value is None or str(value).strip() == "":
                 return fallback
+
             return int(float(value))
+
         except (TypeError, ValueError):
             return fallback
 
-    def _safe_float(value: str | None, fallback: float) -> float:
-        try:
-            if value is None or str(value).strip() == "":
-                return fallback
-            return float(value)
-        except (TypeError, ValueError):
-            return fallback
-
-    def _safe_weight(value: str | None, fallback: float) -> float:
+    def _safe_float(
+        value: str | None,
+        fallback: float,
+    ) -> float:
         try:
             if value is None or str(value).strip() == "":
                 return fallback
 
-            return float(value.replace(",", "."))
+            return float(str(value).replace(",", "."))
+
+        except (TypeError, ValueError):
+            return fallback
+
+    def _safe_weight(
+        value: str | None,
+        fallback: float,
+    ) -> float:
+        try:
+            if value is None or str(value).strip() == "":
+                return fallback
+
+            return float(
+                str(value).replace(",", ".")
+            )
 
         except (TypeError, ValueError):
             return fallback
 
     def reset_form_to_last_weight():
-        last = workout.last_set_for_run(run.session_run_id)
+        last = workout.last_set_for_run(
+            run.session_run_id
+        )
 
         base = (
             last.weight
@@ -180,20 +194,31 @@ def WorkoutExercisePage():
         )
 
         set_current_weight_text(str(base))
+
         set_current_reps(run.rep_max)
         set_current_rir(0.0)
         set_partials(0)
         set_eccentrics(0)
 
+        # Force la recréation du TextField
+        set_weight_field_key(weight_field_key + 1)
+
     # ------------------------------------------------------------------
     # Enregistrement d'une série
     # ------------------------------------------------------------------
 
-    def add_set(_: ft.ControlEvent | None = None):
-        weight = _safe_weight(current_weight_text, 0)
+    def add_set(
+        _: ft.ControlEvent | None = None,
+    ):
+        weight = _safe_weight(
+            current_weight_text,
+            0,
+        )
 
-        if weight <= 0:
-            set_error_message("La charge doit être positive.")
+        if weight < 0:
+            set_error_message(
+                "La charge doit être positive."
+            )
             return
 
         if current_reps <= 0:
@@ -215,14 +240,52 @@ def WorkoutExercisePage():
         )
 
         set_error_message("")
+
         reset_form_to_last_weight()
+
         set_rest_visible(True)
+
+    # ------------------------------------------------------------------
+    # Navigation clavier entre les champs
+    # ------------------------------------------------------------------
+
+    async def focus_weight(
+        _: ft.ControlEvent | None = None,
+    ):
+        await weight_field.focus()
+
+    async def focus_reps(
+        _: ft.ControlEvent | None = None,
+    ):
+        await reps_field.focus()
+
+    async def focus_rir(
+        _: ft.ControlEvent | None = None,
+    ):
+        await rir_field.focus()
+
+    async def focus_partials(
+        _: ft.ControlEvent | None = None,
+    ):
+        await partials_field.focus()
+
+    async def focus_eccentrics(
+        _: ft.ControlEvent | None = None,
+    ):
+        await eccentrics_field.focus()
+
+    def submit_eccentrics(
+        _: ft.ControlEvent | None = None,
+    ):
+        add_set()
 
     # ------------------------------------------------------------------
     # Fin de l'exercice
     # ------------------------------------------------------------------
 
-    def finish_exercise(_: ft.ControlEvent | None = None):
+    def finish_exercise(
+        _: ft.ControlEvent | None = None,
+    ):
         services.workout.complete_exercise(
             state,
             session_run_id=run.session_run_id,
@@ -234,7 +297,9 @@ def WorkoutExercisePage():
     # Séries déjà enregistrées
     # ------------------------------------------------------------------
 
-    run_sets = workout.sets_for_run(run.session_run_id)
+    run_sets = workout.sets_for_run(
+        run.session_run_id
+    )
 
     set_cards = [
         SetCard(
@@ -267,6 +332,108 @@ def WorkoutExercisePage():
         badge_kind = "warning"
 
     # ------------------------------------------------------------------
+    # Champs du formulaire
+    #
+    # Les références permettent de déplacer le focus avec ENTER.
+    # ------------------------------------------------------------------
+    weight_selection, set_weight_selection = ft.use_state(None)
+    select_weight_after_update, set_select_weight_after_update = ft.use_state(
+        True
+    )
+    weight_field_key, set_weight_field_key = ft.use_state(0)
+
+
+
+    def select_weight(e: ft.ControlEvent):
+        value = e.control.value or ""
+
+        set_weight_selection(
+            ft.TextSelection(
+                base_offset=0,
+                extent_offset=len(value),
+            )
+        )
+
+
+    weight_field = ft.TextField(
+        key=str(weight_field_key),
+        label="Charge (kg)",
+        value=current_weight_text,
+        selection=weight_selection,
+        keyboard_type=ft.KeyboardType.NUMBER,
+        autofocus=True,
+        on_focus=select_weight,
+        selection_color=app_theme.colors.selection,
+        on_change=lambda e: (
+            set_current_weight_text(
+                e.control.value.replace(",", ".")
+            ),
+            set_weight_selection(None),
+        ),
+        on_submit=focus_reps,
+    )
+
+
+
+
+
+    reps_field = ft.TextField(
+        label="Répétitions",
+        value=str(current_reps),
+        keyboard_type=ft.KeyboardType.NUMBER,
+        on_change=lambda e: set_current_reps(
+            _safe_int(
+                e.control.value,
+                current_reps,
+            )
+        ),        
+        selection_color=app_theme.colors.selection,
+        on_submit=focus_rir,
+    )
+
+    rir_field = ft.TextField(
+        label="RIR",
+        value=str(current_rir),
+        keyboard_type=ft.KeyboardType.NUMBER,
+        on_change=lambda e: set_current_rir(
+            _safe_float(
+                e.control.value,
+                current_rir,
+            )
+        ),        
+        selection_color=app_theme.colors.selection,
+        on_submit=focus_partials,
+    )
+
+    partials_field = ft.TextField(
+        label="Partials",
+        value=str(partials),
+        keyboard_type=ft.KeyboardType.NUMBER,
+        on_change=lambda e: set_partials(
+            _safe_int(
+                e.control.value,
+                partials,
+            )
+        ),        
+        selection_color=app_theme.colors.selection,
+        on_submit=focus_eccentrics,
+    )
+
+    eccentrics_field = ft.TextField(
+        label="Eccentrics",
+        value=str(eccentrics),
+        keyboard_type=ft.KeyboardType.NUMBER,
+        on_change=lambda e: set_eccentrics(
+            _safe_int(
+                e.control.value,
+                eccentrics,
+            )
+        ),        
+        selection_color=app_theme.colors.selection,
+        on_submit=submit_eccentrics,
+    )
+
+    # ------------------------------------------------------------------
     # Formulaire
     # ------------------------------------------------------------------
 
@@ -283,12 +450,19 @@ def WorkoutExercisePage():
         ),
         ft.Row(
             controls=[
-                ft.Text(value=f"{run.target_sets} séries"),
                 ft.Text(
-                    value=f"{run.rep_min}-{run.rep_max} reps"
+                    value=f"{run.target_sets} séries"
                 ),
                 ft.Text(
-                    value=f"{run.rest_seconds} s repos"
+                    value=(
+                        f"{run.rep_min}-"
+                        f"{run.rep_max} reps"
+                    )
+                ),
+                ft.Text(
+                    value=(
+                        f"{run.rest_seconds} s repos"
+                    )
                 ),
             ],
             wrap=True,
@@ -312,7 +486,7 @@ def WorkoutExercisePage():
     form_controls.append(
         ft.Text(
             value=(
-                f"Working weight : "
+                "Working weight : "
                 f"{progression.working_weight:g} kg"
             ),
             color=app_theme.colors.primary,
@@ -321,60 +495,17 @@ def WorkoutExercisePage():
 
     form_controls.extend(
         [
-            ft.TextField(
-                label="Charge (kg)",
-                value=current_weight_text,
-                keyboard_type=ft.KeyboardType.TEXT,
-                on_change=lambda e: set_current_weight_text(
-                    e.control.value.replace(",", ".")
-                ),
-            ),
-            ft.TextField(
-                label="Répétitions",
-                value=str(current_reps),
-                keyboard_type=ft.KeyboardType.NUMBER,
-                on_change=lambda e: set_current_reps(
-                    _safe_int(
-                        e.control.value,
-                        current_reps,
-                    )
-                ),
-            ),
-            ft.TextField(
-                label="RIR",
-                value=str(current_rir),
-                keyboard_type=ft.KeyboardType.NUMBER,
-                on_change=lambda e: set_current_rir(
-                    _safe_float(
-                        e.control.value,
-                        current_rir,
-                    )
-                ),
-            ),
-            ft.TextField(
-                label="Partials",
-                value=str(partials),
-                keyboard_type=ft.KeyboardType.NUMBER,
-                on_change=lambda e: set_partials(
-                    _safe_int(
-                        e.control.value,
-                        partials,
-                    )
-                ),
-            ),
-            ft.TextField(
-                label="Eccentrics",
-                value=str(eccentrics),
-                keyboard_type=ft.KeyboardType.NUMBER,
-                on_change=lambda e: set_eccentrics(
-                    _safe_int(
-                        e.control.value,
-                        eccentrics,
-                    )
-                ),
-            ),
+            weight_field,
+            reps_field,
+            rir_field,
+            partials_field,
+            eccentrics_field,
         ]
     )
+
+    # ------------------------------------------------------------------
+    # Sélection de la prise
+    # ------------------------------------------------------------------
 
     if run.select_grip:
         form_controls.append(
@@ -386,11 +517,15 @@ def WorkoutExercisePage():
                     ft.DropdownOption("Neutre"),
                     ft.DropdownOption("Pronation"),
                 ],
-                on_change=lambda e: set_grip(
+                on_select=lambda e: set_grip(
                     e.control.value or "Normal"
                 ),
             )
         )
+
+    # ------------------------------------------------------------------
+    # Boutons
+    # ------------------------------------------------------------------
 
     form_controls.append(
         ft.Row(
@@ -410,6 +545,10 @@ def WorkoutExercisePage():
         )
     )
 
+    # ------------------------------------------------------------------
+    # Message d'erreur
+    # ------------------------------------------------------------------
+
     if error_message:
         form_controls.append(
             ft.Text(
@@ -417,6 +556,10 @@ def WorkoutExercisePage():
                 color=app_theme.colors.danger,
             )
         )
+
+    # ------------------------------------------------------------------
+    # Repos
+    # ------------------------------------------------------------------
 
     if rest_visible:
         form_controls.append(
@@ -431,6 +574,10 @@ def WorkoutExercisePage():
             )
         )
 
+    # ------------------------------------------------------------------
+    # Séries enregistrées
+    # ------------------------------------------------------------------
+
     if set_cards:
         form_controls.append(
             SystemWindow(
@@ -441,6 +588,10 @@ def WorkoutExercisePage():
                 ),
             )
         )
+
+    # ------------------------------------------------------------------
+    # Badge de progression
+    # ------------------------------------------------------------------
 
     form_controls.append(
         ProgressionBadge(
@@ -467,14 +618,14 @@ def WorkoutExercisePage():
                 ),
                 ft.Text(
                     value=(
-                        f"Séries faites : "
+                        "Séries faites : "
                         f"{len(run_sets)}/{run.target_sets}"
                     ),
                     color=app_theme.colors.primary,
                 ),
                 ft.Text(
                     value=(
-                        f"Working weight : "
+                        "Working weight : "
                         f"{progression.working_weight:g} kg"
                     ),
                     color=app_theme.colors.text_secondary,
@@ -510,6 +661,10 @@ def WorkoutExercisePage():
         ),
     )
 
+    # ------------------------------------------------------------------
+    # Layout responsive
+    # ------------------------------------------------------------------
+
     layout = ft.Column(
         controls=[
             ft.ResponsiveRow(
@@ -542,6 +697,10 @@ def WorkoutExercisePage():
         ],
         spacing=app_theme.dimensions.spacing_md,
     )
+
+    # ------------------------------------------------------------------
+    # Page
+    # ------------------------------------------------------------------
 
     return page_content_shell(
         route=ft.use_view_path(),
