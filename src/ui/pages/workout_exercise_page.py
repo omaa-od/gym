@@ -108,8 +108,12 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
     # Etat local du formulaire
     # ------------------------------------------------------------------
+
     side, set_side = ft.use_state("both")
-    last_set = workout.last_set_for_run(run.session_run_id)
+
+    last_set = workout.last_set_for_run(
+        run.session_run_id
+    )
 
     current_reps, set_current_reps = ft.use_state("")
 
@@ -119,17 +123,37 @@ def WorkoutExercisePage():
 
     eccentrics, set_eccentrics = ft.use_state("")
 
+    # Valeur utilisée par l'application.
+    #
+    # "normal" = prise imposée pour un exercice unilatéral
+    # "supination", "neutral", "pronation" = prises bilatérales
+    initial_grip = (
+        "normal"
+        if not run.select_grip
+        else "neutral"
+    )
 
-
-
-    initial_grip = "normal" if not run.select_grip else "neutral"
     grip, set_grip = ft.use_state(initial_grip)
 
-
+    # Mémorise la dernière prise choisie en bilatéral.
+    #
+    # Exemple :
+    #   bilatéral + pronation
+    #   -> last_bilateral_grip = "pronation"
+    #
+    # Puis :
+    #   gauche -> grip = "normal"
+    #
+    # Puis :
+    #   bilatéral -> grip = "pronation"
+    last_bilateral_grip, set_last_bilateral_grip = ft.use_state(
+        "neutral"
+    )
 
     rest_visible, set_rest_visible = ft.use_state(False)
 
     error_message, set_error_message = ft.use_state("")
+
 
     progression = services.progression.get_progression(
         run.exercise_id,
@@ -644,6 +668,7 @@ def WorkoutExercisePage():
     # ------------------------------------------------------------------
     # Sélection de la prise
     # ------------------------------------------------------------------
+
     side_labels = [
         "Bilatéral",
         "Gauche",
@@ -676,11 +701,37 @@ def WorkoutExercisePage():
 
         set_side(new_side)
 
+        # --------------------------------------------------------------
+        # Unilatéral
+        # --------------------------------------------------------------
+        #
+        # La prise devient "normal".
+        # MAIS on ne touche PAS à last_bilateral_grip.
+        #
+        # Donc si l'utilisateur était en pronation avant :
+        #
+        # last_bilateral_grip = "pronation"
+        # grip = "normal"
+        #
         if new_side != "both":
+
             set_grip("normal")
 
-        elif grip == "normal":
-            set_grip("neutral")
+        # --------------------------------------------------------------
+        # Retour au bilatéral
+        # --------------------------------------------------------------
+        #
+        # On restaure la dernière prise bilatérale.
+        #
+        # Exemple :
+        #   pronation -> gauche -> bilatéral
+        #
+        # donnera :
+        #   pronation -> normal -> pronation
+        #
+        else:
+
+            set_grip(last_bilateral_grip)
 
 
     form_controls.append(
@@ -695,18 +746,32 @@ def WorkoutExercisePage():
     )
 
 
+    # ------------------------------------------------------------------
+    # Sélection de la prise
+    # ------------------------------------------------------------------
+
     if side == "both" and run.select_grip:
 
         def on_grip_change(e):
-            new_grip = grip_values[e.control.selected_index]
+
+            new_grip = grip_values[
+                e.control.selected_index
+            ]
 
             print("GRIP :", new_grip)
 
+            # Valeur actuellement utilisée
             set_grip(new_grip)
+
+            # Mémorisation de la dernière prise bilatérale
+            set_last_bilateral_grip(new_grip)
+
 
         form_controls.append(
             ft.CupertinoSlidingSegmentedButton(
-                selected_index=grip_values.index(grip),
+                selected_index=grip_values.index(
+                    last_bilateral_grip
+                ),
                 controls=[
                     ft.Text(label)
                     for label in grip_labels
