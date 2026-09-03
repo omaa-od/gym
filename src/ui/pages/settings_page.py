@@ -14,6 +14,8 @@ from app.services.database_transfer_service import (
     InvalidDatabaseError,
 )
 from ui.components.system.system_button import SystemButton
+from ui.pages.shared import page_content_shell
+
 
 
 @ft.component
@@ -619,7 +621,12 @@ def SettingsPage():
         )
         print()
 
-    return ft.Column(
+
+
+
+
+
+    content = ft.Column(
         controls=[
             ft.Text(
                 "Paramètres",
@@ -687,3 +694,15 @@ def SettingsPage():
             ),
         ],
     )
+
+
+
+
+
+    return page_content_shell(
+    route=ft.use_view_path(),
+    content=content,
+    show_navigation=False,
+    can_pop=True,
+)
+
