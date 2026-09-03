@@ -11,6 +11,43 @@ from ui.pages.shared import page_content_shell
 from ui.theme.app_theme import app_theme
 from ui.components.system.swipe_navigator import SwipeNavigator
 
+
+# ---------------------------------------------------------------------------
+# PRESETS
+# ---------------------------------------------------------------------------
+
+PRESETS = {
+    "Dos": {
+        "A": (1, 3, 5),
+        "B": (2, 4, 6),
+    },
+    "Pectoraux": {
+        "A": (7, 10, 13),
+        "B": (8, 11, 14),
+        "C": (9, 12, 15),
+    },
+    "Jambes": {
+        "A": (16, 18, 20),
+        "B": (17, 19, 21),
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# PARAMÈTRES VISUELS
+# ---------------------------------------------------------------------------
+
+PRESS_SCALE = 0.97
+ANIMATION_DURATION = 80
+
+# Couleurs utilisées uniquement pour indiquer subtilement la sélection.
+#
+# On évite volontairement d'utiliser la couleur "primary" comme fond
+# de la carte sélectionnée : cela donnait un changement beaucoup trop fort.
+SELECTED_BORDER_WIDTH = 2
+DEFAULT_BORDER_WIDTH = 1
+
+
 @ft.component
 def WorkoutSelectPage():
     page = ft.context.page
@@ -27,29 +64,237 @@ def WorkoutSelectPage():
     programs = services.catalog.list_programs()
     selected_ids = tuple(state.selected_program_ids)
 
+    # -----------------------------------------------------------------------
+    # État local des presets
+    # -----------------------------------------------------------------------
+
+    # Preset actuellement actif.
+    #
+    # None signifie que la sélection actuelle est manuelle.
+    active_preset, set_active_preset = ft.use_state(None)
+
+    # Variante actuellement choisie pour chaque preset.
+    preset_letters, set_preset_letters = ft.use_state(
+        {
+            "Dos": "A",
+            "Pectoraux": "A",
+            "Jambes": "A",
+        }
+    )
+
+    # Élément actuellement pressé.
+    #
+    # Valeurs possibles :
+    #   ("preset", "Dos")
+    #   ("program", 12)
+    #   None
+    #
+    # Cet état est utilisé uniquement pour l'animation de pression.
+    pressed_item, set_pressed_item = ft.use_state(None)
+
+    # -----------------------------------------------------------------------
+    # Utilitaires
+    # -----------------------------------------------------------------------
+
+    def get_program_name(program_id: int) -> str:
+        for program in programs:
+            if program.id == program_id:
+                return program.name
+
+        return f"Programme #{program_id}"
+
+    def get_preset_ids(
+        preset_name: str,
+        letter: str,
+    ) -> tuple[int, ...]:
+        return PRESETS[preset_name][letter]
+
+    def get_ordered_ids(
+        ids: set[int] | tuple[int, ...],
+    ) -> tuple[int, ...]:
+        """Retourne les IDs dans l'ordre du catalogue."""
+
+        ids_set = set(ids)
+
+        return tuple(
+            program.id
+            for program in programs
+            if program.id in ids_set
+        )
+
+    # -----------------------------------------------------------------------
+    # Animation de pression
+    # -----------------------------------------------------------------------
+
+    def press_item(item):
+        """
+        Active l'état visuel de pression.
+
+        Aucun contrôle n'est modifié directement.
+        """
+
+        set_pressed_item(item)
+
+    def release_item():
+        """
+        Désactive l'état visuel de pression.
+        """
+
+        set_pressed_item(None)
+
+    # -----------------------------------------------------------------------
+    # Sélection manuelle d'un programme
+    # -----------------------------------------------------------------------
+
     def toggle_program(program_id: int):
+        """
+        Sélectionne ou désélectionne un programme.
+
+        Cette fonction est utilisée aussi bien par la carte que par
+        la Checkbox.
+        """
+
         def handler(e):
-            checked = bool(e.control.value)
             current = set(state.selected_program_ids)
 
-            if checked:
-                current.add(program_id)
+            if program_id in current:
+                current.remove(program_id)
             else:
-                current.discard(program_id)
+                current.add(program_id)
 
-            ordered = tuple(
-                program.id
-                for program in programs
-                if program.id in current
-            )
+            state.selected_program_ids = get_ordered_ids(current)
 
-            state.selected_program_ids = ordered
+            # Toute modification manuelle signifie qu'on n'est plus
+            # sur un preset.
+            set_active_preset(None)
+
+            # Fin de l'animation de pression.
+            release_item()
 
         return handler
 
+    # -----------------------------------------------------------------------
+    # Gestion du clic sur une carte programme
+    # -----------------------------------------------------------------------
+
+    def click_program_card(program_id: int):
+        """
+        Handler de clic de la carte programme.
+
+        Un clic sélectionne.
+        Un second clic désélectionne.
+        """
+
+        def handler(e):
+            current = set(state.selected_program_ids)
+
+            if program_id in current:
+                current.remove(program_id)
+            else:
+                current.add(program_id)
+
+            state.selected_program_ids = get_ordered_ids(current)
+
+            # Une sélection manuelle annule le preset actif.
+            set_active_preset(None)
+
+            # Retour à l'échelle normale.
+            release_item()
+
+        return handler
+
+    # -----------------------------------------------------------------------
+    # Sélection d'un preset
+    # -----------------------------------------------------------------------
+
+    def select_preset(preset_name: str):
+        """
+        Sélectionne un preset.
+
+        Le preset remplace entièrement la sélection actuelle.
+        """
+
+        def handler(e):
+            letter = preset_letters[preset_name]
+
+            preset_ids = get_preset_ids(
+                preset_name,
+                letter,
+            )
+
+            # Le preset remplace complètement la sélection actuelle.
+            state.selected_program_ids = get_ordered_ids(
+                preset_ids
+            )
+
+            set_active_preset(
+                (preset_name, letter)
+            )
+
+            # Fin de l'animation de pression.
+            release_item()
+
+        return handler
+
+    # -----------------------------------------------------------------------
+    # Changement de variante
+    # -----------------------------------------------------------------------
+
+    def change_preset_letter(preset_name: str):
+        def handler(e):
+            new_letter = e.control.value
+
+            new_letters = {
+                **preset_letters,
+                preset_name: new_letter,
+            }
+
+            set_preset_letters(new_letters)
+
+            # Si ce preset est actuellement actif,
+            # la nouvelle variante remplace immédiatement la sélection.
+            if active_preset is not None:
+                active_name, _ = active_preset
+
+                if active_name == preset_name:
+                    preset_ids = get_preset_ids(
+                        preset_name,
+                        new_letter,
+                    )
+
+                    state.selected_program_ids = get_ordered_ids(
+                        preset_ids
+                    )
+
+                    set_active_preset(
+                        (preset_name, new_letter)
+                    )
+
+        return handler
+
+    # -----------------------------------------------------------------------
+    # Réinitialisation
+    # -----------------------------------------------------------------------
+
     def clear_selection(e):
         state.selected_program_ids = ()
+
+        set_active_preset(None)
+        set_pressed_item(None)
+
+        set_preset_letters(
+            {
+                "Dos": "A",
+                "Pectoraux": "A",
+                "Jambes": "A",
+            }
+        )
+
         state.status_message = "Sélection réinitialisée."
+
+    # -----------------------------------------------------------------------
+    # Lancement de la séance
+    # -----------------------------------------------------------------------
 
     def launch_workout(e):
         if not state.selected_program_ids:
@@ -59,62 +304,210 @@ def WorkoutSelectPage():
         services.workout.start(state)
         page.navigate("/home/workout/active")
 
+    # -----------------------------------------------------------------------
+    # Sélection actuelle
+    # -----------------------------------------------------------------------
+
     selected_labels = [
         program.name
         for program in programs
         if program.id in selected_ids
     ]
 
-    program_cards = []
+    # -----------------------------------------------------------------------
+    # Cartes des presets
+    # -----------------------------------------------------------------------
 
-    for program in programs:
-        checked = program.id in selected_ids
-        exercise_count = len(program.exercises)
+    preset_cards = []
 
-        first_exercise = (
-            program.exercises[0].exercise_id
-            if program.exercises
-            else None
+    for preset_name, variants in PRESETS.items():
+        current_letter = preset_letters[preset_name]
+
+        is_active = (
+            active_preset is not None
+            and active_preset == (preset_name, current_letter)
         )
 
-        program_cards.append(
-            SystemWindow(
-                title=program.name,
-                content=ft.Column(
+        is_pressed = (
+            pressed_item == ("preset", preset_name)
+        )
+
+        preset_scale = (
+            PRESS_SCALE
+            if is_pressed
+            else 1.0
+        )
+
+        preset_ids = get_preset_ids(
+            preset_name,
+            current_letter,
+        )
+
+        preset_program_names = [
+            get_program_name(program_id)
+            for program_id in preset_ids
+        ]
+
+        # -------------------------------------------------------------------
+        # Apparence du preset
+        # -------------------------------------------------------------------
+
+        # Fond identique dans les deux états.
+        #
+        # La sélection est montrée principalement par :
+        #   - une bordure plus épaisse
+        #   - une légère variation de couleur de bordure
+        #   - l'indication "✓ Sélectionné"
+        #
+        # Cela évite l'effet agressif d'un fond primary.
+        if is_active:
+            preset_border = ft.Border.all(
+                width=SELECTED_BORDER_WIDTH,
+                color=app_theme.colors.primary,
+            )
+        else:
+            preset_border = ft.Border.all(
+                width=DEFAULT_BORDER_WIDTH,
+                color=app_theme.colors.text_muted,
+            )
+
+        preset_container = ft.Container(
+            key=f"preset-{preset_name}",
+            padding=app_theme.dimensions.spacing_md,
+            border=preset_border,
+            border_radius=12,
+            bgcolor=app_theme.colors.surface,
+            scale=preset_scale,
+            animate_scale=ft.Animation(
+                duration=ANIMATION_DURATION,
+                curve=ft.AnimationCurve.EASE_OUT,
+            ),
+            ink=True,
+            ink_color=app_theme.colors.text_primary,
+        )
+
+        # -------------------------------------------------------------------
+        # Animation de pression
+        # -------------------------------------------------------------------
+
+        preset_container.on_tap_down = (
+            lambda e, name=preset_name:
+                press_item(("preset", name))
+        )
+
+        # -------------------------------------------------------------------
+        # Sélection du preset
+        # -------------------------------------------------------------------
+
+        preset_container.on_click = select_preset(
+            preset_name
+        )
+
+        preset_container.content = ft.Column(
+            controls=[
+                # -----------------------------------------------------------
+                # En-tête
+                # -----------------------------------------------------------
+
+                ft.Row(
                     controls=[
-                        ft.Checkbox(
-                            label="Inclure ce programme",
-                            value=checked,
-                            on_change=toggle_program(program.id),
+                        ft.Text(
+                            value=preset_name,
+                            size=app_theme.typography.title_size,
+                            weight=ft.FontWeight.BOLD,
+                            color=app_theme.colors.text_primary,
+                        ),
+                        ft.Container(
+                            expand=True,
                         ),
                         ft.Text(
-                            value=program.description,
-                            size=app_theme.typography.body_size,
-                            color=app_theme.colors.text_secondary,
-                        ),
-                        ft.Row(
-                            controls=[
-                                ft.Text(
-                                    value=f"{exercise_count} exercices",
-                                    color=app_theme.colors.text_primary,
-                                ),
-                                ft.Text(
-                                    value=(
-                                        f"Premier exo #{first_exercise}"
-                                        if first_exercise is not None
-                                        else "Aucun exercice"
-                                    ),
-                                    color=app_theme.colors.text_muted,
-                                ),
-                            ],
-                            wrap=True,
-                            spacing=app_theme.dimensions.spacing_sm,
+                            value=(
+                                "✓ Sélectionné"
+                                if is_active
+                                else "PRESET"
+                            ),
+                            size=app_theme.typography.small_size,
+                            weight=ft.FontWeight.BOLD,
+                            color=(
+                                app_theme.colors.primary
+                                if is_active
+                                else app_theme.colors.text_muted
+                            ),
                         ),
                     ],
-                    spacing=app_theme.dimensions.spacing_sm,
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
                 ),
-            )
+
+                # -----------------------------------------------------------
+                # Variante
+                # -----------------------------------------------------------
+
+                ft.Dropdown(
+                    label="Variante",
+                    value=current_letter,
+                    options=[
+                        ft.DropdownOption(
+                            key=letter,
+                            text=f"Variante {letter}",
+                        )
+                        for letter in variants
+                    ],
+                    on_select=change_preset_letter(
+                        preset_name
+                    ),
+                    width=160,
+                ),
+
+                # -----------------------------------------------------------
+                # Programmes inclus
+                # -----------------------------------------------------------
+
+                ft.Text(
+                    value=(
+                        "Programmes : "
+                        + ", ".join(
+                            str(program_id)
+                            for program_id in preset_ids
+                        )
+                    ),
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_secondary,
+                ),
+
+                ft.Text(
+                    value=" · ".join(
+                        preset_program_names
+                    ),
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_muted,
+                    max_lines=2,
+                    overflow=ft.TextOverflow.ELLIPSIS,
+                ),
+
+                # -----------------------------------------------------------
+                # Indication
+                # -----------------------------------------------------------
+
+                ft.Text(
+                    value=(
+                        "Cette sélection remplacera "
+                        "la sélection actuelle."
+                    ),
+                    size=app_theme.typography.small_size,
+                    color=app_theme.colors.text_muted,
+                    italic=True,
+                ),
+            ],
+            spacing=app_theme.dimensions.spacing_sm,
         )
+
+        preset_cards.append(
+            preset_container
+        )
+
+    # -----------------------------------------------------------------------
+    # Résumé
+    # -----------------------------------------------------------------------
 
     summary = SystemWindow(
         title="Sélection actuelle",
@@ -124,14 +517,18 @@ def WorkoutSelectPage():
                     value=(
                         "Aucun programme sélectionné."
                         if not selected_labels
-                        else " + ".join(selected_labels)
+                        else " - ".join(selected_labels)
                     ),
                     color=app_theme.colors.text_primary,
                 ),
                 ft.Text(
                     value=(
-                        "L'ordre affiché suivra l'ordre du catalogue, "
-                        "pas la séquence des clics."
+                        f"{len(selected_ids)} programme(s) sélectionné(s)."
+                        if selected_ids
+                        else (
+                            "Sélectionnez un preset ou "
+                            "choisissez vos programmes manuellement."
+                        )
                     ),
                     size=app_theme.typography.small_size,
                     color=app_theme.colors.text_muted,
@@ -149,6 +546,10 @@ def WorkoutSelectPage():
             spacing=app_theme.dimensions.spacing_sm,
         ),
     )
+
+    # -----------------------------------------------------------------------
+    # Séance en cours
+    # -----------------------------------------------------------------------
 
     warning = None
 
@@ -175,6 +576,185 @@ def WorkoutSelectPage():
             ),
         )
 
+    # -----------------------------------------------------------------------
+    # Liste des programmes
+    # -----------------------------------------------------------------------
+
+    program_cards = []
+
+    for program in programs:
+        checked = program.id in selected_ids
+        exercise_count = len(program.exercises)
+
+        first_exercise = (
+            program.exercises[0].exercise_id
+            if program.exercises
+            else None
+        )
+
+        # ---------------------------------------------------------------
+        # État visuel
+        # ---------------------------------------------------------------
+
+        is_pressed = (
+            pressed_item == ("program", program.id)
+        )
+
+        program_scale = (
+            PRESS_SCALE
+            if is_pressed
+            else 1.0
+        )
+
+        # ---------------------------------------------------------------
+        # Bordure de sélection
+        # ---------------------------------------------------------------
+
+        if checked:
+            program_border = ft.Border.all(
+                width=SELECTED_BORDER_WIDTH,
+                color=app_theme.colors.primary,
+            )
+        else:
+            program_border = ft.Border.all(
+                width=DEFAULT_BORDER_WIDTH,
+                color=app_theme.colors.text_muted,
+            )
+
+        # ---------------------------------------------------------------
+        # Carte programme
+        # ---------------------------------------------------------------
+
+        program_container = ft.Container(
+            key=f"program-{program.id}",
+            border=program_border,
+            border_radius=12,
+            bgcolor=app_theme.colors.surface,
+            padding=app_theme.dimensions.spacing_md,
+            scale=program_scale,
+            animate_scale=ft.Animation(
+                duration=ANIMATION_DURATION,
+                curve=ft.AnimationCurve.EASE_OUT,
+            ),
+            ink=True,
+            ink_color=app_theme.colors.text_primary,
+        )
+
+        # ---------------------------------------------------------------
+        # Pression
+        # ---------------------------------------------------------------
+
+        program_container.on_tap_down = (
+            lambda e, program_id=program.id:
+                press_item(("program", program_id))
+        )
+
+        # ---------------------------------------------------------------
+        # Clic sur la carte
+        #
+        # IMPORTANT :
+        # Un clic sur la carte sélectionne/désélectionne le programme.
+        # ---------------------------------------------------------------
+
+        program_container.on_click = click_program_card(
+            program.id
+        )
+
+        # ---------------------------------------------------------------
+        # Contenu de la carte
+        # ---------------------------------------------------------------
+
+        program_container.content = ft.Column(
+            controls=[
+                # -----------------------------------------------------------
+                # En-tête
+                # -----------------------------------------------------------
+
+                ft.Row(
+                    controls=[
+                        ft.Text(
+                            value=program.name,
+                            size=app_theme.typography.title_size,
+                            weight=ft.FontWeight.BOLD,
+                            color=app_theme.colors.text_primary,
+                        ),
+                        ft.Container(
+                            expand=True,
+                        ),
+                        ft.Text(
+                            value=(
+                                "✓ Sélectionné"
+                                if checked
+                                else ""
+                            ),
+                            size=app_theme.typography.small_size,
+                            weight=ft.FontWeight.BOLD,
+                            color=app_theme.colors.primary,
+                        ),
+                    ],
+                    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                ),
+
+                # -----------------------------------------------------------
+                # Checkbox
+                #
+                # Elle reste disponible pour les utilisateurs qui
+                # préfèrent utiliser explicitement la case.
+                #
+                # On utilise on_change pour éviter de rendre le clic
+                # de la checkbox dépendant du clic de la carte.
+                # -----------------------------------------------------------
+
+                ft.Checkbox(
+                    label="Inclure ce programme",
+                    value=checked,
+                    on_change=toggle_program(program.id),
+                ),
+
+                # -----------------------------------------------------------
+                # Description
+                # -----------------------------------------------------------
+
+                ft.Text(
+                    value=program.description,
+                    size=app_theme.typography.body_size,
+                    color=app_theme.colors.text_secondary,
+                ),
+
+                # -----------------------------------------------------------
+                # Informations
+                # -----------------------------------------------------------
+
+                ft.Row(
+                    controls=[
+                        ft.Text(
+                            value=f"{exercise_count} exercices",
+                            color=app_theme.colors.text_primary,
+                        ),
+                        ft.Text(
+                            value=(
+                                f"Premier exo #{first_exercise}"
+                                if first_exercise is not None
+                                else "Aucun exercice"
+                            ),
+                            color=app_theme.colors.text_muted,
+                        ),
+                    ],
+                    wrap=True,
+                    spacing=app_theme.dimensions.spacing_sm,
+                ),
+            ],
+            spacing=app_theme.dimensions.spacing_sm,
+        )
+
+        program_cards.append(
+            program_container
+        )
+
+    # -----------------------------------------------------------------------
+    # Contenu principal
+    # -----------------------------------------------------------------------
+
     main_content = ft.Column(
         controls=[
             ft.Text(
@@ -186,14 +766,46 @@ def WorkoutSelectPage():
             ),
             ft.Text(
                 value=(
-                    "Sélectionnez un ou plusieurs programmes "
-                    "avant de lancer la séance."
+                    "Sélectionnez un preset ou choisissez "
+                    "vos programmes individuellement."
                 ),
                 size=app_theme.typography.body_size,
                 color=app_theme.colors.text_secondary,
                 text_align=ft.TextAlign.CENTER,
             ),
-            *([warning] if warning is not None else []),
+
+            *(
+                [warning]
+                if warning is not None
+                else []
+            ),
+
+            # ---------------------------------------------------------------
+            # PRESETS
+            # ---------------------------------------------------------------
+
+            SystemWindow(
+                title="Presets",
+                content=ft.Column(
+                    controls=[
+                        ft.Text(
+                            value=(
+                                "Un preset remplace la sélection actuelle "
+                                "par les programmes correspondants."
+                            ),
+                            size=app_theme.typography.small_size,
+                            color=app_theme.colors.text_muted,
+                        ),
+                        *preset_cards,
+                    ],
+                    spacing=app_theme.dimensions.spacing_sm,
+                ),
+            ),
+
+            # ---------------------------------------------------------------
+            # SÉLECTION MANUELLE
+            # ---------------------------------------------------------------
+
             ft.ResponsiveRow(
                 columns=12,
                 controls=[
@@ -223,32 +835,20 @@ def WorkoutSelectPage():
         spacing=app_theme.dimensions.spacing_md,
     )
 
+    # -----------------------------------------------------------------------
+    # Navigation
+    # -----------------------------------------------------------------------
 
     def go_right():
         page.navigate("/home")
-
-
-    # def go_left():
-    #     page.navigate("/home/workout/select")
-
-
-    # def go_down():
-    #     page.navigate("/home/history")
-
-
-    # def go_up():
-    #     page.navigate("/home/library")
-
 
     content = SwipeNavigator(
         SystemWindow(
             title="Séances disponibles",
             content=main_content,
         ),
-        on_swipe_left=go_right
+        on_swipe_left=go_right,
     )
-
-
 
     return page_content_shell(
         route=ft.use_view_path(),
@@ -256,760 +856,3 @@ def WorkoutSelectPage():
         show_navigation=False,
         can_pop=True,
     )
-
-
-
-
-# """Vue spatiale de sélection des programmes."""
-
-# from __future__ import annotations
-
-# import flet as ft
-
-# from app.contexts import (
-#     AppStateContext,
-#     ServicesContext,
-# )
-# from ui.components.system.system_button import SystemButton
-# from ui.components.system.system_window import SystemWindow
-# from ui.spatial.navigation import SpatialNavigation
-# from ui.spatial.window import SpatialWindow
-# from ui.theme.app_theme import app_theme
-
-
-# # =====================================================================
-# # WORKOUT SELECT
-# # =====================================================================
-
-
-# @ft.component
-# def WorkoutSelectPage(
-#     navigation: SpatialNavigation,
-# ):
-#     """
-#     Vue racine du workspace de sélection des séances.
-
-#     Cette vue ne connaît pas le routeur de l'application.
-
-#     Elle possède uniquement la logique nécessaire pour :
-#         - récupérer les programmes ;
-#         - gérer la sélection ;
-#         - effacer la sélection ;
-#         - créer une séance ;
-#         - ouvrir le détail d'un programme.
-#     """
-
-#     # -----------------------------------------------------------------
-#     # CONTEXTES
-#     # -----------------------------------------------------------------
-
-#     state = ft.use_context(
-#         AppStateContext
-#     )
-
-#     services = ft.use_context(
-#         ServicesContext
-#     )
-
-#     if state is None:
-#         raise RuntimeError(
-#             "Le contexte AppState n'est pas disponible."
-#         )
-
-#     if services is None:
-#         raise RuntimeError(
-#             "Le contexte AppServices n'est pas disponible."
-#         )
-
-#     # -----------------------------------------------------------------
-#     # DONNÉES
-#     # -----------------------------------------------------------------
-
-#     programs = services.catalog.list_programs()
-
-#     selected_ids = set(
-#         state.selected_program_ids
-#     )
-
-#     selected_count = len(
-#         selected_ids
-#     )
-
-#     # -----------------------------------------------------------------
-#     # ACTIONS
-#     # -----------------------------------------------------------------
-
-#     def toggle_program(
-#         program_id: int,
-#     ):
-#         """
-#         Retourne le handler de sélection d'un programme.
-#         """
-
-#         def handler(e):
-
-#             checked = bool(
-#                 e.control.value
-#             )
-
-#             current = set(
-#                 state.selected_program_ids
-#             )
-
-#             if checked:
-#                 current.add(program_id)
-#             else:
-#                 current.discard(program_id)
-
-#             # On conserve l'ordre du catalogue.
-#             state.selected_program_ids = tuple(
-#                 program.id
-#                 for program in programs
-#                 if program.id in current
-#             )
-
-#         return handler
-
-#     def clear_selection(
-#         e,
-#     ):
-#         """
-#         Réinitialise complètement la sélection.
-#         """
-
-#         state.selected_program_ids = ()
-
-#         state.status_message = (
-#             "Sélection réinitialisée."
-#         )
-
-#     def launch_workout(
-#         e,
-#     ):
-#         """
-#         Crée la séance à partir de la sélection actuelle.
-#         """
-
-#         if not state.selected_program_ids:
-
-#             state.status_message = (
-#                 "Sélectionnez au moins un programme."
-#             )
-
-#             return
-
-#         services.workout.start(
-#             state
-#         )
-
-#         state.status_message = (
-#             "Séance créée."
-#         )
-
-#     def open_program(
-#         program,
-#     ):
-#         """
-#         Ouvre le programme dans une nouvelle vue
-#         de la stack locale.
-#         """
-
-#         navigation.push(
-#             ProgramDetailView(
-#                 program=program,
-#                 navigation=navigation,
-#             )
-#         )
-
-#     # -----------------------------------------------------------------
-#     # PROGRAMMES
-#     # -----------------------------------------------------------------
-
-#     program_views = []
-
-#     for program in programs:
-
-#         is_selected = (
-#             program.id in selected_ids
-#         )
-
-#         program_views.append(
-#             _ProgramCard(
-#                 program=program,
-#                 selected=is_selected,
-#                 on_toggle=toggle_program(
-#                     program.id
-#                 ),
-#                 on_open=lambda e, p=program: (
-#                     open_program(p)
-#                 ),
-#             )
-#         )
-
-#     # -----------------------------------------------------------------
-#     # ETAT DE SELECTION
-#     # -----------------------------------------------------------------
-
-#     if selected_count == 0:
-
-#         selection_text = (
-#             "Aucun programme sélectionné"
-#         )
-
-#         selection_color = (
-#             app_theme.colors.text_muted
-#         )
-
-#     elif selected_count == 1:
-
-#         selection_text = (
-#             "1 programme sélectionné"
-#         )
-
-#         selection_color = (
-#             app_theme.colors.primary
-#         )
-
-#     else:
-
-#         selection_text = (
-#             f"{selected_count} programmes sélectionnés"
-#         )
-
-#         selection_color = (
-#             app_theme.colors.primary
-#         )
-
-#     # -----------------------------------------------------------------
-#     # AVERTISSEMENT SEANCE ACTIVE
-#     # -----------------------------------------------------------------
-
-#     active_workout = None
-
-#     if state.current_workout is not None:
-
-#         active_workout = ft.Container(
-#             padding=12,
-#             border_radius=8,
-#             bgcolor="#211A0A",
-#             content=ft.Column(
-#                 spacing=6,
-#                 controls=[
-#                     ft.Text(
-#                         value="Séance en cours",
-#                         size=15,
-#                         weight=ft.FontWeight.BOLD,
-#                         color=(
-#                             app_theme.colors.warning
-#                         ),
-#                     ),
-
-#                     ft.Text(
-#                         value=(
-#                             "Une séance est déjà ouverte."
-#                         ),
-#                         size=13,
-#                         color=(
-#                             app_theme.colors.text_secondary
-#                         ),
-#                     ),
-
-#                     SystemButton(
-#                         content="Reprendre",
-#                         variant="secondary",
-#                         on_click=lambda e: (
-#                             setattr(
-#                                 state,
-#                                 "status_message",
-#                                 "Séance active."
-#                             )
-#                         ),
-#                     ),
-#                 ],
-#             ),
-#         )
-
-#     # -----------------------------------------------------------------
-#     # EN-TETE
-#     # -----------------------------------------------------------------
-
-#     header = ft.Container(
-#         padding=ft.Padding.only(
-#             left=4,
-#             right=4,
-#             top=2,
-#             bottom=4,
-#         ),
-#         content=ft.Column(
-#             spacing=4,
-#             controls=[
-#                 ft.Text(
-#                     value="CHOIX DE LA SÉANCE",
-#                     size=22,
-#                     weight=ft.FontWeight.BOLD,
-#                     color=(
-#                         app_theme.colors.text_primary
-#                     ),
-#                     text_align=ft.TextAlign.CENTER,
-#                 ),
-
-#                 ft.Text(
-#                     value=(
-#                         "Sélectionnez les programmes "
-#                         "à inclure."
-#                     ),
-#                     size=13,
-#                     color=(
-#                         app_theme.colors.text_secondary
-#                     ),
-#                     text_align=ft.TextAlign.CENTER,
-#                 ),
-
-#                 ft.Container(
-#                     padding=8,
-#                     bgcolor="#111111",
-#                     border_radius=8,
-#                     content=ft.Text(
-#                         value=selection_text,
-#                         size=13,
-#                         weight=ft.FontWeight.BOLD,
-#                         color=selection_color,
-#                         text_align=ft.TextAlign.CENTER,
-#                     ),
-#                 ),
-#             ],
-#         ),
-#     )
-
-#     # -----------------------------------------------------------------
-#     # LISTE DES PROGRAMMES
-#     # -----------------------------------------------------------------
-
-#     if program_views:
-
-#         programs_list = ft.ListView(
-#             expand=True,
-#             spacing=8,
-#             controls=program_views,
-#             auto_scroll=False,
-#         )
-
-#     else:
-
-#         programs_list = ft.Container(
-#             expand=True,
-#             alignment=ft.Alignment.CENTER,
-#             content=ft.Column(
-#                 horizontal_alignment=(
-#                     ft.CrossAxisAlignment.CENTER
-#                 ),
-#                 spacing=8,
-#                 controls=[
-#                     ft.Icon(
-#                         ft.Icons.INBOX_OUTLINED,
-#                         size=36,
-#                         color=(
-#                             app_theme.colors.text_muted
-#                         ),
-#                     ),
-
-#                     ft.Text(
-#                         value="Aucun programme disponible.",
-#                         size=14,
-#                         color=(
-#                             app_theme.colors.text_muted
-#                         ),
-#                         text_align=ft.TextAlign.CENTER,
-#                     ),
-#                 ],
-#             ),
-#         )
-
-#     # -----------------------------------------------------------------
-#     # ACTIONS
-#     # -----------------------------------------------------------------
-
-#     actions = ft.Container(
-#         padding=ft.Padding.only(
-#             top=8,
-#             bottom=2,
-#         ),
-#         content=ft.Column(
-#             spacing=6,
-#             controls=[
-#                 SystemButton(
-#                     content="Créer la séance",
-#                     on_click=launch_workout,
-#                 ),
-
-#                 SystemButton(
-#                     content="Effacer la sélection",
-#                     variant="secondary",
-#                     on_click=clear_selection,
-#                 ),
-#             ],
-#         ),
-#     )
-
-#     # -----------------------------------------------------------------
-#     # CONTENU
-#     # -----------------------------------------------------------------
-
-#     content_controls = [
-#         header,
-#     ]
-
-#     if active_workout is not None:
-#         content_controls.append(
-#             active_workout
-#         )
-
-#     content_controls.extend(
-#         [
-#             ft.Divider(
-#                 height=1,
-#                 color="#222222",
-#             ),
-
-#             ft.Container(
-#                 expand=True,
-#                 content=programs_list,
-#             ),
-
-#             ft.Divider(
-#                 height=1,
-#                 color="#222222",
-#             ),
-
-#             actions,
-#         ]
-#     )
-
-#     # -----------------------------------------------------------------
-#     # FENETRE SPATIALE
-#     # -----------------------------------------------------------------
-
-#     return SpatialWindow(
-#         title="SÉLECTION DE LA SÉANCE",
-#         left=14,
-#         top=24,
-#         width=330,
-#         height=650,
-#         content=ft.Container(
-#             expand=True,
-#             padding=14,
-#             bgcolor="#080808",
-#             content=ft.Column(
-#                 expand=True,
-#                 spacing=8,
-#                 controls=content_controls,
-#             ),
-#         ),
-#     )
-
-
-# # =====================================================================
-# # PROGRAM CARD
-# # =====================================================================
-
-
-# @ft.component
-# def _ProgramCard(
-#     program,
-#     selected: bool,
-#     on_toggle,
-#     on_open,
-# ):
-#     """
-#     Carte compacte représentant un programme.
-
-#     Cette carte est volontairement simple :
-#         - sélection ;
-#         - nom ;
-#         - nombre d'exercices ;
-#         - description ;
-#         - accès au détail.
-#     """
-
-#     exercise_count = len(
-#         program.exercises
-#     )
-
-#     # ---------------------------------------------------------------
-#     # COULEUR
-#     # ---------------------------------------------------------------
-
-#     if selected:
-
-#         background = "#101A14"
-#         border_color = (
-#             app_theme.colors.primary
-#         )
-
-#     else:
-
-#         background = "#111111"
-#         border_color = "#222222"
-
-#     # ---------------------------------------------------------------
-#     # INFORMATIONS
-#     # ---------------------------------------------------------------
-
-#     information = ft.Column(
-#         expand=True,
-#         spacing=3,
-#         controls=[
-#             ft.Text(
-#                 value=program.name,
-#                 size=15,
-#                 weight=ft.FontWeight.BOLD,
-#                 color=(
-#                     app_theme.colors.text_primary
-#                 ),
-#             ),
-
-#             ft.Text(
-#                 value=(
-#                     f"{exercise_count} "
-#                     f"{'exercice' if exercise_count == 1 else 'exercices'}"
-#                 ),
-#                 size=12,
-#                 color=(
-#                     app_theme.colors.text_muted
-#                 ),
-#             ),
-
-#             ft.Text(
-#                 value=program.description,
-#                 size=12,
-#                 max_lines=2,
-#                 overflow=ft.TextOverflow.ELLIPSIS,
-#                 color=(
-#                     app_theme.colors.text_secondary
-#                 ),
-#             ),
-#         ],
-#     )
-
-#     # ---------------------------------------------------------------
-#     # CHECKBOX
-#     # ---------------------------------------------------------------
-
-#     checkbox = ft.Checkbox(
-#         value=selected,
-#         on_change=on_toggle,
-#     )
-
-#     # ---------------------------------------------------------------
-#     # DETAIL
-#     # ---------------------------------------------------------------
-
-#     details_button = ft.IconButton(
-#         icon=ft.Icons.CHEVRON_RIGHT,
-#         icon_size=20,
-#         tooltip="Voir le programme",
-#         on_click=on_open,
-#     )
-
-#     # ---------------------------------------------------------------
-#     # CARTE
-#     # ---------------------------------------------------------------
-
-#     return ft.Container(
-#         padding=10,
-#         bgcolor=background,
-#         border=ft.Border.all(
-#             1,
-#             border_color,
-#         ),
-#         border_radius=8,
-#         animate=ft.Animation(
-#             duration=180,
-#             curve=ft.AnimationCurve.EASE_OUT,
-#         ),
-#         content=ft.Row(
-#             vertical_alignment=(
-#                 ft.CrossAxisAlignment.CENTER
-#             ),
-#             controls=[
-#                 checkbox,
-
-#                 information,
-
-#                 details_button,
-#             ],
-#         ),
-#     )
-
-
-# # =====================================================================
-# # PROGRAM DETAIL
-# # =====================================================================
-
-
-# @ft.component
-# def ProgramDetailView(
-#     program,
-#     navigation: SpatialNavigation,
-# ):
-#     """
-#     Vue détaillée d'un programme.
-
-#     Cette vue est empilée au-dessus de WorkoutSelectPage.
-#     """
-
-#     exercise_controls = []
-
-#     for index, exercise in enumerate(
-#         program.exercises,
-#         start=1,
-#     ):
-
-#         exercise_controls.append(
-#             ft.Container(
-#                 padding=10,
-#                 bgcolor="#111111",
-#                 border_radius=8,
-#                 content=ft.Row(
-#                     spacing=10,
-#                     controls=[
-#                         ft.Text(
-#                             value=f"{index}.",
-#                             size=13,
-#                             color=(
-#                                 app_theme.colors.text_muted
-#                             ),
-#                         ),
-
-#                         ft.Text(
-#                             value=(
-#                                 f"Exercice "
-#                                 f"#{exercise.exercise_id}"
-#                             ),
-#                             size=14,
-#                             color=(
-#                                 app_theme.colors.text_primary
-#                             ),
-#                         ),
-#                     ],
-#                 ),
-#             )
-#         )
-
-#     if not exercise_controls:
-
-#         exercise_controls.append(
-#             ft.Container(
-#                 padding=16,
-#                 content=ft.Text(
-#                     value=(
-#                         "Aucun exercice dans "
-#                         "ce programme."
-#                     ),
-#                     color=(
-#                         app_theme.colors.text_muted
-#                     ),
-#                     text_align=ft.TextAlign.CENTER,
-#                 ),
-#             )
-#         )
-
-#     # -----------------------------------------------------------------
-#     # CONTENU
-#     # -----------------------------------------------------------------
-
-#     content = ft.Container(
-#         expand=True,
-#         padding=14,
-#         bgcolor="#080808",
-#         content=ft.Column(
-#             expand=True,
-#             spacing=10,
-#             controls=[
-#                 # -----------------------------------------------------
-#                 # RETOUR
-#                 # -----------------------------------------------------
-
-#                 SystemButton(
-#                     content="← Retour",
-#                     variant="secondary",
-#                     on_click=lambda e: (
-#                         navigation.back()
-#                     ),
-#                 ),
-
-#                 # -----------------------------------------------------
-#                 # INFORMATIONS
-#                 # -----------------------------------------------------
-
-#                 ft.Container(
-#                     padding=4,
-#                     content=ft.Column(
-#                         spacing=5,
-#                         controls=[
-#                             ft.Text(
-#                                 value=program.name,
-#                                 size=22,
-#                                 weight=ft.FontWeight.BOLD,
-#                                 color=(
-#                                     app_theme.colors.text_primary
-#                                 ),
-#                             ),
-
-#                             ft.Text(
-#                                 value=program.description,
-#                                 size=13,
-#                                 color=(
-#                                     app_theme.colors.text_secondary
-#                                 ),
-#                             ),
-
-#                             ft.Text(
-#                                 value=(
-#                                     f"{len(program.exercises)} "
-#                                     f"{'exercice' if len(program.exercises) == 1 else 'exercices'}"
-#                                 ),
-#                                 size=12,
-#                                 color=(
-#                                     app_theme.colors.text_muted
-#                                 ),
-#                             ),
-#                         ],
-#                     ),
-#                 ),
-
-#                 ft.Divider(
-#                     height=1,
-#                     color="#222222",
-#                 ),
-
-#                 # -----------------------------------------------------
-#                 # EXERCICES
-#                 # -----------------------------------------------------
-
-#                 ft.Text(
-#                     value="EXERCICES",
-#                     size=13,
-#                     weight=ft.FontWeight.BOLD,
-#                     color=(
-#                         app_theme.colors.text_secondary
-#                     ),
-#                 ),
-
-#                 ft.ListView(
-#                     expand=True,
-#                     spacing=7,
-#                     controls=exercise_controls,
-#                 ),
-#             ],
-#         ),
-#     )
-
-#     return SpatialWindow(
-#         title=program.name,
-#         left=14,
-#         top=24,
-#         width=330,
-#         height=650,
-#         content=content,
-#     )

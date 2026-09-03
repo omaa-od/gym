@@ -45,7 +45,7 @@ BACKUP_DIRECTORY = APP_DATA_DIR / "backups"
 CACHE_DIRECTORY = APP_CACHE_DIR
 SEED_DIRECTORY = ASSETS_DIR / "seed"
 EXERCISES_SEED_PATH = SEED_DIRECTORY / "exercises.json"
-PROGRAMS_SEED_PATH = SEED_DIRECTORY / "programs2.json"
+PROGRAMS_SEED_PATH = SEED_DIRECTORY / "programs.json"
 
 
 def ensure_directories() -> None:

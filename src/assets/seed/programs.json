@@ -1,87 +1,232 @@
-{
-  "Back 1": [
-    {
-      "id": 41,
-      "sets": 2,
-      "rest": 90,
-      "comment": "Primer"
-    },
-    {
-      "id": 43,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "Form Failure"
-    },
-    {
-      "id": 2,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "+ partials"
-    },
-    {
-      "id": 42,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "+ eccentric only"
-    },
-    {
-      "id": 44,
-      "sets": 1,
-      "rest": [60, 180],
-      "comment": "Failure"
-    },
-    {
-      "id": 1,
-      "sets": 1,
-      "rest": [60, 180],
-      "comment": "Failure + partials"
-    }
-  ],
-  "Chest 1": [
-    {
-      "id": 41,
-      "sets": 2,
-      "rest": 90,
-      "comment": "Primer"
-    },
-    {
-      "id": 4,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "Form Failure [5-8]"
-    },
-    {
-      "id": 3,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "+ partials"
-    },
-    {
-      "id": 42,
-      "sets": 3,
-      "rest": [60, 180],
-      "comment": "+ eccentric only"
-    },
-    {
-      "id": 44,
-      "sets": 1,
-      "rest": [60, 180],
-      "comment": "Failure"
-    },
-    {
-      "id": 1,
-      "sets": 1,
-      "rest": [60, 180],
-      "comment": "Failure + partials"
-    }
-  ],
+[
+  {
+    "id": 1,
+    "name": "Dos A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Dos B",
+    "description": "Séance jambes avec travail dominant sur les bases.",
+    "exercises": [
+      {"exercise_id": 8, "target_sets": 4, "rest": 150, "comment": "Pieds largeur épaules"},
+      {"exercise_id": 9, "target_sets": 3, "rest": 120, "comment": "Dos neutre"},
+      {"exercise_id": 7, "target_sets": 3, "rest": 75, "comment": "Concentration"}
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Biceps A",
+    "description": "Volume dos / biceps avec accent sur la technique.",
+    "exercises": [
+      {"exercise_id": 4, "target_sets": 3, "rest": 90, "comment": "Coude proche du buste"},
+      {"exercise_id": 3, "target_sets": 4, "rest": 90, "comment": "Amplitude complète"},
+      {"exercise_id": 7, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Biceps B",
+    "description": "Développés et deltoïdes avec progression simple.",
+    "exercises": [
+      {"exercise_id": 2, "target_sets": 3, "rest": 120, "comment": "Inclinaison modérée"},
+      {"exercise_id": 10, "target_sets": 3, "rest": 90, "comment": "Gainage strict"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Avant-bras A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Avant-bras B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Pectoraux A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Pectoraux B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Pectoraux C",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Triceps A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Triceps B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Triceps C",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Épaules A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Épaules B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Épaules C",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Jambes A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Jambes B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Abdos A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Abdos B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Cou A",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Cou B",
+    "description": "Routine orientée poitrine / tirage horizontal.",
+    "exercises": [
+      {"exercise_id": 1, "target_sets": 2, "rest": [120, 150], "rep_range": [2,5],"comment": "Contrôle et amplitude"},
+      {"exercise_id": 3, "target_sets": 3, "rest": 90, "comment": "Prise neutre conseillée"},
+      {"exercise_id": 5, "target_sets": 4, "rest": 75, "comment": "Partials autorisés en fin de série"},
+      {"exercise_id": 6, "target_sets": 3, "rest": 60, "comment": null}
+    ]
+  }
 
-  "Lower A": [
-    {
-      "id": 5,
-      "sets": 3,
-      "rest": 150,
-      "comment": ""
-    }
-  ]
-}
+  
+]
