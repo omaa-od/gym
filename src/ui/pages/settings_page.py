@@ -1,31 +1,61 @@
-import flet as ft
+"""Test minimal de dialogue Flet."""
 
-from app.contexts import AppStateContext
-from ui.pages.shared import placeholder_view
-from ui.components.system.system_button import SystemButton
+from __future__ import annotations
+
+import flet as ft
 
 
 @ft.component
 def SettingsPage():
-    state = ft.use_context(AppStateContext)
-    if state is None:
-        raise RuntimeError("AppStateContext n'est pas disponible.")
+    """Page minimale pour tester un AlertDialog."""
 
-    def toggle_animations(e) -> None:
-        state.animations_enabled = not state.animations_enabled
+    page = ft.context.page
 
-    return placeholder_view(
-        title="Paramètres",
-        route=ft.use_view_path(),
-        description=(
-            "Animations activées"
-            if state.animations_enabled
-            else "Animations désactivées"
-        ),
-        actions=[
-            SystemButton(
-                content="Basculer les animations",
-                on_click=toggle_animations,
-            )
+    print("\n========== SETTINGS TEST ==========")
+    print(f"[DEBUG] page = {page}")
+
+    def open_dialog(e: ft.Event[ft.Button]) -> None:
+        print("\n[DEBUG] >>> open_dialog()")
+        print("[DEBUG] création du AlertDialog")
+
+        dialog = ft.AlertDialog(
+            modal=True,
+            title=ft.Text("Test de dialogue"),
+            content=ft.Text(
+                "Si tu vois cette fenêtre, "
+                "les dialogues Flet fonctionnent."
+            ),
+            actions=[
+                ft.TextButton(
+                    content="Fermer",
+                    on_click=lambda e: page.pop_dialog(),
+                ),
+            ],
+        )
+
+        print(f"[DEBUG] dialog = {dialog}")
+        print(f"[DEBUG] overlay AVANT = {page.overlay}")
+
+        page.show_dialog(dialog)
+
+        print(f"[DEBUG] overlay APRÈS = {page.overlay}")
+        print("[DEBUG] <<< open_dialog()")
+
+    return ft.Column(
+        controls=[
+            ft.Text(
+                "TEST DIALOGUE FLET",
+                size=30,
+                weight=ft.FontWeight.BOLD,
+            ),
+            ft.Text(
+                "Cette page ne fait absolument rien "
+                "d'autre que tester AlertDialog."
+            ),
+            ft.Divider(),
+            ft.Button(
+                content="OUVRIR LE DIALOGUE",
+                on_click=open_dialog,
+            ),
         ],
     )

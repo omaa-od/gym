@@ -132,6 +132,24 @@ def list_all() -> tuple[WorkoutRecord, ...]:
 
     return tuple(_map(row) for row in rows)
 
+def list_completed_program_snapshots() -> tuple[dict, ...]:
+    """Retourne les programmes des séances terminées, dans l'ordre chronologique."""
+    with connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                wp.workout_id,
+                wp.program_name_snapshot
+            FROM workout_program AS wp
+            JOIN workout AS w
+                ON w.id = wp.workout_id
+            WHERE w.status = 'completed'
+            ORDER BY w.started_at ASC, wp.position ASC
+            """
+        ).fetchall()
+
+    return tuple(dict(row) for row in rows)
+
 
 def list_recent(limit: int = 50) -> tuple[WorkoutRecord, ...]:
     """Retourne les dernières séances."""

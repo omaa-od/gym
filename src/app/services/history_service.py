@@ -91,30 +91,18 @@ class HistoryService:
         completed_cycle_count = 0
         current_cycle: set[str] = set()
 
-        workouts = workout_repository.list_all()
-
-        # list_all() retourne les séances de la plus récente à la plus
-        # ancienne. Le calcul du cycle doit au contraire suivre le temps.
-        for workout in reversed(workouts):
-            if workout.status != "completed":
+        for program in workout_repository.list_completed_program_snapshots():
+            cycle_program = self._cycle_program_from_snapshot(
+                program.get("program_name_snapshot")
+            )
+            if cycle_program is None:
                 continue
 
-            programs = workout_repository.list_programs(workout.id)
+            current_cycle.add(cycle_program)
 
-            for program in programs:
-                cycle_program = self._cycle_program_from_snapshot(
-                    program.get("program_name_snapshot")
-                )
-
-                if cycle_program is None:
-                    continue
-
-                current_cycle.add(cycle_program)
-
-                # Le cycle est entièrement réalisé.
-                if len(current_cycle) == len(PROGRAM_CYCLE):
-                    completed_cycle_count += 1
-                    current_cycle.clear()
+            if len(current_cycle) == len(PROGRAM_CYCLE):
+                completed_cycle_count += 1
+                current_cycle.clear()
 
         return (
             completed_cycle_count,
