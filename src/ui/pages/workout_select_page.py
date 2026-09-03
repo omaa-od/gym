@@ -37,13 +37,16 @@ PRESETS = {
 # PARAMÈTRES VISUELS
 # ---------------------------------------------------------------------------
 
-PRESS_SCALE = 0.97
-ANIMATION_DURATION = 80
+# Taille d'une carte lorsqu'elle est sélectionnée.
+SELECTED_SCALE = 0.96
 
-# Couleurs utilisées uniquement pour indiquer subtilement la sélection.
-#
-# On évite volontairement d'utiliser la couleur "primary" comme fond
-# de la carte sélectionnée : cela donnait un changement beaucoup trop fort.
+# Taille normale d'une carte.
+DEFAULT_SCALE = 1.0
+
+# Durée de l'animation de changement de taille.
+ANIMATION_DURATION = 120
+
+# Apparence de la bordure de sélection.
 SELECTED_BORDER_WIDTH = 2
 DEFAULT_BORDER_WIDTH = 1
 
@@ -70,7 +73,10 @@ def WorkoutSelectPage():
 
     # Preset actuellement actif.
     #
-    # None signifie que la sélection actuelle est manuelle.
+    # Exemple :
+    # ("Dos", "A")
+    #
+    # None signifie qu'aucun preset n'est actif.
     active_preset, set_active_preset = ft.use_state(None)
 
     # Variante actuellement choisie pour chaque preset.
@@ -81,16 +87,6 @@ def WorkoutSelectPage():
             "Jambes": "A",
         }
     )
-
-    # Élément actuellement pressé.
-    #
-    # Valeurs possibles :
-    #   ("preset", "Dos")
-    #   ("program", 12)
-    #   None
-    #
-    # Cet état est utilisé uniquement pour l'animation de pression.
-    pressed_item, set_pressed_item = ft.use_state(None)
 
     # -----------------------------------------------------------------------
     # Utilitaires
@@ -123,35 +119,14 @@ def WorkoutSelectPage():
         )
 
     # -----------------------------------------------------------------------
-    # Animation de pression
-    # -----------------------------------------------------------------------
-
-    def press_item(item):
-        """
-        Active l'état visuel de pression.
-
-        Aucun contrôle n'est modifié directement.
-        """
-
-        set_pressed_item(item)
-
-    def release_item():
-        """
-        Désactive l'état visuel de pression.
-        """
-
-        set_pressed_item(None)
-
-    # -----------------------------------------------------------------------
-    # Sélection manuelle d'un programme
+    # Sélection manuelle via Checkbox
     # -----------------------------------------------------------------------
 
     def toggle_program(program_id: int):
         """
         Sélectionne ou désélectionne un programme.
 
-        Cette fonction est utilisée aussi bien par la carte que par
-        la Checkbox.
+        Cette fonction est utilisée par la Checkbox.
         """
 
         def handler(e):
@@ -164,25 +139,22 @@ def WorkoutSelectPage():
 
             state.selected_program_ids = get_ordered_ids(current)
 
-            # Toute modification manuelle signifie qu'on n'est plus
-            # sur un preset.
+            # Toute modification manuelle désactive le preset actif.
             set_active_preset(None)
-
-            # Fin de l'animation de pression.
-            release_item()
 
         return handler
 
     # -----------------------------------------------------------------------
-    # Gestion du clic sur une carte programme
+    # Clic sur une carte programme
     # -----------------------------------------------------------------------
 
     def click_program_card(program_id: int):
         """
-        Handler de clic de la carte programme.
+        Sélectionne ou désélectionne un programme.
 
-        Un clic sélectionne.
-        Un second clic désélectionne.
+        Un clic :
+            non sélectionné -> sélectionné
+            sélectionné     -> désélectionné
         """
 
         def handler(e):
@@ -195,34 +167,61 @@ def WorkoutSelectPage():
 
             state.selected_program_ids = get_ordered_ids(current)
 
-            # Une sélection manuelle annule le preset actif.
+            # Une sélection manuelle désactive le preset actif.
             set_active_preset(None)
-
-            # Retour à l'échelle normale.
-            release_item()
 
         return handler
 
     # -----------------------------------------------------------------------
-    # Sélection d'un preset
+    # Sélection / désélection d'un preset
     # -----------------------------------------------------------------------
 
     def select_preset(preset_name: str):
         """
-        Sélectionne un preset.
+        Sélectionne ou désélectionne un preset.
 
-        Le preset remplace entièrement la sélection actuelle.
+        Comportement :
+
+        - preset différent de l'actif :
+            -> sélectionne le preset
+            -> remplace la sélection actuelle
+
+        - preset déjà actif :
+            -> désactive le preset
+            -> vide la sélection
         """
 
         def handler(e):
             letter = preset_letters[preset_name]
+
+            current_preset = (
+                active_preset
+                if active_preset is not None
+                else None
+            )
+
+            # ---------------------------------------------------------------
+            # Le preset est déjà actif :
+            # on le désactive.
+            # ---------------------------------------------------------------
+
+            if current_preset == (preset_name, letter):
+                state.selected_program_ids = ()
+
+                set_active_preset(None)
+
+                return
+
+            # ---------------------------------------------------------------
+            # Nouveau preset :
+            # il remplace la sélection actuelle.
+            # ---------------------------------------------------------------
 
             preset_ids = get_preset_ids(
                 preset_name,
                 letter,
             )
 
-            # Le preset remplace complètement la sélection actuelle.
             state.selected_program_ids = get_ordered_ids(
                 preset_ids
             )
@@ -230,9 +229,6 @@ def WorkoutSelectPage():
             set_active_preset(
                 (preset_name, letter)
             )
-
-            # Fin de l'animation de pression.
-            release_item()
 
         return handler
 
@@ -252,7 +248,8 @@ def WorkoutSelectPage():
             set_preset_letters(new_letters)
 
             # Si ce preset est actuellement actif,
-            # la nouvelle variante remplace immédiatement la sélection.
+            # la nouvelle variante remplace immédiatement
+            # la sélection actuelle.
             if active_preset is not None:
                 active_name, _ = active_preset
 
@@ -280,7 +277,6 @@ def WorkoutSelectPage():
         state.selected_program_ids = ()
 
         set_active_preset(None)
-        set_pressed_item(None)
 
         set_preset_letters(
             {
@@ -328,14 +324,14 @@ def WorkoutSelectPage():
             and active_preset == (preset_name, current_letter)
         )
 
-        is_pressed = (
-            pressed_item == ("preset", preset_name)
-        )
+        # -------------------------------------------------------------------
+        # Scale
+        # -------------------------------------------------------------------
 
         preset_scale = (
-            PRESS_SCALE
-            if is_pressed
-            else 1.0
+            SELECTED_SCALE
+            if is_active
+            else DEFAULT_SCALE
         )
 
         preset_ids = get_preset_ids(
@@ -349,17 +345,9 @@ def WorkoutSelectPage():
         ]
 
         # -------------------------------------------------------------------
-        # Apparence du preset
+        # Apparence
         # -------------------------------------------------------------------
 
-        # Fond identique dans les deux états.
-        #
-        # La sélection est montrée principalement par :
-        #   - une bordure plus épaisse
-        #   - une légère variation de couleur de bordure
-        #   - l'indication "✓ Sélectionné"
-        #
-        # Cela évite l'effet agressif d'un fond primary.
         if is_active:
             preset_border = ft.Border.all(
                 width=SELECTED_BORDER_WIDTH,
@@ -377,31 +365,33 @@ def WorkoutSelectPage():
             border=preset_border,
             border_radius=12,
             bgcolor=app_theme.colors.surface,
+
+            # ---------------------------------------------------------------
+            # Scale basée directement sur la sélection.
+            # ---------------------------------------------------------------
+
             scale=preset_scale,
+
             animate_scale=ft.Animation(
                 duration=ANIMATION_DURATION,
                 curve=ft.AnimationCurve.EASE_OUT,
             ),
+
             ink=True,
-            ink_color=app_theme.colors.text_primary,
+            ink_color=app_theme.colors.surface_elevated,
         )
 
         # -------------------------------------------------------------------
-        # Animation de pression
-        # -------------------------------------------------------------------
-
-        preset_container.on_tap_down = (
-            lambda e, name=preset_name:
-                press_item(("preset", name))
-        )
-
-        # -------------------------------------------------------------------
-        # Sélection du preset
+        # Clic
         # -------------------------------------------------------------------
 
         preset_container.on_click = select_preset(
             preset_name
         )
+
+        # -------------------------------------------------------------------
+        # Contenu
+        # -------------------------------------------------------------------
 
         preset_container.content = ft.Column(
             controls=[
@@ -593,17 +583,13 @@ def WorkoutSelectPage():
         )
 
         # ---------------------------------------------------------------
-        # État visuel
+        # Scale basée directement sur la sélection.
         # ---------------------------------------------------------------
 
-        is_pressed = (
-            pressed_item == ("program", program.id)
-        )
-
         program_scale = (
-            PRESS_SCALE
-            if is_pressed
-            else 1.0
+            SELECTED_SCALE
+            if checked
+            else DEFAULT_SCALE
         )
 
         # ---------------------------------------------------------------
@@ -631,29 +617,24 @@ def WorkoutSelectPage():
             border_radius=12,
             bgcolor=app_theme.colors.surface,
             padding=app_theme.dimensions.spacing_md,
+
+            # ---------------------------------------------------------------
+            # Scale basée sur la sélection.
+            # ---------------------------------------------------------------
+
             scale=program_scale,
+
             animate_scale=ft.Animation(
                 duration=ANIMATION_DURATION,
                 curve=ft.AnimationCurve.EASE_OUT,
             ),
+
             ink=True,
-            ink_color=app_theme.colors.text_primary,
+            ink_color=app_theme.colors.surface_elevated,
         )
 
         # ---------------------------------------------------------------
-        # Pression
-        # ---------------------------------------------------------------
-
-        program_container.on_tap_down = (
-            lambda e, program_id=program.id:
-                press_item(("program", program_id))
-        )
-
-        # ---------------------------------------------------------------
-        # Clic sur la carte
-        #
-        # IMPORTANT :
-        # Un clic sur la carte sélectionne/désélectionne le programme.
+        # Clic
         # ---------------------------------------------------------------
 
         program_container.on_click = click_program_card(
@@ -661,7 +642,7 @@ def WorkoutSelectPage():
         )
 
         # ---------------------------------------------------------------
-        # Contenu de la carte
+        # Contenu
         # ---------------------------------------------------------------
 
         program_container.content = ft.Column(
@@ -697,12 +678,6 @@ def WorkoutSelectPage():
 
                 # -----------------------------------------------------------
                 # Checkbox
-                #
-                # Elle reste disponible pour les utilisateurs qui
-                # préfèrent utiliser explicitement la case.
-                #
-                # On utilise on_change pour éviter de rendre le clic
-                # de la checkbox dépendant du clic de la carte.
                 # -----------------------------------------------------------
 
                 ft.Checkbox(

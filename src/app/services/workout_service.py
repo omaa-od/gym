@@ -69,6 +69,29 @@ class WorkoutService:
         )
 
         return session
+    def add_manual_exercises(
+        self,
+        state: AppState,
+        exercise_ids: tuple[int, ...],
+    ) -> None:
+        """Ajoute des exercices du catalogue à la séance active."""
+
+        session = self._require_session(state)
+
+        if not exercise_ids:
+            return
+
+        exercises = tuple(
+            self.catalog.get_exercise(exercise_id)
+            for exercise_id in exercise_ids
+        )
+
+        session.add_manual_exercises(exercises)
+
+        state.current_workout = session
+        state.status_message = (
+            f"{len(exercises)} exercice(s) ajouté(s) à la séance."
+        )
 
     def add_set(
         self,

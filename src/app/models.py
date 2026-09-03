@@ -63,9 +63,9 @@ class WorkoutExerciseRun:
     chaque occurrence reçoit donc un identifiant de session unique.
     """
     session_run_id: str
-    program_id: int
-    program_name: str
-    program_position: int
+    program_id: int | None
+    program_name: str | None
+    program_position: int | None
     exercise_id: int
     exercise_name: str
     muscle: str
@@ -276,6 +276,49 @@ class WorkoutSession:
 
     def total_volume(self) -> float:
         return sum(record.weight * record.reps for record in self.set_records)
+
+    def add_manual_exercises(
+        self,
+        exercises: tuple[CatalogExercise, ...],
+    ) -> None:
+        """Ajoute des exercices provenant de la bibliothèque.
+
+        Les exercices manuels appartiennent au groupe virtuel 0.
+        Ils ne sont associés à aucun programme SQLite.
+        """
+
+        existing_manual_runs = [
+            run
+            for run in self.exercise_runs
+            if run.program_id is None
+        ]
+
+        next_position = len(existing_manual_runs) + 1
+
+        new_runs: list[WorkoutExerciseRun] = []
+
+        for offset, exercise in enumerate(exercises):
+            position = next_position + offset
+
+            new_runs.append(
+                WorkoutExerciseRun(
+                    session_run_id=f"0-{position}-{exercise.id}",
+                    program_id=None,
+                    program_name=None,
+                    program_position=position,
+                    exercise_id=exercise.id,
+                    exercise_name=exercise.name,
+                    muscle=exercise.muscle,
+                    rep_min=exercise.rep_range[0],
+                    rep_max=exercise.rep_range[1],
+                    target_sets=3,
+                    rest_seconds=90,
+                    comment=None,
+                    select_grip=exercise.select_grip,
+                )
+            )
+
+        self.exercise_runs = self.exercise_runs + tuple(new_runs)
 
     @staticmethod
     def _format_duration(seconds: int) -> str:

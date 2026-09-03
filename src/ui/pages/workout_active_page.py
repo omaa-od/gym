@@ -188,6 +188,109 @@ def WorkoutActivePage():
             # )
         )
 
+
+
+    # -----------------------------------------------------------------------
+    # EXERCICES AJOUTÉS MANUELLEMENT
+    # -----------------------------------------------------------------------
+
+    manual_runs = tuple(
+        run
+        for run in workout.exercise_runs
+        if run.program_id is None
+    )
+
+    if manual_runs:
+        manual_cards = []
+
+        for run in manual_runs:
+            progression = services.progression.get_progression(
+                run.exercise_id,
+                grip="normal",
+                side="both",
+                target_sets=run.target_sets,
+            )
+
+            last = workout.last_set_for_run(run.session_run_id)
+
+            current_weight = (
+                f"{last.weight:g} kg"
+                if last
+                else f"{progression.working_weight:g} kg"
+            )
+
+            completed = workout.is_completed(run.session_run_id)
+
+            manual_cards.append(
+                SystemWindow(
+                    title=run.exercise_name,
+                    content=ft.Column(
+                        controls=[
+                            ft.Text(
+                                value=run.muscle,
+                                color=app_theme.colors.text_secondary,
+                            ),
+                            ft.Row(
+                                controls=[
+                                    ft.Text(
+                                        value=f"{run.target_sets} séries"
+                                    ),
+                                    ft.Text(
+                                        value=f"{run.rest_seconds} s repos"
+                                    ),
+                                    ft.Text(
+                                        value=f"{run.rep_min}-{run.rep_max} reps"
+                                    ),
+                                ],
+                                wrap=True,
+                                spacing=app_theme.dimensions.spacing_sm,
+                            ),
+                            ft.Text(
+                                value=f"Charge : {current_weight}",
+                                color=app_theme.colors.primary,
+                            ),
+                            ft.Text(
+                                value=(
+                                    "Etat : Terminé"
+                                    if completed
+                                    else "Etat : En cours"
+                                ),
+                                color=(
+                                    app_theme.colors.success
+                                    if completed
+                                    else app_theme.colors.warning
+                                ),
+                            ),
+                            SystemButton(
+                                content="Ouvrir l'exercice",
+                                on_click=lambda e, run_id=run.session_run_id:
+                                    page.navigate(
+                                        f"/home/workout/active/exercise/{run_id}"
+                                    ),
+                            ),
+                        ],
+                        spacing=app_theme.dimensions.spacing_sm,
+                    ),
+                )
+            )
+
+        sections.append(
+            ft.Column(
+                controls=[
+                    ft.Text(
+                        value="Exercices ajoutés manuellement",
+                        size=app_theme.typography.title_size,
+                        weight=app_theme.typography.title_weight,
+                        color=app_theme.colors.text_primary,
+                        text_align=ft.TextAlign.CENTER,
+                    ),
+                    *manual_cards,
+                ],
+                spacing=app_theme.dimensions.spacing_md,
+            )
+        )
+
+
     main_content = ft.Column(
         controls=[
             # ft.Text(
@@ -229,7 +332,7 @@ def WorkoutActivePage():
 
 
     def go_left():
-        page.navigate("/home/library")
+        page.navigate("/home/library/workout")
 
 
     # def go_down():

@@ -2,6 +2,8 @@
 
 import flet as ft
 
+from ui.pages.program_library_page import ProgramLibraryPage
+from ui.pages.workout_library_page import WorkoutLibraryPage
 from ui.pages.developer_page import DeveloperPage
 from ui.pages.exercise_detail_page import ExerciseDetailPage
 from ui.pages.exercise_editor_page import ExerciseEditorPage
@@ -73,19 +75,36 @@ def AppRouter():
                         component=LibraryPage,
                         children=[
                             ft.Route(
+                                path="workout",
+                                component=WorkoutLibraryPage,
+                            ),
+
+                            ft.Route(
+                                path="programs",
+                                component=ProgramLibraryPage,
+                                children=[
+                                    ft.Route(
+                                        path="new",
+                                        component=ProgramEditorPage,
+                                    ),
+                                    ft.Route(
+                                        path=":program_id/edit",
+                                        component=ProgramEditorPage,
+                                    ),
+                                ],
+                            ),
+
+                            ft.Route(
                                 path="exercises/:exercise_id",
                                 component=ExerciseDetailPage,
                                 children=[
                                     ft.Route(
                                         path="edit",
                                         component=ExerciseEditorPage,
-                                    )
+                                    ),
                                 ],
                             ),
-                            ft.Route(
-                                path="programs/:program_id/edit",
-                                component=ProgramEditorPage,
-                            ),
+
                         ],
                     ),
                     ft.Route(
@@ -104,24 +123,3 @@ def AppRouter():
     )
 
 
-
-
-
-
-# import flet as ft
-
-# from ui.spatial.shell import SpatialShell
-
-
-# @ft.component
-# def AppRouter():
-
-#     return ft.Router(
-#         routes=[
-#             ft.Route(
-#                 index=True,
-#                 component=SpatialShell,
-#             ),
-#         ],
-#         manage_views=True,
-#     )

@@ -158,6 +158,18 @@ has increased a un role précis : afficher une notification au début d'une séa
 
 
 
+# Library page
+
+/home/library
+la bibliothèque est accessible et depuis le menu et depuis le workout post selection des programmes
+depuis le menu la selection d'un exercice permet de le modifier ou supprimmer, il sera également possible d'en ajouter de nouveaux. Idem pour les programmes. 
+
+/home/library/workout
+depuis le workout la page sert à selectionner des exercices à ajouter a la séance
+la mécanique de recherche est simple : un clavier apparait, on recherche par nom d'exercice, la recherche doit faire un match type ctrl+f 
+la sélection doit se faire comme pour la selection des programmes dans la page dédiée
+les exercices selectionnés doivent etre ajoutés avec l' id de séance dans set log pour qu'il soit enregistré correctement pour cette séance 
+
 
 
 
