@@ -21,7 +21,7 @@ PRESETS = {
         "A": (1, 3, 5),
         "B": (2, 4, 6),
     },
-    "Pectoraux": {
+    "Pecs": {
         "A": (7, 10, 13),
         "B": (8, 11, 14),
         "C": (9, 12, 15),
@@ -83,7 +83,7 @@ def WorkoutSelectPage():
     preset_letters, set_preset_letters = ft.use_state(
         {
             "Dos": "A",
-            "Pectoraux": "A",
+            "Pecs": "A",
             "Jambes": "A",
         }
     )
@@ -281,7 +281,7 @@ def WorkoutSelectPage():
         set_preset_letters(
             {
                 "Dos": "A",
-                "Pectoraux": "A",
+                "Pecs": "A",
                 "Jambes": "A",
             }
         )
