@@ -10,7 +10,7 @@
         "id": 2,
         "name": "Lat Pulldown",
         "muscle": "Back",
-        "rep_range": [10, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -38,7 +38,7 @@
         "id": 6,
         "name": "Face Pull",
         "muscle": "Rear Delts",
-        "rep_range": [15, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -59,7 +59,7 @@
         "id": 9,
         "name": "Leg Press",
         "muscle": "Quadriceps",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -73,35 +73,35 @@
         "id": 11,
         "name": "Leg Curl assis",
         "muscle": "Hamstrings",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 12,
         "name": "Standing Calf Raise",
         "muscle": "Calves",
-        "rep_range": [10, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 13,
         "name": "Gainage",
         "muscle": "Core",
-        "rep_range": [30, 90],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 14,
         "name": "Machine convergente poitrine",
         "muscle": "Chest",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 15,
         "name": "Lat Pulldown unilatéral",
         "muscle": "Back",
-        "rep_range": [10, 10],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -122,28 +122,28 @@
         "id": 18,
         "name": "Pushdown corde",
         "muscle": "Triceps",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 19,
         "name": "Curl incliné",
         "muscle": "Biceps",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 20,
         "name": "Bulgarian Split Squat",
         "muscle": "Quadriceps",
-        "rep_range": [10, 10],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 21,
         "name": "Leg Curl",
         "muscle": "Hamstrings",
-        "rep_range": [12, 12],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -157,14 +157,14 @@
         "id": 23,
         "name": "Pullover câble",
         "muscle": "Back",
-        "rep_range": [15, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 24,
         "name": "Row poitrine appuyée",
         "muscle": "Back",
-        "rep_range": [10, 10],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -178,35 +178,35 @@
         "id": 26,
         "name": "DB Shrug",
         "muscle": "Traps",
-        "rep_range": [15, 20],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 27,
         "name": "DB Wrist Curls",
         "muscle": "Forearms",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 28,
         "name": "DB Wrist Extensions",
         "muscle": "Forearms",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 29,
         "name": "Neck Curls",
         "muscle": "Neck",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 30,
         "name": "Cable Crunch",
         "muscle": "Abs",
-        "rep_range": [20, 25],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -241,7 +241,7 @@
         "id": 35,
         "name": "Lunges",
         "muscle": "Glutes",
-        "rep_range": [20, 30],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -255,21 +255,21 @@
         "id": 37,
         "name": "Press down (bar)",
         "muscle": "Triceps",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 38,
         "name": "Cable Kickbacks",
         "muscle": "Triceps",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
         "id": 39,
         "name": "Overhead Cable Triceps Extension",
         "muscle": "Triceps",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -283,7 +283,7 @@
         "id": 41,
         "name": "Scap pulldown",
         "muscle": "Back",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -318,7 +318,7 @@
         "id": 46,
         "name": "External rotation",
         "muscle": "Back",
-        "rep_range": [10, 15],
+        "rep_range": [6, 12],
         "select_grip": false
     },
     {
@@ -332,6 +332,27 @@
         "id": 48,
         "name": "Seated Leg Curls",
         "muscle": "Hamstrings",
+        "rep_range": [6, 12],
+        "select_grip": false
+    },
+    {
+        "id": 49,
+        "name": "EZ bar curls",
+        "muscle": "Biceps",
+        "rep_range": [6, 8],
+        "select_grip": false
+    },
+    {
+        "id": 50,
+        "name": "Hammer preacher curl",
+        "muscle": "Biceps",
+        "rep_range": [6, 12],
+        "select_grip": false
+    },
+    {
+        "id": 51,
+        "name": "Inverse Zottman curl",
+        "muscle": "Biceps",
         "rep_range": [6, 12],
         "select_grip": false
     }

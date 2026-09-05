@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import flet as ft
 
-
 from ui.components.system.swipe_navigator import SwipeNavigator
 from app.contexts import ServicesContext, AppStateContext
 from ui.components.system.system_button import SystemButton
 from ui.components.system.system_window import SystemWindow
+from ui.components.system.system_popup import SystemPopup
 from ui.components.workout.progression_badge import ProgressionBadge
 from ui.components.workout.set_card import SetCard
 from ui.pages.shared import page_content_shell
@@ -21,21 +21,17 @@ def WorkoutExercisePage():
     page = ft.context.page
 
     state = ft.use_context(AppStateContext)
-
     services = ft.use_context(ServicesContext)
 
     if state is None:
-
         raise RuntimeError("Le contexte AppState n'est pas disponible.")
 
     if services is None:
-
         raise RuntimeError(
             "Le contexte des services n'est pas disponible."
         )
 
     params = ft.use_route_params()
-
     session_run_id = params.get("exercise_id", "")
 
     workout = state.current_workout
@@ -111,22 +107,11 @@ def WorkoutExercisePage():
 
     side, set_side = ft.use_state("both")
 
-    last_set = workout.last_set_for_run(
-        run.session_run_id
-    )
-
     current_reps, set_current_reps = ft.use_state("")
-
     current_rir, set_current_rir = ft.use_state("")
-
     partials, set_partials = ft.use_state("")
-
     eccentrics, set_eccentrics = ft.use_state("")
 
-    # Valeur utilisée par l'application.
-    #
-    # "normal" = prise imposée pour un exercice unilatéral
-    # "supination", "neutral", "pronation" = prises bilatérales
     initial_grip = (
         "normal"
         if not run.select_grip
@@ -135,25 +120,16 @@ def WorkoutExercisePage():
 
     grip, set_grip = ft.use_state(initial_grip)
 
-    # Mémorise la dernière prise choisie en bilatéral.
-    #
-    # Exemple :
-    #   bilatéral + pronation
-    #   -> last_bilateral_grip = "pronation"
-    #
-    # Puis :
-    #   gauche -> grip = "normal"
-    #
-    # Puis :
-    #   bilatéral -> grip = "pronation"
     last_bilateral_grip, set_last_bilateral_grip = ft.use_state(
         "neutral"
     )
 
     rest_visible, set_rest_visible = ft.use_state(False)
-
     error_message, set_error_message = ft.use_state("")
 
+    # ------------------------------------------------------------------
+    # Progression correspondant EXACTEMENT à l'état courant
+    # ------------------------------------------------------------------
 
     progression = services.progression.get_progression(
         run.exercise_id,
@@ -162,14 +138,208 @@ def WorkoutExercisePage():
         target_sets=run.target_sets,
     )
 
-    initial_weight = (
-        last_set.weight
-        if last_set is not None
-        else progression.working_weight
+    # ------------------------------------------------------------------
+    # Données de la séance courante
+    # ------------------------------------------------------------------
+
+    last_set = workout.last_set_for_run(
+        run.session_run_id
     )
 
+    # ------------------------------------------------------------------
+    # Poids initial proposé
+    #
+    # IMPORTANT :
+    # - aucun historique => ""
+    # - recommandation disponible => recommandation
+    # - sinon dernière série courante
+    # - sinon working weight
+    # ------------------------------------------------------------------
+
+    def _get_proposed_weight() -> str:
+
+        if not progression.has_history:
+            return ""
+
+        if progression.recommended_increase is not None:
+            return str(progression.recommended_increase)
+
+        if last_set is not None:
+            return str(last_set.weight)
+
+        return str(progression.working_weight)
+
+    initial_weight_text = _get_proposed_weight()
+
     current_weight_text, set_current_weight_text = ft.use_state(
-        str(initial_weight)
+        initial_weight_text
+    )
+
+    # ------------------------------------------------------------------
+    # Dialog de progression
+    # ------------------------------------------------------------------
+
+    progression_dialog_visible, set_progression_dialog_visible = (
+        ft.use_state(False)
+    )
+
+    progression_dialog_shown, set_progression_dialog_shown = (
+        ft.use_state(False)
+    )
+
+    # ------------------------------------------------------------------
+    # Synchronisation du poids lorsque côté / prise changent
+    #
+    # On ne modifie PAS le champ si aucun historique n'existe pour
+    # cette configuration.
+    # ------------------------------------------------------------------
+
+    def sync_weight_from_progression():
+
+        if not progression.has_history:
+            set_current_weight_text("")
+            return
+
+        set_current_weight_text(
+            _get_proposed_weight()
+        )
+
+    ft.use_effect(
+        sync_weight_from_progression,
+        dependencies=[
+            side,
+            grip,
+            progression.has_history,
+            progression.recommended_increase,
+            progression.working_weight,
+            last_set.weight if last_set is not None else None,
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # Ouverture de la notification de progression
+    #
+    # Une seule fois à l'entrée sur la page.
+    # ------------------------------------------------------------------
+
+    def show_progression_notification():
+
+        if progression_dialog_shown:
+            return
+
+        if (
+            progression.increase_required
+            or progression.has_increased
+        ):
+            set_progression_dialog_visible(True)
+
+        set_progression_dialog_shown(True)
+
+    ft.use_effect(
+        show_progression_notification,
+        dependencies=[
+            progression.increase_required,
+            progression.has_increased,
+            progression.recommended_increase,
+        ],
+    )
+
+    # ------------------------------------------------------------------
+    # Dialog déclaratif Flet
+    # ------------------------------------------------------------------
+
+    dialog_content = None
+
+    if progression.increase_required:
+
+        dialog_controls = [
+            ft.Text(
+                value=(
+                    "La prochaine séance nécessite une "
+                    "augmentation de charge."
+                ),
+            ),
+        ]
+
+        if progression.recommended_increase is not None:
+
+            dialog_controls.append(
+                ft.Text(
+                    value=(
+                        "Charge recommandée : "
+                        f"{progression.recommended_increase:g} kg"
+                    ),
+                    weight=ft.FontWeight.BOLD,
+                    color=app_theme.colors.primary,
+                )
+            )
+
+        dialog_content = SystemPopup(
+            modal=True,
+            popup_title="Augmentation recommandée",
+            content=ft.Column(
+                controls=dialog_controls,
+                tight=True,
+                spacing=app_theme.dimensions.spacing_sm,
+            ),
+            actions=[
+                ft.TextButton(
+                    content="OK",
+                    on_click=lambda e: (
+                        set_progression_dialog_visible(False)
+                    ),
+                ),
+            ],
+        )
+
+
+
+
+
+
+
+
+
+
+    elif progression.has_increased:
+
+        dialog_content = ft.AlertDialog(
+            modal=True,
+            title=ft.Text("Charge augmentée"),
+            content=ft.Column(
+                controls=[
+                    ft.Text(
+                        value=(
+                            "La charge de travail a été augmentée "
+                            "depuis la séance précédente."
+                        ),
+                    ),
+                    ft.Text(
+                        value=(
+                            "Charge actuelle : "
+                            f"{progression.current_working_weight:g} kg"
+                        ),
+                        weight=ft.FontWeight.BOLD,
+                        color=app_theme.colors.primary,
+                    ),
+                ],
+                tight=True,
+                spacing=app_theme.dimensions.spacing_sm,
+            ),
+            actions=[
+                ft.TextButton(
+                    content="OK",
+                    on_click=lambda e: (
+                        set_progression_dialog_visible(False)
+                    ),
+                ),
+            ],
+        )
+
+    ft.use_dialog(
+        dialog_content
+        if progression_dialog_visible
+        else None
     )
 
     # ------------------------------------------------------------------
@@ -184,7 +354,6 @@ def WorkoutExercisePage():
         try:
 
             if value is None or str(value).strip() == "":
-
                 return fallback
 
             return int(float(value))
@@ -201,10 +370,11 @@ def WorkoutExercisePage():
         try:
 
             if value is None or str(value).strip() == "":
-
                 return fallback
 
-            return float(str(value).replace(",", "."))
+            return float(
+                str(value).replace(",", ".")
+            )
 
         except (TypeError, ValueError):
 
@@ -218,7 +388,6 @@ def WorkoutExercisePage():
         try:
 
             if value is None or str(value).strip() == "":
-
                 return fallback
 
             return float(
@@ -235,13 +404,27 @@ def WorkoutExercisePage():
             run.session_run_id
         )
 
-        base = (
-            last.weight
-            if last is not None
-            else progression.working_weight
-        )
+        if last is not None:
 
-        weight_text = str(base)
+            base = last.weight
+
+        elif progression.has_history:
+
+            base = (
+                progression.recommended_increase
+                if progression.recommended_increase is not None
+                else progression.working_weight
+            )
+
+        else:
+
+            base = ""
+
+        weight_text = (
+            str(base)
+            if base != ""
+            else ""
+        )
 
         set_current_weight_text(weight_text)
 
@@ -253,11 +436,8 @@ def WorkoutExercisePage():
         )
 
         set_current_reps("")
-
         set_current_rir("")
-
         set_partials("")
-
         set_eccentrics("")
 
         set_weight_field_key(weight_field_key + 1)
@@ -321,7 +501,7 @@ def WorkoutExercisePage():
             partials=float(partials_value),
             eccentrics=float(eccentrics_value),
             grip=grip,
-            side=side
+            side=side,
         )
 
         set_error_message("")
@@ -331,7 +511,7 @@ def WorkoutExercisePage():
         set_rest_visible(True)
 
     # ------------------------------------------------------------------
-    # Navigation clavier entre les champs
+    # Navigation clavier
     # ------------------------------------------------------------------
 
     async def focus_weight(
@@ -346,11 +526,11 @@ def WorkoutExercisePage():
 
         await reps_field.focus()
 
-    async def focus_rir(
-        _: ft.ControlEvent | None = None,
-    ):
+    # async def focus_rir(
+    #     _: ft.ControlEvent | None = None,
+    # ):
 
-        await rir_field.focus()
+    #     await rir_field.focus()
 
     async def focus_partials(
         _: ft.ControlEvent | None = None,
@@ -358,13 +538,13 @@ def WorkoutExercisePage():
 
         await partials_field.focus()
 
-    async def focus_eccentrics(
-        _: ft.ControlEvent | None = None,
-    ):
+    # async def focus_eccentrics(
+    #     _: ft.ControlEvent | None = None,
+    # ):
 
-        await eccentrics_field.focus()
+    #     await eccentrics_field.focus()
 
-    def submit_eccentrics(
+    def submit_last(
         _: ft.ControlEvent | None = None,
     ):
 
@@ -404,9 +584,9 @@ def WorkoutExercisePage():
             side=record.side,
             grip=record.grip,
         )
-        
         for index, record in enumerate(run_sets)
     ]
+
     # ------------------------------------------------------------------
     # Badge de progression
     # ------------------------------------------------------------------
@@ -414,31 +594,26 @@ def WorkoutExercisePage():
     if not progression.has_history:
 
         badge_text = "Pas encore d'historique"
-
         badge_kind = "warning"
 
     elif progression.increase_required:
 
         badge_text = "Augmenter à la prochaine séance"
-
         badge_kind = "success"
 
     else:
 
         badge_text = "Maintenir la charge"
-
         badge_kind = "warning"
 
     # ------------------------------------------------------------------
-    # Champs du formulaire
-    #
-    # Les références permettent de déplacer le focus avec ENTER.
+    # Champs
     # ------------------------------------------------------------------
 
     weight_selection, set_weight_selection = ft.use_state(
         ft.TextSelection(
             base_offset=0,
-            extent_offset=len(str(initial_weight)),
+            extent_offset=len(initial_weight_text),
         )
     )
 
@@ -483,20 +658,20 @@ def WorkoutExercisePage():
         ),
         selection_color=app_theme.colors.selection,
         show_cursor=False,
-        on_submit=focus_rir,
-    )
-
-    rir_field = ft.TextField(
-        label="RIR",
-        value=current_rir,
-        keyboard_type=ft.KeyboardType.NUMBER,
-        on_change=lambda e: set_current_rir(
-            e.control.value
-        ),
-        selection_color=app_theme.colors.selection,
-        show_cursor=False,
         on_submit=focus_partials,
     )
+
+    # rir_field = ft.TextField(
+    #     label="RIR",
+    #     value=current_rir,
+    #     keyboard_type=ft.KeyboardType.NUMBER,
+    #     on_change=lambda e: set_current_rir(
+    #         e.control.value
+    #     ),
+    #     selection_color=app_theme.colors.selection,
+    #     show_cursor=False,
+    #     on_submit=focus_partials,
+    # )
 
     partials_field = ft.TextField(
         label="Partials",
@@ -507,96 +682,26 @@ def WorkoutExercisePage():
         ),
         selection_color=app_theme.colors.selection,
         show_cursor=False,
-        on_submit=focus_eccentrics,
+        on_submit=submit_last,
     )
 
-    eccentrics_field = ft.TextField(
-        label="Eccentrics",
-        value=eccentrics,
-        keyboard_type=ft.KeyboardType.NUMBER,
-        on_change=lambda e: set_eccentrics(
-            e.control.value
-        ),
-        selection_color=app_theme.colors.selection,
-        show_cursor=False,
-        on_submit=submit_eccentrics,
-    )
+    # eccentrics_field = ft.TextField(
+    #     label="Eccentrics",
+    #     value=eccentrics,
+    #     keyboard_type=ft.KeyboardType.NUMBER,
+    #     on_change=lambda e: set_eccentrics(
+    #         e.control.value
+    #     ),
+    #     selection_color=app_theme.colors.selection,
+    #     show_cursor=False,
+    #     on_submit=submit_last,
+    # )
 
     # ------------------------------------------------------------------
     # Formulaire
     # ------------------------------------------------------------------
 
-    # # ------------------------------------------------------------------
-    # # Sélection du côté
-    # # ------------------------------------------------------------------
-
-    # side_controls = [
-    #     ft.Text(
-    #         value="Latéralité",
-    #         color=app_theme.colors.text_secondary,
-    #     ),
-    #     ft.Row(
-    #         controls=[
-    #             SystemButton(
-    #                 content="Bilatéral",
-    #                 variant=(
-    #                     "primary"
-    #                     if side_mode == "both"
-    #                     else "secondary"
-    #                 ),
-    #                 on_click=lambda e: set_side_mode("both"),
-    #             ),
-    #             SystemButton(
-    #                 content="Unilatéral",
-    #                 variant=(
-    #                     "primary"
-    #                     if side_mode == "unilateral"
-    #                     else "secondary"
-    #                 ),
-    #                 on_click=lambda e: set_side_mode("unilateral"),
-    #             ),
-    #         ],
-    #         wrap=True,
-    #         spacing=app_theme.dimensions.spacing_sm,
-    #     ),
-    # ]
-
-    # if side_mode == "unilateral":
-
-    #     side_controls.append(
-    #         ft.Row(
-    #             controls=[
-    #                 SystemButton(
-    #                     content="Gauche",
-    #                     variant=(
-    #                         "primary"
-    #                         if unilateral_side == "left"
-    #                         else "secondary"
-    #                     ),
-    #                     on_click=lambda e: set_unilateral_side("left"),
-    #                 ),
-    #                 SystemButton(
-    #                     content="Droite",
-    #                     variant=(
-    #                         "primary"
-    #                         if unilateral_side == "right"
-    #                         else "secondary"
-    #                     ),
-    #                     on_click=lambda e: set_unilateral_side("right"),
-    #                 ),
-    #             ],
-    #             wrap=True,
-    #             spacing=app_theme.dimensions.spacing_sm,
-    #         )
-    #     )
-
-    # form_controls.extend(side_controls)
-
-
-
-
     form_controls = [
-
         ft.Text(
             value=run.exercise_name,
             size=app_theme.typography.title_size,
@@ -611,9 +716,7 @@ def WorkoutExercisePage():
 
         ft.Row(
             controls=[
-                ft.Text(
-                    value=f"{run.target_sets} séries"
-                ),
+                ft.Text(value=f"{run.target_sets} séries"),
                 ft.Text(
                     value=(
                         f"{run.rep_min}-"
@@ -621,9 +724,7 @@ def WorkoutExercisePage():
                     )
                 ),
                 ft.Text(
-                    value=(
-                        f"{run.rest_seconds} s repos"
-                    )
+                    value=f"{run.rest_seconds} s repos"
                 ),
             ],
             wrap=True,
@@ -642,7 +743,7 @@ def WorkoutExercisePage():
         )
 
     # ------------------------------------------------------------------
-    # Charge proposée par la progression
+    # Poids de progression
     # ------------------------------------------------------------------
 
     form_controls.append(
@@ -655,18 +756,30 @@ def WorkoutExercisePage():
         )
     )
 
+    if progression.recommended_increase is not None:
+
+        form_controls.append(
+            ft.Text(
+                value=(
+                    "Recommended weight : "
+                    f"{progression.recommended_increase:g} kg"
+                ),
+                color=app_theme.colors.success,
+            )
+        )
+
     form_controls.extend(
         [
             weight_field,
             reps_field,
-            rir_field,
+            # rir_field,
             partials_field,
-            eccentrics_field,
+            # eccentrics_field,
         ]
     )
 
     # ------------------------------------------------------------------
-    # Sélection de la prise
+    # Sélection côté
     # ------------------------------------------------------------------
 
     side_labels = [
@@ -693,46 +806,19 @@ def WorkoutExercisePage():
         "pronation",
     ]
 
-
     def on_side_change(e):
-        new_side = side_values[e.control.selected_index]
 
-        print("SIDE :", new_side)
+        new_side = side_values[e.control.selected_index]
 
         set_side(new_side)
 
-        # --------------------------------------------------------------
-        # Unilatéral
-        # --------------------------------------------------------------
-        #
-        # La prise devient "normal".
-        # MAIS on ne touche PAS à last_bilateral_grip.
-        #
-        # Donc si l'utilisateur était en pronation avant :
-        #
-        # last_bilateral_grip = "pronation"
-        # grip = "normal"
-        #
         if new_side != "both":
 
             set_grip("normal")
 
-        # --------------------------------------------------------------
-        # Retour au bilatéral
-        # --------------------------------------------------------------
-        #
-        # On restaure la dernière prise bilatérale.
-        #
-        # Exemple :
-        #   pronation -> gauche -> bilatéral
-        #
-        # donnera :
-        #   pronation -> normal -> pronation
-        #
         else:
 
             set_grip(last_bilateral_grip)
-
 
     form_controls.append(
         ft.CupertinoSlidingSegmentedButton(
@@ -745,9 +831,8 @@ def WorkoutExercisePage():
         )
     )
 
-
     # ------------------------------------------------------------------
-    # Sélection de la prise
+    # Sélection prise
     # ------------------------------------------------------------------
 
     if side == "both" and run.select_grip:
@@ -758,14 +843,8 @@ def WorkoutExercisePage():
                 e.control.selected_index
             ]
 
-            print("GRIP :", new_grip)
-
-            # Valeur actuellement utilisée
             set_grip(new_grip)
-
-            # Mémorisation de la dernière prise bilatérale
             set_last_bilateral_grip(new_grip)
-
 
         form_controls.append(
             ft.CupertinoSlidingSegmentedButton(
@@ -779,7 +858,6 @@ def WorkoutExercisePage():
                 on_change=on_grip_change,
             )
         )
-
 
     # ------------------------------------------------------------------
     # Boutons
@@ -851,7 +929,7 @@ def WorkoutExercisePage():
         )
 
     # ------------------------------------------------------------------
-    # Badge de progression
+    # Badge
     # ------------------------------------------------------------------
 
     form_controls.append(
@@ -862,7 +940,7 @@ def WorkoutExercisePage():
     )
 
     # ------------------------------------------------------------------
-    # Colonne gauche : informations
+    # Colonne gauche
     # ------------------------------------------------------------------
 
     left = SystemWindow(
@@ -911,7 +989,7 @@ def WorkoutExercisePage():
     )
 
     # ------------------------------------------------------------------
-    # Colonne droite : saisie
+    # Colonne droite
     # ------------------------------------------------------------------
 
     right = SystemWindow(
@@ -960,25 +1038,20 @@ def WorkoutExercisePage():
     )
 
     # ------------------------------------------------------------------
-    # Page
+    # Navigation horizontale
     # ------------------------------------------------------------------
-    
+
     def go_left():
         page.navigate("/home/history")
-
 
     def go_right():
         page.navigate("/home/statistics")
 
-
-
-
-    content = SwipeNavigator (
+    content = SwipeNavigator(
         layout,
         on_swipe_left=go_right,
         on_swipe_right=go_left,
-        )
-
+    )
 
     return page_content_shell(
         route=ft.use_view_path(),
