@@ -22,8 +22,120 @@ class LastWorkoutSummary:
     duration: str
     volume: str
     sets: int
+@dataclass(frozen=True)
+class HistorySet:
+    """Série enregistrée appartenant à une séance historique."""
+
+    id: int
+    weight: float
+    reps: int
+    rir: float | None
+    partials: float | None
+    eccentrics: float | None
+    side: str
+    grip: str
+    is_warmup: bool
+    created_at: int
 
 
+@dataclass(frozen=True)
+class HistoryExercise:
+    """Exercice réalisé au cours d'une séance historique."""
+
+    exercise_id: int
+    exercise_name: str
+    muscle: str
+    sets: tuple[HistorySet, ...]
+    total_volume: float
+
+
+@dataclass(frozen=True)
+class HistorySessionSummary:
+    """Résumé léger d'une séance historique."""
+
+    workout_id: int
+    started_at: datetime
+    finished_at: datetime | None
+    duration_seconds: int
+    program_name: str
+    exercise_count: int
+    set_count: int
+
+
+@dataclass(frozen=True)
+class HistorySession:
+    """Détail complet d'une séance historique."""
+
+    workout_id: int
+    started_at: datetime
+    finished_at: datetime | None
+    duration_seconds: int
+    program_name: str
+    exercises: tuple[HistoryExercise, ...]
+
+@dataclass(frozen=True)
+class HistorySetComparison:
+    """Comparaison d'une série avec la séance précédente."""
+
+    previous_weight: float
+    previous_reps: int
+    weight_delta: float
+    reps_delta: int
+
+
+@dataclass(frozen=True)
+class HistorySet:
+    """Série enregistrée appartenant à une séance historique."""
+
+    id: int
+    weight: float
+    reps: int
+    rir: float | None
+    partials: float | None
+    eccentrics: float | None
+    side: str
+    grip: str
+    is_warmup: bool
+    created_at: int
+    comparison: HistorySetComparison | None = None
+
+
+@dataclass(frozen=True)
+class HistoryExercise:
+    """Exercice réalisé au cours d'une séance historique."""
+
+    exercise_id: int
+    exercise_name: str
+    muscle: str
+    sets: tuple[HistorySet, ...]
+    total_volume: float
+
+
+@dataclass(frozen=True)
+class HistorySessionSummary:
+    """Résumé léger d'une séance historique."""
+
+    workout_id: int
+    started_at: datetime
+    finished_at: datetime | None
+    duration_seconds: int
+    program_name: str
+    exercise_count: int
+    set_count: int
+
+
+@dataclass(frozen=True)
+class HistorySession:
+    """Détail complet d'une séance historique."""
+
+    workout_id: int
+    started_at: datetime
+    finished_at: datetime | None
+    duration_seconds: int
+    program_name: str
+    exercises: tuple[HistoryExercise, ...]
+
+        
 @dataclass(frozen=True)
 class CatalogExercise:
     """Définition d'un exercice dans le catalogue de démonstration."""

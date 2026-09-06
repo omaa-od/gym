@@ -4,9 +4,19 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from app.models import LastWorkoutSummary
-
-from data.repositories import set_repository, workout_repository
+from app.models import (
+    HistoryExercise,
+    HistorySession,
+    HistorySessionSummary,
+    HistorySet,
+    HistorySetComparison,
+    LastWorkoutSummary,
+)
+from data.repositories import (
+    history_repository,
+    set_repository,
+    workout_repository,
+)
 
 
 PROGRAM_CYCLE = (
@@ -22,6 +32,273 @@ PROGRAM_CYCLE = (
 
 class HistoryService:
     """Accès métier à l'historique des entraînements."""
+
+    # ------------------------------------------------------------------
+    # Historique
+    # ------------------------------------------------------------------
+
+    def list_sessions(
+        self,
+        limit: int = 100,
+    ) -> tuple[HistorySessionSummary, ...]:
+        """Retourne les séances terminées sous forme de résumés."""
+
+        rows = history_repository.list_session_summaries(limit)
+
+        return tuple(
+            HistorySessionSummary(
+                workout_id=int(row["workout_id"]),
+                started_at=datetime.fromtimestamp(
+                    int(row["started_at"])
+                ),
+                finished_at=(
+                    datetime.fromtimestamp(
+                        int(row["finished_at"])
+                    )
+                    if row["finished_at"] is not None
+                    else None
+                ),
+                duration_seconds=int(
+                    row["duration_seconds"] or 0
+                ),
+                program_name=str(row["program_name"]),
+                exercise_count=int(
+                    row["exercise_count"] or 0
+                ),
+                set_count=int(
+                    row["set_count"] or 0
+                ),
+            )
+            for row in rows
+        )
+
+    def get_session(
+        self,
+        workout_id: int,
+    ) -> HistorySession | None:
+        """Retourne le détail complet d'une séance."""
+
+        rows = history_repository.get_session(workout_id)
+
+        if not rows:
+            return None
+
+        previous_rows = history_repository.list_previous_sets(
+            workout_id
+        )
+
+        previous_sets = self._group_previous_sets(
+            previous_rows
+        )
+
+        exercises = self._build_history_exercises(
+            rows,
+            previous_sets,
+        )
+
+        first = rows[0]
+
+        return HistorySession(
+            workout_id=int(first["workout_id"]),
+            started_at=datetime.fromtimestamp(
+                int(first["started_at"])
+            ),
+            finished_at=(
+                datetime.fromtimestamp(
+                    int(first["finished_at"])
+                )
+                if first["finished_at"] is not None
+                else None
+            ),
+            duration_seconds=int(
+                first["duration_seconds"] or 0
+            ),
+            program_name=str(first["program_name"]),
+            exercises=tuple(exercises),
+        )
+
+    @staticmethod
+    def _group_previous_sets(
+        rows: tuple[dict, ...],
+    ) -> dict[tuple[int, str, str], list[dict]]:
+        """Regroupe les séries précédentes par exercice/côté/prise."""
+
+        grouped: dict[
+            tuple[int, str, str],
+            list[dict],
+        ] = {}
+
+        for row in rows:
+            key = (
+                int(row["exercise_id"]),
+                str(row["side"]),
+                str(row["grip"]),
+            )
+
+            grouped.setdefault(key, []).append(row)
+
+        return grouped
+
+    def _build_history_exercises(
+        self,
+        rows: tuple[dict, ...],
+        previous_sets: dict[tuple[int, str, str], list[dict]],
+    ) -> list[HistoryExercise]:
+        """Construit les exercices historiques et leurs comparaisons."""
+
+        grouped: dict[
+            tuple[int | None, str | None, int],
+            list[dict],
+        ] = {}
+
+        for row in rows:
+            key = (
+                row["program_id"],
+                row["session_run_id"],
+                int(row["exercise_id"]),
+            )
+
+            grouped.setdefault(key, []).append(row)
+
+        exercises: list[HistoryExercise] = []
+
+        for group_rows in grouped.values():
+            first = group_rows[0]
+
+            comparison_key = (
+                int(first["exercise_id"]),
+                str(first["side"]),
+                str(first["grip"]),
+            )
+
+            reference_sets = previous_sets.get(
+                comparison_key,
+                [],
+            )
+
+            comparison_pool = list(reference_sets)
+
+            history_sets: list[HistorySet] = []
+
+            for row in group_rows:
+                comparison = None
+
+                if not bool(row["is_warmup"]):
+                    reference = self._find_best_reference_set(
+                        current_weight=float(row["weight"]),
+                        current_reps=int(row["reps"]),
+                        candidates=comparison_pool,
+                    )
+
+                    if reference is not None:
+                        comparison_pool.remove(reference)
+
+                        previous_weight = float(
+                            reference["weight"]
+                        )
+                        previous_reps = int(
+                            reference["reps"]
+                        )
+
+                        comparison = HistorySetComparison(
+                            previous_weight=previous_weight,
+                            previous_reps=previous_reps,
+                            weight_delta=(
+                                float(row["weight"])
+                                - previous_weight
+                            ),
+                            reps_delta=(
+                                int(row["reps"])
+                                - previous_reps
+                            ),
+                        )
+
+                history_sets.append(
+                    HistorySet(
+                        id=int(row["set_id"]),
+                        weight=float(row["weight"]),
+                        reps=int(row["reps"]),
+                        rir=(
+                            float(row["rir"])
+                            if row["rir"] is not None
+                            else None
+                        ),
+                        partials=(
+                            float(row["partials"])
+                            if row["partials"] is not None
+                            else None
+                        ),
+                        eccentrics=(
+                            float(row["eccentrics"])
+                            if row["eccentrics"] is not None
+                            else None
+                        ),
+                        side=str(row["side"]),
+                        grip=str(row["grip"]),
+                        is_warmup=bool(row["is_warmup"]),
+                        created_at=int(row["created_at"]),
+                        comparison=comparison,
+                    )
+                )
+
+            total_volume = sum(
+                record.weight * record.reps
+                for record in history_sets
+                if not record.is_warmup
+            )
+
+            exercises.append(
+                HistoryExercise(
+                    exercise_id=int(first["exercise_id"]),
+                    exercise_name=str(
+                        first["exercise_name"]
+                    ),
+                    muscle=str(first["muscle"]),
+                    sets=tuple(history_sets),
+                    total_volume=total_volume,
+                )
+            )
+
+        return exercises
+
+    @staticmethod
+    def _find_best_reference_set(
+        *,
+        current_weight: float,
+        current_reps: int,
+        candidates: list[dict],
+    ) -> dict | None:
+        """Trouve la série précédente la plus comparable.
+
+        Priorité :
+        1. distance de charge ;
+        2. distance de répétitions ;
+        3. numéro de série ;
+        4. identifiant SQL, pour rendre le résultat déterministe.
+        """
+
+        if not candidates:
+            return None
+
+        return min(
+            candidates,
+            key=lambda candidate: (
+                abs(
+                    float(candidate["weight"])
+                    - current_weight
+                ),
+                abs(
+                    int(candidate["reps"])
+                    - current_reps
+                ),
+                int(candidate["set_number"]),
+                int(candidate["set_id"]),
+            ),
+        )
+
+    # ------------------------------------------------------------------
+    # API historique existante
+    # ------------------------------------------------------------------
 
     def list_workouts(self):
         """Retourne toutes les séances, de la plus récente à la plus ancienne."""
@@ -46,17 +323,7 @@ class HistoryService:
     def _cycle_program_from_snapshot(
         program_name: str | None,
     ) -> str | None:
-        """Identifie le programme du cycle correspondant à un snapshot.
-
-        Les programmes réellement enregistrés peuvent avoir un nom composé.
-
-        Exemples :
-            "Dos A" -> "Dos A"
-            "Dos A - Hypertrophie" -> "Dos A"
-            "Pecs B - Cycle 2" -> "Pecs B"
-
-        Un programme qui ne correspond à aucun élément du cycle est ignoré.
-        """
+        """Identifie le programme du cycle correspondant à un snapshot."""
 
         if not program_name:
             return None
@@ -74,19 +341,7 @@ class HistoryService:
     def _cycle_state(
         self,
     ) -> tuple[int, frozenset[str]]:
-        """Calcule le nombre de cycles terminés et le cycle courant.
-
-        L'historique est parcouru dans l'ordre chronologique.
-
-        Chaque programme reconnu est ajouté au cycle courant. Lorsque les
-        sept programmes sont présents, un cycle est considéré comme terminé
-        et le cycle courant est immédiatement réinitialisé.
-
-        Returns:
-            Un tuple contenant :
-                - le nombre de cycles entièrement terminés ;
-                - les programmes déjà réalisés dans le cycle courant.
-        """
+        """Calcule le nombre de cycles terminés et le cycle courant."""
 
         completed_cycle_count = 0
         current_cycle: set[str] = set()
@@ -95,6 +350,7 @@ class HistoryService:
             cycle_program = self._cycle_program_from_snapshot(
                 program.get("program_name_snapshot")
             )
+
             if cycle_program is None:
                 continue
 
@@ -110,13 +366,7 @@ class HistoryService:
         )
 
     def completed_cycle_programs(self) -> frozenset[str]:
-        """Retourne les programmes déjà réalisés dans le cycle courant.
-
-        Seules les séances terminées valident un programme.
-
-        Les cycles précédemment terminés ne sont pas pris en compte dans
-        le résultat : ils ont été réinitialisés lors du calcul historique.
-        """
+        """Retourne les programmes déjà réalisés dans le cycle courant."""
 
         _, current_cycle = self._cycle_state()
 
@@ -130,30 +380,14 @@ class HistoryService:
         return completed_count
 
     def current_cycle_number(self) -> int:
-        """Retourne le numéro du cycle actuellement en cours.
-
-        Le premier cycle est le cycle 1, même lorsqu'aucun cycle n'est
-        encore entièrement terminé.
-        """
+        """Retourne le numéro du cycle actuellement en cours."""
 
         return self.completed_cycle_count() + 1
 
     def cycle_progress(
         self,
     ) -> tuple[frozenset[str], str, int]:
-        """Retourne l'état actuel du cycle.
-
-        Returns:
-            Un tuple contenant :
-
-            - les programmes déjà réalisés dans le cycle courant ;
-            - le prochain programme recommandé ;
-            - l'index de ce programme dans PROGRAM_CYCLE.
-
-        Lorsque les sept programmes du cycle ont été réalisés, le cycle
-        précédent est considéré comme terminé et la progression repart
-        automatiquement avec le premier programme du nouveau cycle.
-        """
+        """Retourne l'état actuel du cycle."""
 
         completed = self.completed_cycle_programs()
 
@@ -161,9 +395,11 @@ class HistoryService:
             if program not in completed:
                 return completed, program, index
 
-        # Cas théoriquement impossible : _cycle_state() réinitialise
-        # immédiatement un cycle dès qu'il atteint les sept programmes.
-        return frozenset(), PROGRAM_CYCLE[0], 0
+        return (
+            frozenset(),
+            PROGRAM_CYCLE[0],
+            0,
+        )
 
     # ------------------------------------------------------------------
     # Dernière séance
