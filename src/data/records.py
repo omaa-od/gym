@@ -58,9 +58,49 @@ class SetLogRecord:
     weight: float
     reps: int
     rir: float | None
-    partials : float | None
-    eccentrics : float |None
+    partials: float | None
+    eccentrics: float | None
     side: str
     grip: str
     is_warmup: bool
     created_at: int
+
+
+@dataclass(frozen=True)
+class StatisticsSummaryRecord:
+    sessions: int
+    sets: int
+    exercises: int
+    active_days: int
+    complete_reps: int
+    partial_reps: float
+    volume: float
+    max_weight: float
+
+
+@dataclass(frozen=True)
+class StatisticsSessionRecord:
+    workout_id: int
+    started_at: int
+    volume: float
+    sets: int
+    complete_reps: int
+    partial_reps: float
+
+
+@dataclass(frozen=True)
+class StatisticsExerciseRecord:
+    workout_id: int
+    started_at: int
+    volume: float
+    sets: int
+    complete_reps: int
+    partial_reps: float
+    max_weight: float
+
+
+@dataclass(frozen=True)
+class StatisticsMuscleRecord:
+    muscle: str
+    volume: float
+    sets: int

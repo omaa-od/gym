@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+
 from collections.abc import Callable
 
 from data.database import transaction
@@ -20,6 +21,7 @@ def _create_version_table(conn) -> None:
         )
         """
     )
+
     conn.execute(
         """
         INSERT OR IGNORE INTO schema_version (id, version, updated_at)
@@ -80,7 +82,8 @@ def _migration_001_initial_tables(conn) -> None:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             started_at INTEGER NOT NULL,
             duration INTEGER CHECK (duration IS NULL OR duration >= 0),
-            status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'completed', 'cancelled')),
+            status TEXT NOT NULL DEFAULT 'active'
+                CHECK (status IN ('active', 'completed', 'cancelled')),
             finished_at INTEGER,
             notes TEXT
         );
@@ -101,7 +104,8 @@ def _migration_001_initial_tables(conn) -> None:
             exercise_id INTEGER NOT NULL,
             is_warmup INTEGER NOT NULL DEFAULT 0,
             grip TEXT NOT NULL DEFAULT 'normal',
-            side TEXT NOT NULL DEFAULT 'both' CHECK (side IN ('both', 'l', 'r')),
+            side TEXT NOT NULL DEFAULT 'both'
+                CHECK (side IN ('both', 'l', 'r')),
             program_id INTEGER,
             session_run_id TEXT,
             set_number INTEGER NOT NULL CHECK (set_number > 0),
@@ -120,8 +124,7 @@ def _migration_001_initial_tables(conn) -> None:
             key TEXT PRIMARY KEY,
             value_json TEXT NOT NULL,
             updated_at INTEGER NOT NULL
-        ); 
-
+        );
 
         CREATE INDEX IF NOT EXISTS idx_exercise_muscle_name
             ON exercise(muscle, name);
@@ -147,29 +150,31 @@ def _migration_001_initial_tables(conn) -> None:
 def _migration_002(conn) -> None:
     """Ajoute les informations de la prochaine migration."""
 
-    # conn.execute(
-    #     """
-    #     ALTER TABLE set_log
-        
-    #     ADD COLUMN side TEXT NOT NULL DEFAULT 'both'
-    #         CHECK (side IN ('both', 'l', 'r'))
-    #     """
-    # )
-    # conn.execute(
-    #     """
-    #     ALTER TABLE set_log
-    #     ADD COLUMN grip TEXT NOT NULL DEFAULT 'normal'
-    #     """
-    # )
-
     pass
 
 
+def _migration_003_statistics_indexes(conn) -> None:
+    """Ajoute les index nécessaires aux statistiques."""
+
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_set_log_exercise_context_date
+        ON set_log(exercise_id, side, grip, created_at DESC)
+        """
+    )
+
+    conn.execute(
+        """
+        CREATE INDEX IF NOT EXISTS idx_set_log_workout_exercise
+        ON set_log(workout_id, exercise_id)
+        """
+    )
 
 
 MIGRATIONS: tuple[tuple[int, str, Migration], ...] = (
     (1, "initial_tables", _migration_001_initial_tables),
     (2, "description", _migration_002),
+    (3, "statistics_indexes", _migration_003_statistics_indexes),
 )
 
 
@@ -178,9 +183,11 @@ def apply_migrations() -> int:
 
     with transaction(immediate=True) as conn:
         _create_version_table(conn)
+
         row = conn.execute(
             "SELECT version FROM schema_version WHERE id = 1"
         ).fetchone()
+
         current_version = int(row["version"])
 
         for version, _name, migration in MIGRATIONS:
@@ -189,6 +196,7 @@ def apply_migrations() -> int:
 
             migration(conn)
             current_version = version
+
             conn.execute(
                 """
                 UPDATE schema_version

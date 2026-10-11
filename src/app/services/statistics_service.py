@@ -1,85 +1,100 @@
-"""Calcul des statistiques d'entraînement."""
+"""Calcul et préparation des statistiques d'entraînement."""
 
 from __future__ import annotations
 
-from data.repositories import set_repository
+import time
+
+from data.repositories import exercise_repository, set_repository
 
 
 class StatisticsService:
-    """Calcule les statistiques à partir des séries persistées."""
+    """Calcule les statistiques à partir des agrégations SQL."""
 
-    def exercise_sets(
+    DEFAULT_HISTORY_SESSIONS = 30
+    DEFAULT_EXERCISE_SESSIONS = 12
+    DEFAULT_MUSCLE_COUNT = 8
+    DEFAULT_PERIOD_DAYS = 84
+
+    def summary(self):
+        """Résumé global de l'entraînement."""
+
+        return set_repository.statistics_summary()
+
+    def period_summary(self, days: int = DEFAULT_PERIOD_DAYS):
+        """Résumé limité à une période récente."""
+
+        start_at, end_at = self._period(days)
+        return set_repository.statistics_summary(
+            start_at=start_at,
+            end_at=end_at,
+        )
+
+    def session_history(
+        self,
+        *,
+        limit: int = DEFAULT_HISTORY_SESSIONS,
+        days: int | None = None,
+    ):
+        """Retourne l'évolution agrégée des séances."""
+
+        if days is None:
+            return set_repository.statistics_sessions(
+                limit=limit,
+            )
+
+        start_at, end_at = self._period(days)
+
+        return set_repository.statistics_sessions(
+            limit=limit,
+            start_at=start_at,
+            end_at=end_at,
+        )
+
+    def exercise_history(
         self,
         exercise_id: int,
         *,
-        limit: int = 100,
+        side: str = "both",
+        grip: str = "normal",
+        limit: int = DEFAULT_EXERCISE_SESSIONS,
     ):
-        return set_repository.list_for_exercise(
+        """Retourne l'évolution d'un exercice dans son contexte."""
+
+        return set_repository.statistics_exercise(
             exercise_id,
+            side=side,
+            grip=grip,
             limit=limit,
         )
 
-    def total_volume(
+    def muscle_distribution(
         self,
-        exercise_id: int | None = None,
         *,
-        include_warmups: bool = False,
-    ) -> float:
-        if exercise_id is None:
-            records = self._all_sets()
-        else:
-            records = set_repository.list_for_exercise(
-                exercise_id,
-                limit=100_000,
+        days: int | None = DEFAULT_PERIOD_DAYS,
+        limit: int = DEFAULT_MUSCLE_COUNT,
+    ):
+        """Retourne la répartition du volume par muscle."""
+
+        if days is None:
+            return set_repository.statistics_muscles(
+                limit=limit,
             )
 
-        return sum(
-            record.weight * record.reps
-            for record in records
-            if include_warmups or not record.is_warmup
+        start_at, end_at = self._period(days)
+
+        return set_repository.statistics_muscles(
+            limit=limit,
+            start_at=start_at,
+            end_at=end_at,
         )
 
-    def total_sets(
-        self,
-        exercise_id: int | None = None,
-        *,
-        include_warmups: bool = False,
-    ) -> int:
-        if exercise_id is None:
-            records = self._all_sets()
-        else:
-            records = set_repository.list_for_exercise(
-                exercise_id,
-                limit=100_000,
-            )
+    def exercises(self):
+        """Retourne les exercices disponibles pour le sélecteur."""
 
-        return sum(
-            1
-            for record in records
-            if include_warmups or not record.is_warmup
-        )
+        return exercise_repository.list_all(active_only=True)
 
-    def best_weight(
-        self,
-        exercise_id: int,
-        *,
-        grip: str = "normal",
-        side: str = "both",
-    ) -> float:
-        records = (
-            record
-            for record in set_repository.list_for_exercise(
-                exercise_id,
-                limit=100_000,
-            )
-            if record.grip == grip
-            and record.side == side
-            and not record.is_warmup
-        )
-
-        weights = [record.weight for record in records]
-
-        return max(weights, default=0.0)
-
-    def _all_sets(self):
-        return set_repository.list_all()
+    @staticmethod
+    def _period(days: int) -> tuple[int, int]:
+        end_at = int(time.time())
+        start_at = end_at - days * 24 * 60 * 60
+        return start_at, end_at

@@ -5,7 +5,13 @@ from __future__ import annotations
 import time
 
 from data.database import connection, transaction
-from data.records import SetLogRecord
+from data.records import (
+    SetLogRecord,
+    StatisticsExerciseRecord,
+    StatisticsMuscleRecord,
+    StatisticsSessionRecord,
+    StatisticsSummaryRecord,
+)
 
 
 def _map(row) -> SetLogRecord:
@@ -45,7 +51,7 @@ def insert(
     rir: float | None,
     partials: float | None,
     eccentrics: float | None,
-    side: str = "bilateral",
+    side: str = "both",
     grip: str = "normal",
     program_id: int | None = None,
     session_run_id: str | None = None,
@@ -214,6 +220,228 @@ def list_for_exercise(
     return tuple(_map(row) for row in rows)
 
 
+def statistics_summary(
+    *,
+    start_at: int | None = None,
+    end_at: int | None = None,
+) -> StatisticsSummaryRecord:
+    """Retourne les principaux indicateurs statistiques."""
+
+    conditions = [
+        "w.status = 'completed'",
+        "s.is_warmup = 0",
+    ]
+    parameters: list[object] = []
+
+    if start_at is not None:
+        conditions.append("w.started_at >= ?")
+        parameters.append(start_at)
+
+    if end_at is not None:
+        conditions.append("w.started_at < ?")
+        parameters.append(end_at)
+
+    where = " AND ".join(conditions)
+
+    with connection() as conn:
+        row = conn.execute(
+            f"""
+            SELECT
+                COUNT(DISTINCT s.workout_id) AS sessions,
+                COUNT(*) AS sets,
+                COUNT(DISTINCT s.exercise_id) AS exercises,
+                COUNT(
+                    DISTINCT date(
+                        w.started_at,
+                        'unixepoch',
+                        'localtime'
+                    )
+                ) AS active_days,
+                COALESCE(SUM(s.reps), 0) AS complete_reps,
+                COALESCE(SUM(s.partials), 0) AS partial_reps,
+                COALESCE(SUM(s.weight * s.reps), 0) AS volume,
+                COALESCE(MAX(s.weight), 0) AS max_weight
+            FROM set_log s
+            INNER JOIN workout w
+                ON w.id = s.workout_id
+            WHERE {where}
+            """,
+            parameters,
+        ).fetchone()
+
+    return StatisticsSummaryRecord(
+        sessions=int(row["sessions"]),
+        sets=int(row["sets"]),
+        exercises=int(row["exercises"]),
+        active_days=int(row["active_days"]),
+        complete_reps=int(row["complete_reps"]),
+        partial_reps=float(row["partial_reps"]),
+        volume=float(row["volume"]),
+        max_weight=float(row["max_weight"]),
+    )
+
+
+def statistics_sessions(
+    *,
+    limit: int = 30,
+    start_at: int | None = None,
+    end_at: int | None = None,
+) -> tuple[StatisticsSessionRecord, ...]:
+    """Retourne les statistiques agrégées des dernières séances."""
+
+    conditions = [
+        "w.status = 'completed'",
+        "s.is_warmup = 0",
+    ]
+    parameters: list[object] = []
+
+    if start_at is not None:
+        conditions.append("w.started_at >= ?")
+        parameters.append(start_at)
+
+    if end_at is not None:
+        conditions.append("w.started_at < ?")
+        parameters.append(end_at)
+
+    where = " AND ".join(conditions)
+
+    with connection() as conn:
+        rows = conn.execute(
+            f"""
+            SELECT
+                s.workout_id,
+                w.started_at,
+                COALESCE(SUM(s.weight * s.reps), 0) AS volume,
+                COUNT(*) AS sets,
+                COALESCE(SUM(s.reps), 0) AS complete_reps,
+                COALESCE(SUM(s.partials), 0) AS partial_reps
+            FROM set_log s
+            INNER JOIN workout w
+                ON w.id = s.workout_id
+            WHERE {where}
+            GROUP BY s.workout_id, w.started_at
+            ORDER BY w.started_at DESC
+            LIMIT ?
+            """,
+            (*parameters, limit),
+        ).fetchall()
+
+    return tuple(
+        StatisticsSessionRecord(
+            workout_id=int(row["workout_id"]),
+            started_at=int(row["started_at"]),
+            volume=float(row["volume"]),
+            sets=int(row["sets"]),
+            complete_reps=int(row["complete_reps"]),
+            partial_reps=float(row["partial_reps"]),
+        )
+        for row in rows
+    )
+
+
+def statistics_exercise(
+    exercise_id: int,
+    *,
+    side: str = "both",
+    grip: str = "normal",
+    limit: int = 12,
+) -> tuple[StatisticsExerciseRecord, ...]:
+    """Retourne l'évolution d'un exercice pour un contexte précis."""
+
+    with connection() as conn:
+        rows = conn.execute(
+            """
+            SELECT
+                s.workout_id,
+                w.started_at,
+                COALESCE(SUM(s.weight * s.reps), 0) AS volume,
+                COUNT(*) AS sets,
+                COALESCE(SUM(s.reps), 0) AS complete_reps,
+                COALESCE(SUM(s.partials), 0) AS partial_reps,
+                COALESCE(MAX(s.weight), 0) AS max_weight
+            FROM set_log s
+            INNER JOIN workout w
+                ON w.id = s.workout_id
+            WHERE s.exercise_id = ?
+              AND s.side = ?
+              AND s.grip = ?
+              AND s.is_warmup = 0
+              AND w.status = 'completed'
+            GROUP BY s.workout_id, w.started_at
+            ORDER BY w.started_at DESC
+            LIMIT ?
+            """,
+            (exercise_id, side, grip, limit),
+        ).fetchall()
+
+    return tuple(
+        StatisticsExerciseRecord(
+            workout_id=int(row["workout_id"]),
+            started_at=int(row["started_at"]),
+            volume=float(row["volume"]),
+            sets=int(row["sets"]),
+            complete_reps=int(row["complete_reps"]),
+            partial_reps=float(row["partial_reps"]),
+            max_weight=float(row["max_weight"]),
+        )
+        for row in reversed(rows)
+    )
+
+
+def statistics_muscles(
+    *,
+    limit: int = 10,
+    start_at: int | None = None,
+    end_at: int | None = None,
+) -> tuple[StatisticsMuscleRecord, ...]:
+    """Retourne la distribution du volume par groupe musculaire."""
+
+    conditions = [
+        "w.status = 'completed'",
+        "s.is_warmup = 0",
+    ]
+    parameters: list[object] = []
+
+    if start_at is not None:
+        conditions.append("w.started_at >= ?")
+        parameters.append(start_at)
+
+    if end_at is not None:
+        conditions.append("w.started_at < ?")
+        parameters.append(end_at)
+
+    where = " AND ".join(conditions)
+
+    with connection() as conn:
+        rows = conn.execute(
+            f"""
+            SELECT
+                e.muscle,
+                COALESCE(SUM(s.weight * s.reps), 0) AS volume,
+                COUNT(*) AS sets
+            FROM set_log s
+            INNER JOIN workout w
+                ON w.id = s.workout_id
+            INNER JOIN exercise e
+                ON e.id = s.exercise_id
+            WHERE {where}
+            GROUP BY e.muscle
+            ORDER BY volume DESC
+            LIMIT ?
+            """,
+            (*parameters, limit),
+        ).fetchall()
+
+    return tuple(
+        StatisticsMuscleRecord(
+            muscle=row["muscle"],
+            volume=float(row["volume"]),
+            sets=int(row["sets"]),
+        )
+        for row in rows
+    )
+
+
 def update(set_id: int, **fields) -> bool:
     """Modifie les champs autorisés d'une série."""
 
@@ -276,7 +504,10 @@ def delete(set_id: int) -> bool:
 
         return cursor.rowcount > 0
 
+
 def list_all(limit: int = 100_000) -> tuple[SetLogRecord, ...]:
+    """Retourne toutes les séries, avec limite de sécurité."""
+
     with connection() as conn:
         rows = conn.execute(
             """
