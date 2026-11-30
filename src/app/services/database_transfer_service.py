@@ -217,7 +217,7 @@ class DatabaseTransferService:
         3. les contraintes de clés étrangères ;
         4. la présence de toutes les tables attendues ;
         5. la présence de ``schema_version`` ;
-        6. la compatibilité exacte avec le schéma courant.
+        6. la compatibilité avec le schéma courant.
         """
 
         path = Path(path)
@@ -296,11 +296,17 @@ class DatabaseTransferService:
 
             schema_version = int(row[0])
 
-            if schema_version != expected_schema_version:
+            if schema_version < 1:
                 raise IncompatibleDatabaseError(
-                    "Version de schéma incompatible : "
+                    f"Version de schéma invalide : {schema_version}."
+                )
+
+            if schema_version > expected_schema_version:
+                raise IncompatibleDatabaseError(
+                    "La base provient d'une version plus récente de Gym : "
                     f"{schema_version}. "
-                    f"La version attendue est {expected_schema_version}."
+                    f"Cette application connaît uniquement la version "
+                    f"{expected_schema_version}."
                 )
 
             return DatabaseValidation(
@@ -399,6 +405,13 @@ class DatabaseTransferService:
         try:
             temporary_path.write_bytes(data)
 
+            # Vérification initiale de la base importée.
+            self.validate_path(temporary_path)
+
+            # Mise à niveau vers la dernière version connue.
+            self._upgrade_candidate_database(temporary_path)
+
+            # Vérification finale après migration.
             self.validate_path(temporary_path)
 
             return self._install_validated_database(temporary_path)
@@ -448,7 +461,13 @@ class DatabaseTransferService:
                 source=source,
                 destination=temporary_path,
             )
+            # Vérification initiale de la copie temporaire.
+            self.validate_path(temporary_path)
 
+            # Mise à niveau vers la dernière version connue.
+            self._upgrade_candidate_database(temporary_path)
+
+            # Vérification finale après migration.
             self.validate_path(temporary_path)
 
             return self._install_validated_database(temporary_path)
@@ -788,3 +807,48 @@ class DatabaseTransferService:
             path.unlink(missing_ok=True)
         except OSError:
             pass
+
+    
+    @staticmethod
+    def _upgrade_candidate_database(path: Path) -> int:
+        """Met à niveau une base temporaire avant son installation.
+
+        La migration est effectuée dans une transaction SQLite.
+        En cas d'échec, toutes les modifications sont annulées.
+        """
+
+        from data.migrations import apply_migrations_to_connection
+
+        connection: sqlite3.Connection | None = None
+
+        try:
+            connection = sqlite3.connect(
+                path,
+                timeout=5.0,
+                isolation_level=None,
+            )
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("PRAGMA busy_timeout = 5000")
+
+            connection.execute("BEGIN IMMEDIATE")
+
+            version = apply_migrations_to_connection(connection)
+
+            connection.commit()
+
+            return version
+
+        except Exception as exc:
+            if connection is not None and connection.in_transaction:
+                connection.rollback()
+
+            raise DatabaseTransferError(
+                "Impossible de mettre à niveau la base importée. "
+                f"Erreur SQLite : {type(exc).__name__}: {exc}. "     # DEBUG
+                "La base active n'a pas été modifiée."
+            ) from exc
+
+        finally:
+            if connection is not None:
+                connection.close()

@@ -178,32 +178,59 @@ MIGRATIONS: tuple[tuple[int, str, Migration], ...] = (
 )
 
 
+def apply_migrations_to_connection(conn) -> int:
+    """Applique les migrations manquantes sur une connexion SQLite existante.
+
+    La transaction est gérée par l'appelant.
+
+    Cette fonction peut donc être utilisée aussi bien pour :
+    - la base principale ;
+    - une base temporaire pendant une importation.
+
+    Retourne la version finale du schéma.
+    """
+
+    _create_version_table(conn)
+
+    row = conn.execute(
+        "SELECT version FROM schema_version WHERE id = 1"
+    ).fetchone()
+
+    current_version = int(row["version"])
+
+    latest_version = max(
+        version for version, _name, _migration in MIGRATIONS
+    )
+
+    if current_version > latest_version:
+        raise RuntimeError(
+            f"La base est en version {current_version}, "
+            f"mais cette application ne connaît que la version "
+            f"{latest_version}."
+        )
+
+    for version, name, migration in MIGRATIONS:
+        if version <= current_version:
+            continue
+
+        migration(conn)
+
+        current_version = version
+
+        conn.execute(
+            """
+            UPDATE schema_version
+            SET version = ?, updated_at = ?
+            WHERE id = 1
+            """,
+            (current_version, int(time.time())),
+        )
+
+    return current_version
+
+
 def apply_migrations() -> int:
-    """Applique toutes les migrations manquantes et retourne la version."""
+    """Applique les migrations à la base principale."""
 
     with transaction(immediate=True) as conn:
-        _create_version_table(conn)
-
-        row = conn.execute(
-            "SELECT version FROM schema_version WHERE id = 1"
-        ).fetchone()
-
-        current_version = int(row["version"])
-
-        for version, _name, migration in MIGRATIONS:
-            if version <= current_version:
-                continue
-
-            migration(conn)
-            current_version = version
-
-            conn.execute(
-                """
-                UPDATE schema_version
-                SET version = ?, updated_at = ?
-                WHERE id = 1
-                """,
-                (current_version, int(time.time())),
-            )
-
-        return current_version
+        return apply_migrations_to_connection(conn)
