@@ -636,6 +636,7 @@ def WorkoutExercisePage():
         value=current_weight_text,
         selection=weight_selection,
         keyboard_type=ft.KeyboardType.NUMBER,
+        text_input_action=ft.TextInputAction.NEXT,
         autofocus=True,
         on_focus=select_weight,
         selection_color=app_theme.colors.selection,
@@ -653,6 +654,7 @@ def WorkoutExercisePage():
         label="Répétitions",
         value=current_reps,
         keyboard_type=ft.KeyboardType.NUMBER,
+        text_input_action=ft.TextInputAction.NEXT,
         on_change=lambda e: set_current_reps(
             e.control.value
         ),
@@ -677,6 +679,7 @@ def WorkoutExercisePage():
         label="Partials",
         value=partials,
         keyboard_type=ft.KeyboardType.NUMBER,
+        text_input_action=ft.TextInputAction.NEXT,
         on_change=lambda e: set_partials(
             e.control.value
         ),
