@@ -13,6 +13,7 @@ src/app/services/__init__.py
 src/app/services/app_services.py
 src/app/services/catalog_service.py
 src/app/services/container.py
+src/app/services/database_transfer_service.py
 src/app/services/history_service.py
 src/app/services/progression_service.py
 src/app/services/statistics_service.py
@@ -27,6 +28,7 @@ src/data/records.py
 src/data/seed.py
 src/data/repositories/__init__.py
 src/data/repositories/exercise_repository.py
+src/data/repositories/history_repository.py
 src/data/repositories/program_repository.py
 src/data/repositories/set_repository.py
 src/data/repositories/setting_repository.py
@@ -38,6 +40,9 @@ src/gym.egg-info/requires.txt
 src/gym.egg-info/top_level.txt
 src/ui/__init__.py
 src/ui/components/__init__.py
+src/ui/components/history/history_exercise_card.py
+src/ui/components/history/history_session_card.py
+src/ui/components/history/history_session_detail.py
 src/ui/components/system/__init__.py
 src/ui/components/system/app_background.py
 src/ui/components/system/swipe_navigator.py
@@ -61,6 +66,7 @@ src/ui/pages/home_page.py
 src/ui/pages/library_page.py
 src/ui/pages/not_found_page.py
 src/ui/pages/program_editor_page.py
+src/ui/pages/program_library_page.py
 src/ui/pages/settings_page.py
 src/ui/pages/shared.py
 src/ui/pages/statistics_page.py
@@ -68,6 +74,7 @@ src/ui/pages/temp.py
 src/ui/pages/welcome_page.py
 src/ui/pages/workout_active_page.py
 src/ui/pages/workout_exercise_page.py
+src/ui/pages/workout_library_page.py
 src/ui/pages/workout_select_page.py
 src/ui/theme/__init__.py
 src/ui/theme/animations.py
@@ -76,6 +83,8 @@ src/ui/theme/colors.py
 src/ui/theme/dimensions.py
 src/ui/theme/typography.py
 tests/test_database.py
+tests/test_database_transfer_integration.py
+tests/test_database_transfer_service.py
 tests/test_main.py
 tests/test_progression_manual.py
 tests/test_progression_service.py
