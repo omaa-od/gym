@@ -242,14 +242,14 @@ def SettingsPage():
         )
 
     def change_theme(event: ft.ControlEvent) -> None:
-        """Change le thème graphique de l'application."""
+            """Change le thème graphique de l'application."""
 
-        app_theme.set_theme(event.control.value)
+            state.set_theme(event.control.value)
 
-        page.theme = app_theme.page_theme()
-        page.dark_theme = app_theme.dark_page_theme()
+            page.theme = app_theme.page_theme()
+            page.dark_theme = app_theme.dark_page_theme()
 
-        page.update()
+            page.update()
 
     def format_backup_date(
         path: Path,
@@ -691,7 +691,7 @@ def SettingsPage():
                     ),
                     ft.Dropdown(
                         width=160,
-                        value=app_theme.current_name,
+                        value=state.theme_name,
                         options=[
                             ft.dropdown.Option("blue", "Bleu"),
                             ft.dropdown.Option("yellow", "Jaune"),
@@ -729,7 +729,7 @@ def SettingsPage():
     return page_content_shell(
     route=ft.use_view_path(),
     content=content,
-    show_navigation=False,
+    show_navigation=True,
     can_pop=True,
 )
 

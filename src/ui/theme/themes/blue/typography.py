@@ -9,6 +9,8 @@ class Typography:
 
     font_family = "Karantina-extended"
 
+    uppercase = True
+
     # Transformation globale
     uppercase = True
 

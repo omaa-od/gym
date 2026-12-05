@@ -23,8 +23,8 @@ class Colors:
     surface_transparent_100 = "#FFD49A1A"
 
     # Couleurs principales (or / ambre inspiré de l'UI et des reflets)
-    primary = "#F5B82E"
-    primary_soft = "#D49A1A"
+    primary = "#F7C820"
+    primary_soft = "#EBBE39"
     primary_dark = "#6E4F0B"
 
     # Couleur secondaire (violet de la fiole / rang mystérieux)
@@ -33,7 +33,7 @@ class Colors:
 
     # Typographie
     text_primary = "#F4B427"
-    text_secondary = "#C7962A"
+    text_secondary = "#E4B819"
     text_muted = "#7A6A48"
 
     # États sémantiques

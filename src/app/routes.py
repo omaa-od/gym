@@ -2,6 +2,7 @@
 
 import flet as ft
 
+from app.contexts import AppStateContext
 from ui.pages.program_library_page import ProgramLibraryPage
 from ui.pages.workout_library_page import WorkoutLibraryPage
 from ui.pages.developer_page import DeveloperPage
@@ -25,13 +26,17 @@ from ui.pages.welcome_page import WelcomePage
 def AppRouter():
     """Retourne le Router officiel avec gestion native de la pile de Views."""
 
+    state = ft.use_context(AppStateContext)
+    # Lecture réactive pour reconstruire les vues quand le thème change
+    _ = state.theme_name if state is not None else "blue"
+
     return ft.Router(
         routes=[
             # HomePage est le niveau racine de toute la pile. Les autres routes
             # sont ses descendantes : le retour système remonte donc vers elle.
             ft.Route(
                 index=True,
-                component=WelcomePage,    
+                component=WelcomePage,
             ),
             ft.Route(
                 path="home",
@@ -78,7 +83,6 @@ def AppRouter():
                                 path="workout",
                                 component=WorkoutLibraryPage,
                             ),
-
                             ft.Route(
                                 path="programs",
                                 component=ProgramLibraryPage,
@@ -93,7 +97,6 @@ def AppRouter():
                                     ),
                                 ],
                             ),
-
                             ft.Route(
                                 path="exercises/:exercise_id",
                                 component=ExerciseDetailPage,
@@ -104,7 +107,6 @@ def AppRouter():
                                     ),
                                 ],
                             ),
-
                         ],
                     ),
                     ft.Route(
@@ -116,10 +118,8 @@ def AppRouter():
                         component=DeveloperPage,
                     ),
                 ],
-            )
+            ),
         ],
         not_found=NotFoundPage,
         manage_views=True,
     )
-
-
