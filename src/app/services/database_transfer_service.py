@@ -709,6 +709,7 @@ class DatabaseTransferService:
                 "PRAGMA busy_timeout = 5000"
             )
 
+            connection.execute("PRAGMA wal_checkpoint(PASSIVE)")
             result = connection.execute(
                 "PRAGMA wal_checkpoint(TRUNCATE)"
             ).fetchone()
@@ -717,7 +718,8 @@ class DatabaseTransferService:
                 raise DatabaseTransferError(
                     "SQLite ne peut pas verrouiller correctement la base "
                     "pour son remplacement. Une opération utilise "
-                    "probablement encore la base."
+                    "probablement encore la base. Fermez les écrans/séances "
+                    "actifs puis réessayez."
                 )
 
         except sqlite3.DatabaseError as exc:

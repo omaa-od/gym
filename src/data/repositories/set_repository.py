@@ -67,6 +67,15 @@ def insert(
         else int(time.time())
     )
 
+    if set_number is not None and set_number < 1:
+        raise ValueError("set_number doit être supérieur ou égal à 1.")
+
+    normalized_session_run_id = (
+        session_run_id.strip()
+        if isinstance(session_run_id, str) and session_run_id.strip()
+        else session_run_id
+    )
+
     with transaction(immediate=True) as conn:
         number = set_number
 
@@ -107,7 +116,7 @@ def insert(
                 workout_id,
                 exercise_id,
                 program_id,
-                session_run_id,
+                normalized_session_run_id,
                 number,
                 weight,
                 reps,
