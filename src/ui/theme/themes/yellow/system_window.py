@@ -1,42 +1,125 @@
+"""Fenêtre système du thème jaune / doré (inspirée de l'écran d'item)."""
 
-"""Configuration visuelle des fenêtres système du thème jaune."""
+import flet as ft
+import flet.canvas as cv
+
+from ui.theme.themes.yellow.colors import Colors as YellowColors
 
 
-class SystemWindowStyle:
-    # Décorations
-    top_image = r""
-    bottom_image = r""
+@ft.control
+class SystemWindow(ft.Container):
+    """Panneau visuel du thème jaune avec cadre et reflets dorés."""
 
-    # Dégradé
-    gradient_radius = 1.1
-    gradient_colors = (
-        "#2b6594",
-        "#2a5391",
-        "#24221E",
-        "#000000",
-    )
-    gradient_stops = (0.0, 0.35, 0.9, 1.0)
+    title: str = ""
+    show_title: bool = True
 
-    # Ombre
-    shadow_blur = 14
-    shadow_spread = 3
-    shadow_color = "#273692"
+    def init(self):
+        from ui.theme.app_theme import app_theme
 
-    # Conteneur
-    decoration_margin = 20
-    border_radius = 0
-    padding = 18
+        body = self.content
+        inner_controls: list[ft.Control] = []
 
-    # Titre
-    title_gradient_enabled = False
-    title_gradient_colors = (
-        "#A3A3C0",
-        "#00000000",
-        "#A3A3C0",
-    )
-    title_gradient_stops = (0.4, 0.5, 0.6)
+        if self.show_title and self.title:
+            inner_controls.append(
+                ft.Container(
+                    width=float("inf"),
+                    content=ft.Text(
+                        value=app_theme.typography.transform(self.title),
+                        font_family=app_theme.typography.font_family,
+                        size=app_theme.typography.window_title_size,
+                        weight=app_theme.typography.window_title_weight,
+                        color=YellowColors.primary,
+                        style=ft.TextStyle(
+                            letter_spacing=app_theme.typography.window_title_spacing,
+                        ),
+                    ),
+                )
+            )
 
-    # Popup
-    class Popup:
-        inset_vertical = 24
-        inset_horizontal = 24
+            inner_controls.append(
+                ft.Divider(
+                    height=1,
+                    color=YellowColors.border,
+                )
+            )
+
+        if body is not None:
+            inner_controls.append(body)
+
+        accents_canvas = cv.Canvas(
+            shapes=[
+                cv.Line(
+                    x1=220,
+                    y1=0,
+                    x2=420,
+                    y2=220,
+                    paint=ft.Paint(
+                        color="#26F5B82E",
+                        stroke_width=2,
+                    ),
+                ),
+                cv.Line(
+                    x1=260,
+                    y1=0,
+                    x2=450,
+                    y2=190,
+                    paint=ft.Paint(
+                        color="#40FFD24C",
+                        stroke_width=1.5,
+                    ),
+                ),
+                cv.Line(
+                    x1=295,
+                    y1=0,
+                    x2=460,
+                    y2=165,
+                    paint=ft.Paint(
+                        color="#1AF5B82E",
+                        stroke_width=3,
+                    ),
+                ),
+            ],
+        )
+
+        self.width = float("inf")
+        self.content = ft.Stack(
+            controls=[
+                ft.Container(
+                    content=accents_canvas,
+                ),
+                ft.Container(
+                    width=float("inf"),
+                    padding=app_theme.dimensions.panel_padding,
+                    content=ft.Column(
+                        controls=inner_controls,
+                        horizontal_alignment=ft.CrossAxisAlignment.START,
+                        spacing=app_theme.dimensions.spacing_md,
+                        tight=True,
+                    ),
+                ),
+            ],
+        )
+
+        self.bgcolor = YellowColors.surface
+        self.gradient = ft.LinearGradient(
+            begin=ft.Alignment.TOP_LEFT,
+            end=ft.Alignment.BOTTOM_RIGHT,
+            colors=[
+                "#23211C",
+                "#151412",
+                "#0A0A0A",
+            ],
+            stops=[0.0, 0.55, 1.0],
+        )
+        self.border = ft.Border.all(
+            width=1.5,
+            color=YellowColors.border,
+        )
+        self.border_radius = 0
+        self.shadow = ft.BoxShadow(
+            blur_radius=12,
+            spread_radius=1,
+            color="#33F5B82E",
+        )
+        self.padding = 0
+        self.clip_behavior = ft.ClipBehavior.ANTI_ALIAS

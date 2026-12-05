@@ -212,6 +212,7 @@
 │       │   │   ├── system_button.py
 │       │   │   ├── system_navigation.py
 │       │   │   ├── system_popup.py
+│       │   │   ├── system_window copy.py
 │       │   │   └── system_window.py
 │       │   └── workout
 │       │       ├── exercise_card.py
@@ -289,7 +290,9 @@
 │               │   │   ├── colors.cpython-314.pyc
 │               │   │   ├── dimensions.cpython-314.pyc
 │               │   │   ├── __init__.cpython-314.pyc
+│               │   │   ├── system_window.cpython-314.pyc
 │               │   │   └── typography.cpython-314.pyc
+│               │   ├── system_window.py
 │               │   └── typography.py
 │               └── yellow
 │                   ├── animations.py
@@ -301,7 +304,9 @@
 │                   │   ├── colors.cpython-314.pyc
 │                   │   ├── dimensions.cpython-314.pyc
 │                   │   ├── __init__.cpython-314.pyc
+│                   │   ├── system_window.cpython-314.pyc
 │                   │   └── typography.cpython-314.pyc
+│                   ├── system_window.py
 │                   └── typography.py
 ├── temp.md
 ├── tests
@@ -322,4 +327,4 @@
 │       └── workout_ui.cpython-314.pyc
 └── uv.lock
 
-53 directories, 270 files
+53 directories, 275 files

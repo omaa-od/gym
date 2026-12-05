@@ -1,5 +1,4 @@
-
-"""Fenêtre système principale du design system."""
+"""Point d'entrée unique pour les fenêtres système du design system."""
 
 import flet as ft
 
@@ -8,110 +7,31 @@ from ui.theme.app_theme import app_theme
 
 @ft.control
 class SystemWindow(ft.Container):
-    """Panneau visuel réutilisable pour les fenêtres de l'application."""
+    """Délègue la construction visuelle à la SystemWindow du thème choisi."""
 
     title: str = ""
     show_title: bool = True
+    theme_name: str | None = None
 
     def init(self):
-        # Configuration du thème actif
-        config = app_theme.system_window
+        target_name = self.theme_name or app_theme.current_name
+        target_theme = app_theme.themes[target_name]
 
-        # Contenu transmis au composant
-        body = self.content
-
-        inner_controls: list[ft.Control] = []
-
-        # Titre
-        if self.show_title and self.title:
-            inner_controls.append(
-                ft.Container(
-                    width=float("inf"),
-                    content=app_theme.typography.text(
-                        self.title,
-                        align=ft.Alignment.CENTER,
-                        size=app_theme.typography.window_title_size,
-                        weight=app_theme.typography.window_title_weight,
-                        color=app_theme.colors.primary,
-                        style=ft.TextStyle(
-                            letter_spacing=app_theme.typography.window_title_spacing,
-                        ),
-                    ),
-                )
-            )
-
-            inner_controls.append(
-                ft.Divider(
-                    height=1,
-                    color=app_theme.colors.border,
-                )
-            )
-
-        # Contenu
-        if body is not None:
-            inner_controls.append(body)
-
-        # Structure principale
-        self.content = ft.Column(
-            controls=[
-                ft.Stack(
-                    controls=[
-                        # Décoration supérieure
-                        ft.Image(
-                            top=0,
-                            left=0,
-                            right=0,
-                            src=config.top_image,
-                            fit=ft.BoxFit.FIT_WIDTH,
-                            width=float("inf"),
-                        ),
-
-                        # Zone de contenu
-                        ft.Container(
-                            margin=config.decoration_margin,
-                            alignment=ft.Alignment.CENTER,
-                            padding=config.padding,
-                            content=ft.Column(
-                                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                                controls=inner_controls,
-                                spacing=app_theme.dimensions.spacing_md,
-                                tight=True,
-                            ),
-                        ),
-
-                        # Décoration inférieure
-                        ft.Image(
-                            left=0,
-                            right=0,
-                            bottom=0,
-                            src=config.bottom_image,
-                            fit=ft.BoxFit.FIT_WIDTH,
-                            width=float("inf"),
-                        ),
-                    ],
-                ),
-            ],
-            spacing=0,
-            tight=True,
+        # On construit directement le contenu via la classe du thème cible
+        # sans instancier ni appeler init() sur un second contrôle Flet.
+        impl = target_theme.SystemWindow(
+            title=self.title,
+            show_title=self.show_title,
+            content=self.content,
         )
+        # Empêche Flet de ré-exécuter init() une seconde fois si impl est monté
+        impl.init = lambda: None
 
-        # Dégradé de fond
-        self.gradient = ft.RadialGradient(
-            center=ft.Alignment.CENTER,
-            radius=config.gradient_radius,
-            colors=list(config.gradient_colors),
-            stops=list(config.gradient_stops),
-        )
-
-        # Bordures
-        self.border_radius = config.border_radius
-
-        # Ombre
-        self.shadow = ft.BoxShadow(
-            blur_radius=config.shadow_blur,
-            spread_radius=config.shadow_spread,
-            color=config.shadow_color,
-        )
-
-        # Le padding extérieur reste nul
-        self.padding = 0
+        self.content = impl.content
+        self.bgcolor = impl.bgcolor
+        self.gradient = impl.gradient
+        self.border = impl.border
+        self.border_radius = impl.border_radius
+        self.shadow = impl.shadow
+        self.padding = impl.padding
+        self.clip_behavior = impl.clip_behavior

@@ -11,7 +11,7 @@ class AppTheme:
     }
 
     def __init__(self):
-        self.current_name = "blue"
+        self.current_name = "yellow"
         self.current = self.themes[self.current_name]
 
     @property
@@ -31,8 +31,8 @@ class AppTheme:
         return self.current.Animations
 
     @property
-    def system_window(self):
-        return self.current.SystemWindowStyle
+    def system_window_class(self):
+        return self.current.SystemWindow
 
     def set_theme(self, name: str):
         if name not in self.themes:
