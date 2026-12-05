@@ -15,6 +15,7 @@ from app.services.database_transfer_service import (
 )
 from ui.components.system.system_button import SystemButton
 from ui.pages.shared import page_content_shell
+from ui.theme.app_theme import app_theme
 
 
 
@@ -239,6 +240,16 @@ def SettingsPage():
             "[DEBUG] animations après = "
             f"{state.animations_enabled}"
         )
+
+    def change_theme(event: ft.ControlEvent) -> None:
+        """Change le thème graphique de l'application."""
+
+        app_theme.set_theme(event.control.value)
+
+        page.theme = app_theme.page_theme()
+        page.dark_theme = app_theme.dark_page_theme()
+
+        page.update()
 
     def format_backup_date(
         path: Path,
@@ -672,7 +683,23 @@ def SettingsPage():
                 size=18,
                 weight=ft.FontWeight.BOLD,
             ),
-
+            ft.Row(
+                controls=[
+                    ft.Text(
+                        "Thème",
+                        expand=True,
+                    ),
+                    ft.Dropdown(
+                        width=160,
+                        value=app_theme.current_name,
+                        options=[
+                            ft.dropdown.Option("blue", "Bleu"),
+                            ft.dropdown.Option("yellow", "Jaune"),
+                        ],
+                        on_select=change_theme,
+                    ),
+                ],
+            ),
             ft.Row(
                 controls=[
                     ft.Text(

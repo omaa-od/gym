@@ -1,0 +1,92 @@
+import flet as ft
+
+from ui.theme.themes import blue, yellow
+
+
+class AppTheme:
+
+    themes = {
+        "blue": blue,
+        "yellow": yellow,
+    }
+
+    def __init__(self):
+        self.current_name = "yellow"
+        self.current = self.themes[self.current_name]
+
+    @property
+    def colors(self):
+        return self.current.Colors
+
+    @property
+    def dimensions(self):
+        return self.current.Dimensions
+
+    @property
+    def typography(self):
+        return self.current.Typography
+
+    @property
+    def animations(self):
+        return self.current.Animations
+
+    def set_theme(self, name: str):
+        if name not in self.themes:
+            raise ValueError(f"Thème inconnu : {name}")
+
+        self.current_name = name
+        self.current = self.themes[name]
+
+    def page_theme(self) -> ft.Theme:
+        return ft.Theme(
+            color_scheme_seed=self.colors.primary,
+            font_family=self.typography.font_family,
+        )
+
+    def dark_page_theme(self) -> ft.Theme:
+        return ft.Theme(
+            color_scheme_seed=self.colors.primary,
+            font_family=self.typography.font_family,
+        )
+
+
+app_theme = AppTheme()"""Contextes déclaratifs accessibles dans tout l'arbre de composants."""
+
+import flet as ft
+
+from app.services.app_services import AppServices
+from app.state import AppState
+
+
+# None permet de détecter immédiatement une page montée hors de App().
+AppStateContext: ft.ContextProvider[AppState | None] = ft.create_context(None)
+ServicesContext: ft.ContextProvider[AppServices | None] = ft.create_context(None)
+import flet as ft
+
+from app.app import App
+from ui.theme.app_theme import app_theme
+
+
+def main(page: ft.Page) -> None:
+
+    page.title = "Gym Tracker"
+
+    page.theme_mode = ft.ThemeMode.DARK
+    page.theme = app_theme.page_theme()
+    page.dark_theme = app_theme.dark_page_theme()
+
+    page.padding = 0
+    page.spacing = 0
+
+    page.fonts = {
+        "Might": r"fonts\might\Might.ttf",
+        "Karantina-Regular": r"fonts\Karantina\Karantina-Regular.ttf",
+        "Karantina-Light": r"fonts\Karantina\Karantina-Light.ttf",
+        "PF-Venue-Bold": r"fonts\pf-venue-font\pfvenue-bold-subset.otf",
+    }
+
+    page.render_views(App)
+
+
+if __name__ == "__main__":
+    ft.run(main, assets_dir="assets")

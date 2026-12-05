@@ -18,6 +18,7 @@ def main(page: ft.Page) -> None:
     page.fonts = {
         "Might": r"fonts\might\Might.ttf",
         "Karantina-Regular": r"fonts\Karantina\Karantina-Regular.ttf",
+        "Karantina-Extended": r"fonts\Karantina\Karantina-Extended.ttf",
         "Karantina-Light": r"fonts\Karantina\Karantina-Light.ttf",
         "PF-Venue-Bold": r"fonts\pf-venue-font\pfvenue-bold-subset.otf",
     }
@@ -27,8 +28,3 @@ def main(page: ft.Page) -> None:
 
 if __name__ == "__main__":
     ft.run(main, assets_dir="assets")
-
-
-
-
-# scp -P 8022 /home/omjay/gym/build/apk/gym.apk u0_a527@192.168.1.2:/storage/emulated/0/Download/
