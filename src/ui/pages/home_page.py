@@ -77,7 +77,7 @@ def _program_cycle_widget(
                 ),
                 border_radius=16,
                 alignment=ft.Alignment.CENTER,
-                content=ft.Text(
+                content=app_theme.typography.text(
                     value=str(index + 1),
                     size=app_theme.typography.small_size,
                     color=app_theme.colors.text_muted,
@@ -92,13 +92,13 @@ def _program_cycle_widget(
         if is_next:
             title_color = app_theme.colors.primary
             weight = ft.FontWeight.BOLD
-            subtitle = "Séance recommandée"
+            subtitle = "SÉANCE RECOMMANDÉE"
             subtitle_color = app_theme.colors.text_primary
 
         elif is_completed:
             title_color = app_theme.colors.text_secondary
             weight = ft.FontWeight.NORMAL
-            subtitle = "Séance effectuée"
+            subtitle = "SÉANCE EFFECTUÉE"
             subtitle_color = app_theme.colors.text_muted
 
         else:
@@ -108,7 +108,7 @@ def _program_cycle_widget(
             subtitle_color = app_theme.colors.text_muted
 
         text_controls: list[ft.Control] = [
-            ft.Text(
+            app_theme.typography.text(
                 value=program,
                 size=app_theme.typography.body_size,
                 weight=weight,
@@ -118,7 +118,7 @@ def _program_cycle_widget(
 
         if subtitle:
             text_controls.append(
-                ft.Text(
+                app_theme.typography.text(
                     value=subtitle,
                     size=app_theme.typography.small_size,
                     color=subtitle_color,
@@ -180,31 +180,31 @@ def _program_cycle_widget(
 
     if completed_count == 0:
         recommendation_text = (
-            f"Premier programme recommandé : {next_program}"
+            f"PREMIER PROGRAMME RECOMMANDÉ : {next_program}"
         )
     else:
         recommendation_text = (
-            f"Programme recommandé aujourd'hui : {next_program}"
+            f"PROGRAMME RECOMMANDÉ AUJOURD'HUI : {next_program}"
         )
 
     return SystemWindow(
-        title=f"Cycle {cycle_count}",
+        title=f"CYCLE {cycle_count}",
         content=ft.Column(
             spacing=app_theme.dimensions.spacing_md,
             controls=[
                 ft.Column(
                     spacing=2,
                     controls=[
-                        ft.Text(
+                        app_theme.typography.text(
                             value=recommendation_text,
                             size=app_theme.typography.section_size,
                             weight=app_theme.typography.section_weight,
                             color=app_theme.colors.primary,
                         ),
-                        ft.Text(
+                        app_theme.typography.text(
                             value=(
                                 f"{completed_count}/{cycle_size} "
-                                "programmes effectués"
+                                "PROGRAMMES EFFECTUÉS"
                             ),
                             size=app_theme.typography.small_size,
                             color=app_theme.colors.text_secondary,
@@ -340,7 +340,7 @@ def HomePage():
         status_panel.append(
             SystemWindow(
                 title="Message",
-                content=ft.Text(
+                content=app_theme.typography.text(
                     value=state.status_message,
                     color=app_theme.colors.warning,
                 ),
@@ -354,7 +354,7 @@ def HomePage():
                 content=ft.Column(
                     spacing=app_theme.dimensions.spacing_sm,
                     controls=[
-                        ft.Text(
+                        app_theme.typography.text(
                             value="Une séance est en cours.",
                             color=app_theme.colors.text_primary,
                         ),
@@ -379,7 +379,7 @@ def HomePage():
             spacing=app_theme.dimensions.spacing_md,
             horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
-                ft.Text(
+                app_theme.typography.text(
                     value="ENTRAÎNEMENT",
                     size=app_theme.typography.title_size,
                     weight=app_theme.typography.title_weight,

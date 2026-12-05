@@ -1,37 +1,51 @@
+
 """Hiérarchie typographique du design system."""
 
 import flet as ft
 
 
 class Typography:
-    """Paramètres typographiques communs.
+    """Paramètres et transformations typographiques."""
 
-    On conserve ici uniquement les propriétés de texte utilisées par
-    les composants. Le nom de police pourra être remplacé plus tard
-    quand les fonts finales seront ajoutées dans assets/fonts.
-    """
+    font_family = "Karantina-extended"
 
-    font_family = "Karantina-Light"
-    # "Karantina-Regular"
-   
+    # Transformation globale
+    uppercase = True
 
-    title_size = 30
+    title_size = 52
     title_weight = ft.FontWeight.W_100
     title_spacing = 1.5
 
-    window_title_size = 35
-    window_title_weight = ft.FontWeight.BOLD
+    window_title_size = 60
+    window_title_weight = ft.FontWeight.W_100
     window_title_spacing = 1.0
 
-    section_size = 18
-    section_weight = ft.FontWeight.W_600
+    section_size = 45
+    section_weight = ft.FontWeight.W_100
 
-    body_size = 14
-    body_weight = ft.FontWeight.W_400
+    body_size = 38
+    body_weight = ft.FontWeight.W_100
 
-    small_size = 12
-    small_weight = ft.FontWeight.W_400
+    small_size = 20
+    small_weight = ft.FontWeight.W_100
 
-    system_size = 12
-    system_weight = ft.FontWeight.BOLD
+    system_size = 30
+    system_weight = ft.FontWeight.W_100
     system_spacing = 1.2
+
+    @classmethod
+    def transform(cls, value: str) -> str:
+        """Applique les transformations typographiques."""
+        if cls.uppercase:
+            return value.upper()
+        return value
+
+    @classmethod
+    def text(cls, value: str, **kwargs) -> ft.Text:
+        """Construit un texte selon le thème actif."""
+        kwargs.setdefault("font_family", cls.font_family)
+
+        return ft.Text(
+            value=cls.transform(value),
+            **kwargs,
+        )

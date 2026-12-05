@@ -1,92 +1,325 @@
-import flet as ft
+.
+├── app.bak
+├── backup
+│   ├── diagnostics.py
+│   ├── tui
+│   │   ├── core
+│   │   │   ├── database.py
+│   │   │   ├── exercises.py
+│   │   │   ├── progression.py
+│   │   │   ├── statistics.py
+│   │   │   └── workout.py
+│   │   └── ui
+│   │       ├── exercises_ui.py
+│   │       ├── history_ui.py
+│   │       ├── menu.py
+│   │       ├── statistics_ui.py
+│   │       ├── utils_ui.py
+│   │       └── workout_ui.py
+│   └── ui
+│       ├── components
+│       │   └── system
+│       │       ├── app_background.py
+│       │       ├── system_button.py
+│       │       ├── system_popup.py
+│       │       └── system_window.py
+│       ├── pages
+│       │   ├── developer_page.py
+│       │   ├── exercise_detail_page.py
+│       │   ├── exercise_editor_page.py
+│       │   ├── history_detail_page.py
+│       │   ├── history_page.py
+│       │   ├── home_page.py
+│       │   ├── __init__.py
+│       │   ├── library_page.py
+│       │   ├── not_found_page.py
+│       │   ├── program_editor_page.py
+│       │   ├── settings_page.py
+│       │   ├── shared.py
+│       │   ├── statistics_page.py
+│       │   ├── workout_active_page.py
+│       │   ├── workout_exercise_page.py
+│       │   └── workout_select_page.py
+│       └── theme
+│           ├── animations.py
+│           ├── app_theme.py
+│           ├── colors.py
+│           ├── dimensions.py
+│           ├── __init__.py
+│           └── typography.py
+├── chat.txt
+├── core
+│   └── __pycache__
+│       ├── database.cpython-314.pyc
+│       ├── exercises.cpython-314.pyc
+│       ├── progression.cpython-314.pyc
+│       ├── statistics.cpython-314.pyc
+│       └── workout.cpython-314.pyc
+├── data
+├── debug_db.py
+├── debug_progress
+├── note.md
+├── pyproject.toml
+├── README.md
+├── src
+│   ├── 123.py
+│   ├── app
+│   │   ├── app.py
+│   │   ├── bootstrap.py
+│   │   ├── catalog.bak
+│   │   ├── contexts.py
+│   │   ├── __init__.py
+│   │   ├── models.py
+│   │   ├── __pycache__
+│   │   │   ├── app.cpython-314.pyc
+│   │   │   ├── bootstrap.cpython-314.pyc
+│   │   │   ├── contexts.cpython-314.pyc
+│   │   │   ├── __init__.cpython-314.pyc
+│   │   │   ├── models.cpython-314.pyc
+│   │   │   ├── routes.cpython-314.pyc
+│   │   │   └── state.cpython-314.pyc
+│   │   ├── routes.py
+│   │   ├── services
+│   │   │   ├── app_services.py
+│   │   │   ├── catalog_service.py
+│   │   │   ├── container.py
+│   │   │   ├── database_transfer_service.py
+│   │   │   ├── exercise_service.bak
+│   │   │   ├── history_service.py
+│   │   │   ├── __init__.py
+│   │   │   ├── progression_service.bak
+│   │   │   ├── progression_service.py
+│   │   │   ├── __pycache__
+│   │   │   │   ├── app_services.cpython-314.pyc
+│   │   │   │   ├── catalog_service.cpython-314.pyc
+│   │   │   │   ├── container.cpython-314.pyc
+│   │   │   │   ├── database_transfer_service.cpython-314.pyc
+│   │   │   │   ├── history_service.cpython-314.pyc
+│   │   │   │   ├── __init__.cpython-314.pyc
+│   │   │   │   ├── progression_service.cpython-314.pyc
+│   │   │   │   ├── statistics_service.cpython-314.pyc
+│   │   │   │   └── workout_service.cpython-314.pyc
+│   │   │   ├── statistics_service.py
+│   │   │   ├── VALID.py
+│   │   │   ├── workout_exercise_service.py
+│   │   │   └── workout_service.py
+│   │   ├── services.bak
+│   │   ├── state.py
+│   │   └── workout_flow.bak
+│   ├── assets
+│   │   ├── backup
+│   │   │   ├── header.png
+│   │   │   ├── Sans titre.png
+│   │   │   ├── Screenshot_2026-07-29-08-50-44-385_app.mihon_upscaled-Photoroom.png
+│   │   │   ├── Screenshot_2026-07-29-08-50-44-385_app.mihon_upscaled-removebg-preview (1).png
+│   │   │   └── Screenshot_2026-07-29-08-50-44-385_app.mihon_upscaled-removebg-preview.png
+│   │   ├── bottom.png
+│   │   ├── bot+top.png
+│   │   ├── fonts
+│   │   │   ├── Karantina
+│   │   │   │   ├── Karantina-Bold.ttf
+│   │   │   │   ├── Karantina-Extended.ttf
+│   │   │   │   ├── Karantina-Light.ttf
+│   │   │   │   ├── Karantina-Regular.ttf
+│   │   │   │   └── OFL.txt
+│   │   │   ├── might
+│   │   │   │   ├── 1.png
+│   │   │   │   ├── Might.ttf
+│   │   │   │   └── README!.txt
+│   │   │   └── pf-venue-font
+│   │   │       ├── Befonts-License.txt
+│   │   │       ├── pfvenue-black-subset.otf
+│   │   │       ├── pfvenue-bold-subset.otf
+│   │   │       ├── pfvenuecondensed-black-subset.otf
+│   │   │       ├── pfvenuecondensed-bold-subset.otf
+│   │   │       ├── pfvenuecondensed-reg-subset.otf
+│   │   │       └── pfvenue-regular-subset.otf
+│   │   ├── icon.png
+│   │   ├── icooon.png
+│   │   ├── images
+│   │   │   ├── bot.png
+│   │   │   ├── splash_android.png
+│   │   │   ├── top_no_icons.png
+│   │   │   ├── top.png
+│   │   │   └── welcome.png
+│   │   └── seed
+│   │       ├── exercises.bak
+│   │       ├── exercises.json
+│   │       ├── programs.bak
+│   │       ├── programs.json
+│   │       └── tri.py
+│   ├── data
+│   │   ├── database.py
+│   │   ├── __init__.py
+│   │   ├── migrations.py
+│   │   ├── paths.py
+│   │   ├── __pycache__
+│   │   │   ├── database.cpython-314.pyc
+│   │   │   ├── __init__.cpython-314.pyc
+│   │   │   ├── migrations.cpython-314.pyc
+│   │   │   ├── paths.cpython-314.pyc
+│   │   │   ├── records.cpython-314.pyc
+│   │   │   └── seed.cpython-314.pyc
+│   │   ├── records.py
+│   │   ├── repositories
+│   │   │   ├── exercise_repository.py
+│   │   │   ├── history_repository.py
+│   │   │   ├── __init__.py
+│   │   │   ├── program_repository.py
+│   │   │   ├── __pycache__
+│   │   │   │   ├── exercise_repository.cpython-314.pyc
+│   │   │   │   ├── history_repository.cpython-314.pyc
+│   │   │   │   ├── __init__.cpython-314.pyc
+│   │   │   │   ├── program_repository.cpython-314.pyc
+│   │   │   │   ├── set_repository.cpython-314.pyc
+│   │   │   │   └── workout_repository.cpython-314.pyc
+│   │   │   ├── set_repository.py
+│   │   │   ├── setting_repository.py
+│   │   │   └── workout_repository.py
+│   │   └── seed.py
+│   ├── gym.egg-info
+│   │   ├── dependency_links.txt
+│   │   ├── PKG-INFO
+│   │   ├── requires.txt
+│   │   ├── SOURCES.txt
+│   │   └── top_level.txt
+│   ├── main.py
+│   └── ui
+│       ├── components
+│       │   ├── history
+│       │   │   ├── history_exercise_card.py
+│       │   │   ├── history_session_card.py
+│       │   │   ├── history_session_detail.py
+│       │   │   └── __pycache__
+│       │   │       ├── history_exercise_card.cpython-314.pyc
+│       │   │       ├── history_session_card.cpython-314.pyc
+│       │   │       └── history_session_detail.cpython-314.pyc
+│       │   ├── __init__.py
+│       │   ├── __pycache__
+│       │   │   └── __init__.cpython-314.pyc
+│       │   ├── system
+│       │   │   ├── app_background.py
+│       │   │   ├── __init__.py
+│       │   │   ├── __pycache__
+│       │   │   │   ├── app_background.cpython-314.pyc
+│       │   │   │   ├── __init__.cpython-314.pyc
+│       │   │   │   ├── swipe_navigator.cpython-314.pyc
+│       │   │   │   ├── system_button.cpython-314.pyc
+│       │   │   │   ├── system_navigation.cpython-314.pyc
+│       │   │   │   ├── system_popup.cpython-314.pyc
+│       │   │   │   └── system_window.cpython-314.pyc
+│       │   │   ├── swipe_navigator.py
+│       │   │   ├── system_button.py
+│       │   │   ├── system_navigation.py
+│       │   │   ├── system_popup.py
+│       │   │   └── system_window.py
+│       │   └── workout
+│       │       ├── exercise_card.py
+│       │       ├── __init__.py
+│       │       ├── progression_badge.py
+│       │       ├── __pycache__
+│       │       │   ├── __init__.cpython-314.pyc
+│       │       │   ├── progression_badge.cpython-314.pyc
+│       │       │   └── set_card.cpython-314.pyc
+│       │       ├── rest_timer.py
+│       │       ├── set_card.py
+│       │       └── weight_selector.py
+│       ├── __init__.py
+│       ├── pages
+│       │   ├── developer_page.py
+│       │   ├── exercise_detail_page.py
+│       │   ├── exercise_editor_page.py
+│       │   ├── history_detail_page.py
+│       │   ├── history_page.py
+│       │   ├── home_page.py
+│       │   ├── __init__.py
+│       │   ├── library_page.py
+│       │   ├── not_found_page.py
+│       │   ├── program_editor_page.py
+│       │   ├── program_library_page.py
+│       │   ├── __pycache__
+│       │   │   ├── developer_page.cpython-314.pyc
+│       │   │   ├── exercise_detail_page.cpython-314.pyc
+│       │   │   ├── exercise_editor_page.cpython-314.pyc
+│       │   │   ├── history_detail_page.cpython-314.pyc
+│       │   │   ├── history_page.cpython-314.pyc
+│       │   │   ├── home_page.cpython-314.pyc
+│       │   │   ├── __init__.cpython-314.pyc
+│       │   │   ├── library_page.cpython-314.pyc
+│       │   │   ├── not_found_page.cpython-314.pyc
+│       │   │   ├── program_editor_page.cpython-314.pyc
+│       │   │   ├── program_library_page.cpython-314.pyc
+│       │   │   ├── settings_page.cpython-314.pyc
+│       │   │   ├── shared.cpython-314.pyc
+│       │   │   ├── statistics_page.cpython-314.pyc
+│       │   │   ├── welcome_page.cpython-314.pyc
+│       │   │   ├── workout_active_page.cpython-314.pyc
+│       │   │   ├── workout_exercise_page.cpython-314.pyc
+│       │   │   ├── workout_library_page.cpython-314.pyc
+│       │   │   └── workout_select_page.cpython-314.pyc
+│       │   ├── settings_page.py
+│       │   ├── shared.py
+│       │   ├── statistics_page.py
+│       │   ├── temp.py
+│       │   ├── welcome_page.py
+│       │   ├── workout_active_page.py
+│       │   ├── workout_exercise_page.py
+│       │   ├── workout_library_page.py
+│       │   └── workout_select_page.py
+│       ├── __pycache__
+│       │   └── __init__.cpython-314.pyc
+│       └── theme
+│           ├── app_theme.py
+│           ├── __init__.py
+│           ├── __pycache__
+│           │   ├── animations.cpython-314.pyc
+│           │   ├── app_theme.cpython-314.pyc
+│           │   ├── colors.cpython-314.pyc
+│           │   ├── dimensions.cpython-314.pyc
+│           │   ├── __init__.cpython-314.pyc
+│           │   └── typography.cpython-314.pyc
+│           └── themes
+│               ├── blue
+│               │   ├── animations.py
+│               │   ├── colors.py
+│               │   ├── dimensions.py
+│               │   ├── __init__.py
+│               │   ├── __pycache__
+│               │   │   ├── animations.cpython-314.pyc
+│               │   │   ├── colors.cpython-314.pyc
+│               │   │   ├── dimensions.cpython-314.pyc
+│               │   │   ├── __init__.cpython-314.pyc
+│               │   │   └── typography.cpython-314.pyc
+│               │   └── typography.py
+│               └── yellow
+│                   ├── animations.py
+│                   ├── colors.py
+│                   ├── dimensions.py
+│                   ├── __init__.py
+│                   ├── __pycache__
+│                   │   ├── animations.cpython-314.pyc
+│                   │   ├── colors.cpython-314.pyc
+│                   │   ├── dimensions.cpython-314.pyc
+│                   │   ├── __init__.cpython-314.pyc
+│                   │   └── typography.cpython-314.pyc
+│                   └── typography.py
+├── temp.md
+├── tests
+│   ├── debug_progression_service.py
+│   ├── test_database.py
+│   ├── test_database_transfer_integration.py
+│   ├── test_database_transfer_service.py
+│   ├── test_main.py
+│   ├── test_progression_manual.py
+│   └── test_progression_service.py
+├── ui
+│   └── __pycache__
+│       ├── exercises_ui.cpython-314.pyc
+│       ├── history_ui.cpython-314.pyc
+│       ├── menu.cpython-314.pyc
+│       ├── statistics_ui.cpython-314.pyc
+│       ├── utils_ui.cpython-314.pyc
+│       └── workout_ui.cpython-314.pyc
+└── uv.lock
 
-from ui.theme.themes import blue, yellow
-
-
-class AppTheme:
-
-    themes = {
-        "blue": blue,
-        "yellow": yellow,
-    }
-
-    def __init__(self):
-        self.current_name = "yellow"
-        self.current = self.themes[self.current_name]
-
-    @property
-    def colors(self):
-        return self.current.Colors
-
-    @property
-    def dimensions(self):
-        return self.current.Dimensions
-
-    @property
-    def typography(self):
-        return self.current.Typography
-
-    @property
-    def animations(self):
-        return self.current.Animations
-
-    def set_theme(self, name: str):
-        if name not in self.themes:
-            raise ValueError(f"Thème inconnu : {name}")
-
-        self.current_name = name
-        self.current = self.themes[name]
-
-    def page_theme(self) -> ft.Theme:
-        return ft.Theme(
-            color_scheme_seed=self.colors.primary,
-            font_family=self.typography.font_family,
-        )
-
-    def dark_page_theme(self) -> ft.Theme:
-        return ft.Theme(
-            color_scheme_seed=self.colors.primary,
-            font_family=self.typography.font_family,
-        )
-
-
-app_theme = AppTheme()"""Contextes déclaratifs accessibles dans tout l'arbre de composants."""
-
-import flet as ft
-
-from app.services.app_services import AppServices
-from app.state import AppState
-
-
-# None permet de détecter immédiatement une page montée hors de App().
-AppStateContext: ft.ContextProvider[AppState | None] = ft.create_context(None)
-ServicesContext: ft.ContextProvider[AppServices | None] = ft.create_context(None)
-import flet as ft
-
-from app.app import App
-from ui.theme.app_theme import app_theme
-
-
-def main(page: ft.Page) -> None:
-
-    page.title = "Gym Tracker"
-
-    page.theme_mode = ft.ThemeMode.DARK
-    page.theme = app_theme.page_theme()
-    page.dark_theme = app_theme.dark_page_theme()
-
-    page.padding = 0
-    page.spacing = 0
-
-    page.fonts = {
-        "Might": r"fonts\might\Might.ttf",
-        "Karantina-Regular": r"fonts\Karantina\Karantina-Regular.ttf",
-        "Karantina-Light": r"fonts\Karantina\Karantina-Light.ttf",
-        "PF-Venue-Bold": r"fonts\pf-venue-font\pfvenue-bold-subset.otf",
-    }
-
-    page.render_views(App)
-
-
-if __name__ == "__main__":
-    ft.run(main, assets_dir="assets")
+53 directories, 270 files

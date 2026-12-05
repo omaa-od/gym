@@ -1,7 +1,7 @@
+
 """Fenêtre système principale du design system."""
 
 import flet as ft
-import math
 
 from ui.theme.app_theme import app_theme
 
@@ -14,36 +14,29 @@ class SystemWindow(ft.Container):
     show_title: bool = True
 
     def init(self):
+        # Configuration du thème actif
+        config = app_theme.system_window
+
         # Contenu transmis au composant
         body = self.content
 
         inner_controls: list[ft.Control] = []
-        title_gradient: list[ft.Control] = []
+
         # Titre
         if self.show_title and self.title:
             inner_controls.append(
                 ft.Container(
                     width=float("inf"),
-                    # gradient=ft.LinearGradient(
-                    #     rotation=math.pi / 2,
-                    #     tile_mode=ft.GradientTileMode.REPEATED,
-                    #     colors=[
-                    #         "#A3A3C0", 
-                    #         "#00000000",
-                    #         "#A3A3C0"
-                    #     ],
-                    #     stops=[0.4, 0.5, 0.6]
-                    # ),
-                    content=ft.Text(
+                    content=app_theme.typography.text(
+                        self.title,
                         align=ft.Alignment.CENTER,
-                        value=self.title,
                         size=app_theme.typography.window_title_size,
                         weight=app_theme.typography.window_title_weight,
                         color=app_theme.colors.primary,
                         style=ft.TextStyle(
                             letter_spacing=app_theme.typography.window_title_spacing,
                         ),
-                    )
+                    ),
                 )
             )
 
@@ -55,82 +48,70 @@ class SystemWindow(ft.Container):
             )
 
         # Contenu
-        inner_controls.append(body)
+        if body is not None:
+            inner_controls.append(body)
 
         # Structure principale
         self.content = ft.Column(
             controls=[
-                
                 ft.Stack(
-                    
-                    controls =[
-                        
+                    controls=[
+                        # Décoration supérieure
                         ft.Image(
                             top=0,
                             left=0,
                             right=0,
-                            src=r"images\top.png",
+                            src=config.top_image,
                             fit=ft.BoxFit.FIT_WIDTH,
                             width=float("inf"),
                         ),
 
-                        # Zone avec padding
+                        # Zone de contenu
                         ft.Container(
-                            margin=20,
-                            align=ft.Alignment.CENTER,
-                            padding=app_theme.dimensions.panel_padding,
+                            margin=config.decoration_margin,
+                            alignment=ft.Alignment.CENTER,
+                            padding=config.padding,
                             content=ft.Column(
-                                
                                 horizontal_alignment=ft.CrossAxisAlignment.CENTER,
-                                controls=inner_controls, 
-                            
+                                controls=inner_controls,
                                 spacing=app_theme.dimensions.spacing_md,
                                 tight=True,
                             ),
                         ),
+
+                        # Décoration inférieure
                         ft.Image(
                             left=0,
                             right=0,
                             bottom=0,
-                            src=r"images\bot.png",
+                            src=config.bottom_image,
                             fit=ft.BoxFit.FIT_WIDTH,
                             width=float("inf"),
                         ),
                     ],
                 ),
-                
             ],
             spacing=0,
             tight=True,
         )
 
-        # Style de la fenêtre
-        # self.bgcolor = app_theme.colors.surface_transparent
+        # Dégradé de fond
         self.gradient = ft.RadialGradient(
             center=ft.Alignment.CENTER,
-            radius=1.1,
-            colors=[
-                "#2b6594",                     # centre plus lumineux
-                "#2a5391",                     # bleu principal
-                app_theme.colors.surface,      # #0B1220
-                "#000000"
-            ],
-            stops=[0.0, 0.35, 0.9, 1.0],
+            radius=config.gradient_radius,
+            colors=list(config.gradient_colors),
+            stops=list(config.gradient_stops),
         )
 
-        # self.border = ft.Border.all(
-        #     width=app_theme.dimensions.panel_border_width,
-        #     color=app_theme.colors.border_active,
-        # )
+        # Bordures
+        self.border_radius = config.border_radius
 
-        self.border_radius = app_theme.dimensions.panel_radius
-        # self.blend_mode = ft.BlendMode.MULTIPLY
-
+        # Ombre
         self.shadow = ft.BoxShadow(
-            blur_radius=14,
-            spread_radius=3,
-            color="#273692",
+            blur_radius=config.shadow_blur,
+            spread_radius=config.shadow_spread,
+            color=config.shadow_color,
         )
 
-        # IMPORTANT : plus de padding ici !
+        # Le padding extérieur reste nul
         self.padding = 0
